@@ -28,7 +28,9 @@ Date: 2026-11-01 (America/Los_Angeles). Lead owns W0. Private repository: [rofyr
 | `pnpm db:check` | Passed | Does not prove full PRD schema parity |
 | `supabase db reset` | Migrations and seed applied to an empty local database | No staging migration applied |
 | Independent review | Two discoverers and separate validator; three review rounds; targeted confirmed findings resolved | Not a full security audit |
-| GitHub Actions | Pending first pushed run | Update with hosted result after push |
+| GitHub Actions | [Verify](https://github.com/rofyray/gig-wura/actions/runs/41407638295) and [E2E](https://github.com/rofyray/gig-wura/actions/runs/41407638251) passed on `f95748d` | Initial foundation checks; W0 exit criteria remain open |
+
+A direct client/server import canary was rejected by the lint boundary check. The built client JavaScript contained none of the configured server secret values. The [review record](review-record.json) preserves the targeted findings and dispositions.
 
 The invite regression was reproduced before the fix: one invitee received both invitation rows. After the row-level predicate fix, the same test passed. The ledger commit tests initially failed because a trigger CASE accessed a field absent on one record type; IF branching fixed it. Translation checker regressions cover namespaces, rich/markup/raw methods, locale-only options and raw objects.
 

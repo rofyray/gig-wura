@@ -238,6 +238,7 @@ Status values: ⬜ Not started · 🟦 In progress · 🟨 In review / merging �
 | 2026-11-01 | Planning session | PRD set created: 207 V1 tasks across P0 to P8. Stack: Vercel + Supabase, Paystack (test mode), Smile ID (sandbox). Next: design direction, which produces `06-design-system.md` and opens the Design Gate. W0 (P0) and W1 backend lanes may start before design. |
 | 2026-11-01 | Planning session | Design direction **E** approved: Chat Desk with matte Ghana bands (charcoal for accounting, red for marketing, gold for admin; green only for money and approvals) and stamps for money states. Written up as [06-design-system.md](06-design-system.md), with mockups in `docs/design/mockups/`. Added V1-P0-T24, which opens the Design Gate. |
 | 2026-11-01 | Lead | Started W0: workspace/app, shared money/enums/state, initial 49-table schema/RLS, local Supabase, copy catalogue and CI smoke. Independent review fixes applied. Private `rofyray/gig-wura` repository created at the user’s request. [W0 evidence and remaining work](../implementation/W0-checkpoint.md), [W1 dispatch briefs](../implementation/W1-launch.md), [weekly cost checklist](../ops/cost-checklist.md). W1 remains gated; no contracts-freeze tag. |
+| 2026-11-01 | Lead | Foundation commit `f95748d` pushed to private `rofyray/gig-wura`. Hosted Verify and E2E passed; local checks: 608 unit, 12 RLS, 9 DB and 27 browser smoke checks. W0 still open; complete remaining acceptance work before W1 dispatch. |
 
 ---
 
