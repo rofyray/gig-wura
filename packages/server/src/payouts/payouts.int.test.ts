@@ -10,6 +10,7 @@ import {
   ledgerTransactions,
   receipts,
   users,
+  scheduledTasks,
 } from "@gigwura/db";
 import {
   paymentFixture,
@@ -24,6 +25,8 @@ import {
   preparePayout,
   applyTransferResultInTx,
   retryPayoutInTx,
+  retryPayoutForAdmin,
+  releaseHeldPayoutInTx,
   splitPayouts,
   submitTransfer,
   payoutAttemptExpired,
@@ -31,6 +34,11 @@ import {
   applyTransferResult,
 } from "./service";
 import { verifyPayoutTask } from "../scheduler/payments";
+import {
+  configurePaymentDependencies,
+  paymentDependencies,
+} from "./dependencies";
+import { DomainError } from "@gigwura/shared/errors";
 import { allocationSchema } from "./allocation";
 import { clock } from "../clock";
 const url = process.env.DATABASE_URL!;
@@ -330,4 +338,83 @@ it.each(["blocked", "rejected", "abandoned"] as const)(
         ).toMatchObject({ status: "queued", attempt: 2, holdReason: null });
       });
   },
+);
+
+it.each(["retry", "release"] as const)(
+  "admin payout %s shares caller authorization and rollback",
+  async (operation) =>
+    rolledBack(db, async (tx) => {
+      const f = await available(tx);
+      const [id] = await createPayoutsInTx(tx, f.freelancerId, "auto");
+      if (operation === "retry") {
+        await preparePayout(tx, id!, providerFixture());
+        const [p] = await tx.select().from(payouts).where(eq(payouts.id, id!));
+        await applyTransferResultInTx(tx, p!.reference, "failed");
+      } else {
+        await tx
+          .update(payouts)
+          .set({ status: "on_hold", holdReason: "Manual review" })
+          .where(eq(payouts.id, id!));
+      }
+      const [before] = await tx
+        .select()
+        .from(payouts)
+        .where(eq(payouts.id, id!));
+      const tasksBefore = await tx
+        .select()
+        .from(scheduledTasks)
+        .where(eq(scheduledTasks.refId, id!));
+      const original = paymentDependencies();
+      const action =
+        operation === "retry" ? retryPayoutForAdmin : releaseHeldPayoutInTx;
+      try {
+        configurePaymentDependencies({
+          ...original,
+          requireAdminScope: (adminId, scope, actionTx) => {
+            expect(scope).toBe("payments");
+            expect(actionTx).toBeDefined();
+            if (adminId !== f.otherId)
+              return Promise.reject(new DomainError("FORBIDDEN"));
+            return Promise.resolve();
+          },
+        });
+        await expect(action(tx, id!, f.clientId)).rejects.toMatchObject({
+          code: "FORBIDDEN",
+        });
+        const auditFailure = new Error("Audit insert failed");
+        await expect(
+          tx.transaction(async (actionTx) => {
+            await action(actionTx, id!, f.otherId);
+            expect(
+              (
+                await actionTx.select().from(payouts).where(eq(payouts.id, id!))
+              )[0]?.status,
+            ).toBe("queued");
+            throw auditFailure;
+          }),
+        ).rejects.toBe(auditFailure);
+        expect(
+          (await tx.select().from(payouts).where(eq(payouts.id, id!)))[0],
+        ).toEqual(before);
+        expect(
+          await tx
+            .select()
+            .from(scheduledTasks)
+            .where(eq(scheduledTasks.refId, id!)),
+        ).toEqual(tasksBefore);
+        await action(tx, id!, f.otherId);
+        expect(
+          (await tx.select().from(payouts).where(eq(payouts.id, id!)))[0]
+            ?.status,
+        ).toBe("queued");
+        expect(
+          await tx
+            .select()
+            .from(scheduledTasks)
+            .where(eq(scheduledTasks.refId, id!)),
+        ).toHaveLength(tasksBefore.length + 1);
+      } finally {
+        configurePaymentDependencies(original);
+      }
+    }),
 );

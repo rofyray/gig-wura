@@ -570,19 +570,34 @@ export async function retryPayoutInTx(
     })
     .where(eq(payouts.id, p.id));
 }
-export async function retryPayout(payoutId: string, adminId: string) {
+export async function retryPayoutForAdmin(
+  tx: Transaction,
+  payoutId: string,
+  adminId: string,
+) {
   if (!adminId) throw new DomainError("FORBIDDEN");
-  return getDatabase().transaction(async (tx) => {
-    await paymentDependencies().requireAdminScope(adminId, "payments", tx);
-    await retryPayoutInTx(tx, payoutId, true);
-    await enqueueTask(
-      tx,
-      "run_payout",
-      payoutId,
-      clock.now(),
-      Math.floor(clock.now().getTime() / 1000),
-    );
-  });
+  await paymentDependencies().requireAdminScope(adminId, "payments", tx);
+  const [initial] = await tx
+    .select({ userId: payouts.userId })
+    .from(payouts)
+    .where(eq(payouts.id, payoutId));
+  if (!initial) throw new DomainError("FORBIDDEN");
+  const owner = await lockUser(tx, initial.userId);
+  if (owner.status !== "active") throw new DomainError("SUSPENDED");
+  await retryPayoutInTx(tx, payoutId, true);
+  await enqueueTask(
+    tx,
+    "run_payout",
+    payoutId,
+    clock.now(),
+    Math.floor(clock.now().getTime() / 1000),
+  );
+  return payoutSummary(tx, payoutId);
+}
+export async function retryPayout(payoutId: string, adminId: string) {
+  return getDatabase().transaction((tx) =>
+    retryPayoutForAdmin(tx, payoutId, adminId),
+  );
 }
 export async function holdUserPayouts(
   tx: Transaction,
@@ -618,27 +633,44 @@ export async function releaseUserPayouts(
       Math.floor(clock.now().getTime() / 1000),
     );
 }
-export async function releaseHeldPayout(payoutId: string, adminId: string) {
+export async function releaseHeldPayoutInTx(
+  tx: Transaction,
+  payoutId: string,
+  adminId: string,
+) {
   if (!adminId) throw new DomainError("FORBIDDEN");
-  return getDatabase().transaction(async (tx) => {
-    await paymentDependencies().requireAdminScope(adminId, "payments", tx);
-    const [p] = await tx.select().from(payouts).where(eq(payouts.id, payoutId));
-    if (!p) return;
-    const u = await lockUser(tx, p.userId);
-    if (u.status !== "active") throw new DomainError("SUSPENDED");
-    if (p.status !== "on_hold") return;
-    await tx
-      .update(payouts)
-      .set({ status: "queued", holdReason: null })
-      .where(and(eq(payouts.id, p.id), eq(payouts.status, "on_hold")));
-    await enqueueTask(
-      tx,
-      "run_payout",
-      p.id,
-      clock.now(),
-      Math.floor(clock.now().getTime() / 1000),
-    );
-  });
+  await paymentDependencies().requireAdminScope(adminId, "payments", tx);
+  const [initial] = await tx
+    .select({ userId: payouts.userId })
+    .from(payouts)
+    .where(eq(payouts.id, payoutId));
+  if (!initial) throw new DomainError("FORBIDDEN");
+  const u = await lockUser(tx, initial.userId);
+  if (u.status !== "active") throw new DomainError("SUSPENDED");
+  const [p] = await tx
+    .select()
+    .from(payouts)
+    .where(eq(payouts.id, payoutId))
+    .for("update");
+  if (!p) throw new DomainError("FORBIDDEN");
+  if (p.status !== "on_hold") return payoutSummary(tx, payoutId);
+  await tx
+    .update(payouts)
+    .set({ status: "queued", holdReason: null })
+    .where(eq(payouts.id, p.id));
+  await enqueueTask(
+    tx,
+    "run_payout",
+    p.id,
+    clock.now(),
+    Math.floor(clock.now().getTime() / 1000),
+  );
+  return payoutSummary(tx, payoutId);
+}
+export async function releaseHeldPayout(payoutId: string, adminId: string) {
+  return getDatabase().transaction((tx) =>
+    releaseHeldPayoutInTx(tx, payoutId, adminId),
+  );
 }
 export async function approveTransfer(
   reference: string,
@@ -675,4 +707,18 @@ export async function approveTransfer(
     !method?.heldForReview &&
     !method?.deletedAt
   );
+}
+
+async function payoutSummary(tx: Transaction, payoutId: string) {
+  const [payout] = await tx
+    .select({
+      id: payouts.id,
+      userId: payouts.userId,
+      amountPesewas: payouts.amountPesewas,
+      status: payouts.status,
+    })
+    .from(payouts)
+    .where(eq(payouts.id, payoutId));
+  if (!payout) throw new DomainError("FORBIDDEN");
+  return payout;
 }
