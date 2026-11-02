@@ -1910,7 +1910,8 @@
       "users": "Users",
       "taxonomy": "Categories",
       "config": "Config",
-      "audit": "Audit log"
+      "audit": "Audit log",
+      "contracts": "Contracts"
     },
     "action": {
       "approve": "Approve",
@@ -2161,7 +2162,106 @@
       "tools": "Tools",
       "location": "Location",
       "badge": "Credential",
-      "pending": "Pending review"
+      "pending": "Pending review",
+      "reference": "Reference",
+      "maskedAccount": "Payout account",
+      "release": "Release hold",
+      "retry": "Retry payout",
+      "releaseUser": "Release all holds",
+      "reasonRequired": "Enter a reason of at least 10 characters.",
+      "holds": "User holds",
+      "reconcile": "Reconcile",
+      "health": "Payments health",
+      "dryRun": "Run dry-run now",
+      "dryRunDone": "Dry run finished.",
+      "testMode": "Test mode — these figures are not live settlement balances.",
+      "healthAlert": "Payments need attention. Review the figures below.",
+      "unknown": "No data yet",
+      "hours": "{value} hours",
+      "percent": "{value}%",
+      "queueCount": "{count} waiting",
+      "counts": "Marketplace counts",
+      "queueLinks": "Queues needing attention",
+      "latestReconcile": "Latest reconciliation",
+      "matched": "Transactions checked",
+      "transfers": "Transfers checked",
+      "mismatches": "Mismatches",
+      "balanceDelta": "Provider balance difference",
+      "bank": "Bank or network",
+      "openContract": "Find contract",
+      "lookup": "Contract lookup",
+      "lookupHint": "Search by contract ID, payment reference, payout reference, user ID or name.",
+      "search": "Search",
+      "conversation": "Workroom conversation",
+      "milestones": "Milestones",
+      "ledger": "Ledger postings",
+      "activity": "Activity",
+      "debit": "Debit",
+      "credit": "Credit",
+      "account": "Account",
+      "noResults": "No matching contracts.",
+      "need": "What the client needs",
+      "budget": "Budget",
+      "timeline": "Timeline",
+      "contactPreference": "Contact preference",
+      "whatsapp": "Message on WhatsApp",
+      "claimLink": "Open guest sign-up link",
+      "shortlist": "Shortlist",
+      "candidateSearch": "Find a published freelancer",
+      "candidateNote": "Why this freelancer fits",
+      "saveShortlist": "Save shortlist",
+      "sendShortlist": "Send shortlist",
+      "markHired": "Mark hired",
+      "markClosed": "Close request",
+      "shortlistHint": "Choose two or three freelancers before sending.",
+      "email": "Email",
+      "call": "Call",
+      "select": "Select",
+      "remove": "Remove",
+      "assignedTo": "Assigned to",
+      "assignToMe": "Assign to me"
+    },
+    "statistics": {
+      "users": {
+        "client": "Clients",
+        "freelancer": "Freelancers"
+      },
+      "services": {
+        "published": "Published services"
+      },
+      "jobs": {
+        "open": "Open jobs"
+      },
+      "money": {
+        "funded": "Total funded",
+        "released": "Total released"
+      },
+      "disputes": {
+        "open": "Open disputes",
+        "rate": "Dispute rate"
+      },
+      "median": {
+        "hire": "Median time to hire",
+        "application": "Median application decision",
+        "concierge": "Median time to shortlist"
+      }
+    },
+    "paymentMetrics": {
+      "fundingSuccessRate": "Funding success rate (7 days)",
+      "webhookFailures": "Webhook failures (24 hours)",
+      "signatureFailures": "Invalid signatures (24 hours)",
+      "sweeperLagSeconds": "Sweeper lag (seconds)",
+      "sweeperLastRunEpoch": "Last sweeper run",
+      "failedTasks": "Failed scheduled tasks",
+      "outboxBacklog": "Notification backlog",
+      "smsSentToday": "SMS sent today",
+      "smsDailyCap": "Daily SMS cap",
+      "cashPaystack": "Cash at Paystack",
+      "suspenseUnmatched": "Unmatched suspense",
+      "medianFundedToPayoutHours": "Median funding to payout",
+      "payment24h": "Payments in the last 24 hours",
+      "payment7d": "Payments in the last 7 days",
+      "payouts": "Payouts"
     }
   },
   "legal": {
