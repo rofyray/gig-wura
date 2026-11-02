@@ -29,6 +29,13 @@ export const platformConfigSchema = z.strictObject({
       min_milestone_pesewas: positive,
       max_milestone_pesewas: positive,
       sms_daily_cap: count,
+      messages_per_minute: count.default(30),
+      messages_per_day: count.default(500),
+      proposals_per_day: count.default(20),
+      offers_per_day: count.default(20),
+      reports_per_day: count.default(10),
+      reviews_per_day: count.default(10),
+      disputes_per_day: count.default(3),
     })
     .refine(
       (v) =>

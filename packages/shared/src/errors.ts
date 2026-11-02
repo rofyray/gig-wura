@@ -1,4 +1,6 @@
 export const errorCopyKeys = {
+  REVIEW_EXISTS: "errors.review.exists",
+  REPLY_EXISTS: "errors.review.replyExists",
   FUNDED_WORK_OUTSTANDING: "errors.contract.fundedWorkOutstanding",
   REVISIONS_EXHAUSTED: "errors.contract.revisionsExhausted",
   OFFER_EXPIRED: "errors.offer.expired",

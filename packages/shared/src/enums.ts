@@ -289,6 +289,7 @@ export const notif_type = [
   "request_status",
   "dispute_update",
   "review_received",
+  "review_prompt",
   "message_received",
   "concierge_shortlist",
   "account_status",
