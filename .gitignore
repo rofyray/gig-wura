@@ -12,3 +12,12 @@ supabase/.branches/
 *.tsbuildinfo
 .worktrees/
 .vercel/
+
+# Local planning, design references, agent instructions and work reports.
+docs/
+*.md
+!apps/web/src/ui/THIRD-PARTY.md
+.agents/
+.codex/
+.local/
+artifacts/

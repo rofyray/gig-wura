@@ -1,6 +1,5 @@
 import { it, expect, afterAll } from "vitest";
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
 import * as enums from "../../../packages/shared/src/enums";
 import manifest from "../../../packages/db/schema-manifest.json";
 import { testDatabase } from "./client";
@@ -74,16 +73,59 @@ it("contains every PRD table with RLS enabled", async () => {
     expect(row, name).toBeDefined();
     expect(row?.rls, name).toBe(true);
   }
-  const doc = await readFile("docs/prd/03-data-model.md", "utf8");
-  const documented = [
-    ...doc
-      .split("## 2. Tables")[1]!
-      .split("## 3. State machines")[0]!
-      .matchAll(/\*\*`([a-z_]+)`\*\*|^\| `([a-z_]+)`/gm),
-  ]
-    .map((m) => m[1] ?? m[2])
-    .filter((name) => name !== "wallets");
-  for (const name of documented) expect(manifest).toHaveProperty(name!);
+  // Explicit V1 table contract; verification works without local planning documents.
+  const requiredTables = [
+    "admin_notes",
+    "audit_logs",
+    "blocks",
+    "categories",
+    "clearing_items",
+    "client_profiles",
+    "concierge_requests",
+    "contract_activity",
+    "contract_requests",
+    "contracts",
+    "conversations",
+    "credentials",
+    "deliveries",
+    "disputes",
+    "freelancer_profiles",
+    "job_invites",
+    "jobs",
+    "kyc_verifications",
+    "ledger_accounts",
+    "ledger_postings",
+    "ledger_transactions",
+    "message_reads",
+    "messages",
+    "milestones",
+    "notification_outbox",
+    "notifications",
+    "offers",
+    "payments",
+    "payout_methods",
+    "payouts",
+    "platform_config",
+    "platform_config_history",
+    "portfolio_items",
+    "proposal_allowances",
+    "proposals",
+    "rate_limits",
+    "receipts",
+    "refunds",
+    "reports",
+    "reviews",
+    "safety_events",
+    "scheduled_tasks",
+    "services",
+    "sms_log",
+    "step_up_tokens",
+    "subcategories",
+    "templates",
+    "users",
+    "webhook_events",
+  ];
+  expect(Object.keys(manifest).sort()).toEqual(requiredTables);
 });
 it("contains each declared column", async () => {
   const rows = await sql<

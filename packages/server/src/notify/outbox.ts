@@ -1,5 +1,5 @@
 import "server-only";
-import { createHmac } from "node:crypto";
+import { hashIdentifier } from "../crypto";
 import { z } from "zod";
 import { and, eq, gte, lt, lte, sql } from "drizzle-orm";
 import {
@@ -239,9 +239,7 @@ export async function drainOutbox(
           await tx
             .insert(smsLog)
             .values({
-              toHash: createHmac("sha256", pepper)
-                .update(user.phoneE164!)
-                .digest("hex"),
+              toHash: hashIdentifier(user.phoneE164!, pepper),
               template: row.template,
               provider: adapters.sms.name,
               status: "sent",
