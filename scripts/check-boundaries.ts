@@ -17,6 +17,9 @@ for (const folder of ["apps/web/src", "packages/shared/src"]) {
         s.expression.text === "use client",
     );
     function visit(node: ts.Node) {
+      // Erased type imports cannot cross the runtime boundary or expose secrets.
+      if (ts.isImportDeclaration(node) && node.importClause?.isTypeOnly) return;
+      if (ts.isExportDeclaration(node) && node.isTypeOnly) return;
       let specifier: string | undefined;
       if (
         (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&

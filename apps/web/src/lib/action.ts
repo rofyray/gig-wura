@@ -1,0 +1,29 @@
+import "server-only";
+import { getDatabase, withTx, users } from "@gigwura/db";
+import { eq, sql } from "drizzle-orm";
+import { createAction } from "@gigwura/server/action";
+import { createLogger } from "@gigwura/server/log";
+import { createClient } from "./supabase/server";
+export const action = createAction({
+  async getSessionUser() {
+    const supabase = await createClient();
+    // getUser validates with Auth, including revocation. Never trust getSession payloads.
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) return null;
+    const [user] = await getDatabase()
+      .select({ id: users.id, status: users.status })
+      .from(users)
+      .where(eq(users.id, data.user.id));
+    return user ?? null;
+  },
+  withTx,
+  async consumeRateLimit(userId, rule) {
+    const rows = await getDatabase().execute<{ allowed: boolean }>(
+      sql`select public.consume_rate_limit(${`${rule.key}:${userId}`}, ${rule.capacity}, ${rule.refillPerSecond}) as allowed`,
+    );
+    return rows[0]?.allowed === true;
+  },
+  reportError(error) {
+    createLogger(crypto.randomUUID())("action.failed", { error });
+  },
+});

@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const baseURL = process.env.E2E_BASE_URL ?? "http://127.0.0.1:3000";
+const devUI = process.env.E2E_DEV_UI === "1";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -36,7 +37,9 @@ export default defineConfig({
     ? {}
     : {
         webServer: {
-          command: "pnpm --dir apps/web start --hostname 127.0.0.1",
+          command: devUI
+            ? "pnpm --dir apps/web dev --hostname 127.0.0.1"
+            : "pnpm --dir apps/web start --hostname 127.0.0.1",
           url: baseURL,
           reuseExistingServer: false,
           timeout: 60_000,

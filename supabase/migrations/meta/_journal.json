@@ -8,6 +8,13 @@
       "when": 1793603873996,
       "tag": "20261102071814_lead_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793605986215,
+      "tag": "20261102075306_lead_task_completion",
+      "breakpoints": true
     }
   ]
 }

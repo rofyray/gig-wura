@@ -1,0 +1,122 @@
+import { randomUUID } from "node:crypto";
+import { afterAll, expect, it } from "vitest";
+import { eq, inArray } from "drizzle-orm";
+import { createDatabase } from "@gigwura/db";
+import { rateLimits, scheduledTasks } from "@gigwura/db";
+import {
+  cancelTasks,
+  enqueueTask,
+  retryDelaysMs,
+  runDueTasks,
+  type TaskHandler,
+} from "./queue";
+
+const url = process.env.DATABASE_URL!;
+if (!url || !["localhost", "127.0.0.1"].includes(new URL(url).hostname))
+  throw new Error("Local database required");
+const { db, close } = createDatabase(url);
+const refs: string[] = [];
+afterAll(async () => {
+  if (refs.length)
+    await db.delete(scheduledTasks).where(inArray(scheduledTasks.refId, refs));
+  await close();
+});
+const reference = () => {
+  const id = randomUUID();
+  refs.push(id);
+  return id;
+};
+const now = new Date("2001-01-01T00:00:00Z");
+
+it("deduplicates enqueues and never processes a cancelled or future task", async () => {
+  const ref = reference();
+  const ids = await db.transaction(async (tx) => {
+    const a = await enqueueTask(tx, "noop", ref, now);
+    const b = await enqueueTask(tx, "noop", ref, now);
+    await cancelTasks(tx, "noop", ref);
+    await enqueueTask(tx, "noop", ref, new Date("2099-01-01"), 1);
+    return [a, b];
+  });
+  expect(ids[0]).toBe(ids[1]);
+  expect(
+    await runDueTasks({ db, clock: { now: () => now }, handlers: new Map() }),
+  ).toEqual({ done: 0, retried: 0, failed: 0 });
+});
+
+it("two concurrent runners execute each task exactly once", async () => {
+  const ref = reference();
+  await db.transaction(async (tx) => {
+    for (let seq = 0; seq < 8; seq++)
+      await enqueueTask(tx, "noop", ref, now, seq);
+  });
+  const seen: string[] = [];
+  const handler: TaskHandler = async (task, tx) => {
+    seen.push(task.id);
+    await tx
+      .select()
+      .from(scheduledTasks)
+      .where(eq(scheduledTasks.id, task.id));
+  };
+  const options = {
+    db,
+    clock: { now: () => now },
+    handlers: new Map([["noop" as const, handler]]),
+  };
+  const results = await Promise.all([
+    runDueTasks(options),
+    runDueTasks(options),
+  ]);
+  expect(results.reduce((sum, r) => sum + r.done, 0)).toBe(8);
+  expect(seen.length).toBe(8);
+  expect(new Set(seen).size).toBe(8);
+  const rows = await db
+    .select()
+    .from(scheduledTasks)
+    .where(eq(scheduledTasks.refId, ref));
+  expect(
+    rows.every(
+      (r) =>
+        r.status === "done" &&
+        r.attempts === 1 &&
+        r.completedAt?.getTime() === now.getTime(),
+    ),
+  ).toBe(true);
+});
+
+it("rolls back handler writes and retries four times before terminal failure", async () => {
+  const ref = reference();
+  const key = `queue-test:${ref}`;
+  const id = await db.transaction((tx) => enqueueTask(tx, "noop", ref, now));
+  let instant = now;
+  const handler: TaskHandler = async (_task, tx) => {
+    await tx.insert(rateLimits).values({ key, tokens: "1" });
+    throw new Error("secret provider error +233241234567");
+  };
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    const result = await runDueTasks({
+      db,
+      clock: { now: () => instant },
+      handlers: new Map([["noop", handler]]),
+    });
+    expect(result).toEqual({
+      done: 0,
+      retried: attempt < 5 ? 1 : 0,
+      failed: attempt === 5 ? 1 : 0,
+    });
+    expect(
+      await db.select().from(rateLimits).where(eq(rateLimits.key, key)),
+    ).toHaveLength(0);
+    const [row] = await db
+      .select()
+      .from(scheduledTasks)
+      .where(eq(scheduledTasks.id, id));
+    expect(row?.attempts).toBe(attempt);
+    expect(row?.lastError).toBe("handler_failed");
+    if (attempt < 5) {
+      expect(row?.runAt.getTime()).toBe(
+        instant.getTime() + retryDelaysMs[attempt - 1]!,
+      );
+      instant = row!.runAt;
+    } else expect(row?.status).toBe("failed");
+  }
+});

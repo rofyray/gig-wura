@@ -2865,6 +2865,7 @@ export type Database = {
       scheduled_tasks: {
         Row: {
           attempts: number;
+          completed_at: string | null;
           created_at: string;
           dedupe_key: string;
           id: string;
@@ -2878,6 +2879,7 @@ export type Database = {
         };
         Insert: {
           attempts?: number;
+          completed_at?: string | null;
           created_at?: string;
           dedupe_key: string;
           id?: string;
@@ -2891,6 +2893,7 @@ export type Database = {
         };
         Update: {
           attempts?: number;
+          completed_at?: string | null;
           created_at?: string;
           dedupe_key?: string;
           id?: string;

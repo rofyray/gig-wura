@@ -1504,6 +1504,7 @@ export const scheduledTasks = pgTable(
     attempts: integer("attempts").notNull().default(0),
     lastError: text("last_error"),
     lockedAt: timestamp("locked_at", { withTimezone: true }),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

@@ -1,6 +1,14 @@
 import { isCronAuthorized } from "@gigwura/server/http/cron-auth";
-export function POST(request: Request) {
+import { sweep } from "@gigwura/server/scheduler/foundation";
+import { createLogger } from "@gigwura/server/log";
+export const maxDuration = 15;
+export async function POST(request: Request) {
   if (!isCronAuthorized(request.headers.get("authorization")))
     return Response.json({ errorKey: "errors.forbidden" }, { status: 401 });
-  return Response.json({ status: "not_implemented" }, { status: 501 });
+  try {
+    return Response.json({ status: "ok", ...(await sweep()) });
+  } catch (error) {
+    createLogger(crypto.randomUUID())("sweeper.unavailable", { error });
+    return Response.json({ status: "unavailable" }, { status: 503 });
+  }
 }

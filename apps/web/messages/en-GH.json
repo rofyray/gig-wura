@@ -224,6 +224,10 @@
       "processed": "Refunded",
       "needs_attention": "Refund needs attention",
       "failed": "Refund didn't go through"
+    },
+    "a11y": {
+      "milestone": "Milestone status: {status}",
+      "payout": "Payout status: {status}"
     }
   },
   "nav": {

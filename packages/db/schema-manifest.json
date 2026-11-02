@@ -583,7 +583,8 @@
     "attempts",
     "last_error",
     "locked_at",
-    "created_at"
+    "created_at",
+    "completed_at"
   ],
   "webhook_events": [
     "id",

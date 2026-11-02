@@ -3,6 +3,7 @@ if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 import { defineConfig } from "vitest/config";
 import { fileURLToPath } from "node:url";
 export default defineConfig({
+  oxc: { jsx: { runtime: "automatic" } },
   resolve: {
     alias: {
       "server-only": fileURLToPath(

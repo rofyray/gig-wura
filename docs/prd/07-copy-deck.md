@@ -1699,3 +1699,10 @@ Titles and intros only. The full text is **TBD by counsel** before launch (launc
   - The legal page bodies are TBD by counsel.
   - The final WhatsApp support number comes from `SUPPORT_WHATSAPP_NUMBER`.
   - Any new screens added after the Design Gate need a copy pass with this skill.
+
+## 37. Accessible status labels
+
+| Key | Copy |
+|---|---|
+| status.a11y.milestone | Milestone status: {status} |
+| status.a11y.payout | Payout status: {status} |
