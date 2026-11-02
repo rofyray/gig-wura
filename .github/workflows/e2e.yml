@@ -44,6 +44,8 @@ jobs:
         with:
           version: 2.116.0
       - run: pnpm install --frozen-lockfile
+      - name: Prepare ephemeral application secrets
+        run: node --import tsx scripts/ci-secrets.ts
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm db:start
       - run: pnpm db:reset
@@ -58,14 +60,11 @@ jobs:
           for value in "$ANON_KEY" "$SERVICE_ROLE_KEY" "$DB_URL"; do
             echo "::add-mask::$value"
           done
-          cron_secret="$(openssl rand -hex 32)"
-          echo "::add-mask::$cron_secret"
           {
             echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
             echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY"
             echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
             echo "DATABASE_URL=$DB_URL"
-            echo "CRON_SECRET=$cron_secret"
           } >> "$GITHUB_ENV"
       - run: pnpm build
       - name: Run small Android on each change

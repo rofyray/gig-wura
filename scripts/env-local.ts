@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { writeFile } from "node:fs/promises";
-import { randomBytes } from "node:crypto";
+import { localSecrets, readLocalEnv, writeLocalEnv } from "./local-env";
+const existing = await readLocalEnv();
 const raw = execFileSync("supabase", ["status", "-o", "env"], {
   encoding: "utf8",
   stdio: ["ignore", "pipe", "ignore"],
@@ -21,21 +21,17 @@ if (
 if (!["localhost", "127.0.0.1"].includes(new URL(values.API_URL).hostname))
   throw new Error("Refusing non-local environment");
 const env = {
+  ...existing,
   NEXT_PUBLIC_SUPABASE_URL: values.API_URL,
   NEXT_PUBLIC_SUPABASE_ANON_KEY: values.ANON_KEY,
   SUPABASE_SERVICE_ROLE_KEY: values.SERVICE_ROLE_KEY,
   DATABASE_URL: values.DB_URL,
-  APP_BASE_URL: "http://127.0.0.1:3000",
-  CRON_SECRET: randomBytes(32).toString("hex"),
-  HASH_PEPPER: randomBytes(32).toString("hex"),
-  KYC_PROVIDER: "mock",
-  SMS_DRIVER: "console",
-  EMAIL_DRIVER: "console",
+  APP_BASE_URL: existing.APP_BASE_URL || "http://127.0.0.1:3000",
+  ...localSecrets(existing),
+  KYC_PROVIDER: existing.KYC_PROVIDER || "mock",
+  SMS_DRIVER: existing.SMS_DRIVER || "console",
+  EMAIL_DRIVER: existing.EMAIL_DRIVER || "console",
 };
-const content =
-  Object.entries(env)
-    .map(([key, value]) => `${key}=${value}`)
-    .join("\n") + "\n";
 for (const path of [".env.local", "apps/web/.env.local"])
-  await writeFile(path, content, { mode: 0o600 });
+  await writeLocalEnv(path, env);
 console.log("Wrote ignored local-only environment files.");
