@@ -126,7 +126,10 @@ afterAll(async () => {
   await admin.from("services").delete().eq("id", service);
   await admin.from("subcategories").delete().eq("id", sub);
   if (owner)
-    await admin.from("freelancer_profiles").delete().eq("user_id", owner.id);
+    await admin
+      .from("freelancer_profiles")
+      .delete()
+      .in("user_id", [owner.id, partner.id]);
   for (const user of [owner, partner, other, ops])
     if (user) await admin.auth.admin.deleteUser(user.id);
 });
@@ -216,10 +219,24 @@ it("allows both contract participants to upload and sign downloads but denies ou
     ).not.toBeNull();
 });
 it("lets job owners upload and invitees or proposal authors download private attachments", async () => {
-  const file = await upload(owner.client, "job-attachments", job);
+  await admin.from("jobs").update({ status: "draft" }).eq("id", job);
+  const file = await upload(
+    owner.client,
+    "job-attachments",
+    `${job}/${owner.id}`,
+  );
+  await admin.from("jobs").update({ status: "open" }).eq("id", job);
+  await seed("freelancer_profiles", {
+    user_id: partner.id,
+    handle: `job-reader-${partner.id.slice(0, 8)}`,
+    published: true,
+    application_status: "approved",
+    kyc_status: "verified",
+  });
   expect(file.error).toBeNull();
   expect(
-    (await upload(partner.client, "job-attachments", job)).error,
+    (await upload(partner.client, "job-attachments", `${job}/${owner.id}`))
+      .error,
   ).not.toBeNull();
   expect(
     (

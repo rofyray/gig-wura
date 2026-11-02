@@ -21,7 +21,10 @@ async function seed(
 }
 async function read(table: string, identity: typeof admin) {
   const row = rows.get(table)!;
-  return identity.from(table).select("*").eq(row.column, row.id);
+  return identity
+    .from(table)
+    .select(table === "jobs" ? "id,title,status" : "*")
+    .eq(row.column, row.id);
 }
 beforeAll(async () => {
   client = await actor();
