@@ -1,10 +1,14 @@
 import "server-only";
-import { notif_type, type NotifType } from "@gigwura/shared/enums";
+import {
+  notif_type,
+  type NotifType,
+  type OutboxChannel,
+} from "@gigwura/shared/enums";
 import {
   registerNotificationTemplate,
   type NotificationParams,
 } from "./outbox";
-import { assertSmsText } from "./adapters";
+import { normalizeSmsParameter } from "./adapters";
 export const NOTIF_TEMPLATES = Object.fromEntries(
   notif_type.map((type) => [
     type,
@@ -81,6 +85,7 @@ export function renderNotification(
   params: NotificationParams,
   t: NotificationTranslator,
   appUrl: string,
+  channel?: OutboxChannel,
 ) {
   const origin = new URL(appUrl);
   if (
@@ -153,6 +158,7 @@ export function renderNotification(
     preferences = t("email.preferences", values);
   const text = `${body}\n\n${action}: ${href}\n\n${preferences}: ${settings}`;
   const html = `<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">${escapeHtml(subject)}</h1><p>${escapeHtml(body)}</p><p><a style="color:#18543c" href="${escapeHtml(href)}">${escapeHtml(action)}</a></p><p style="font-size:12px"><a href="${escapeHtml(settings)}">${escapeHtml(preferences)}</a></p></main></body></html>`;
+  if (channel === "email") return { subject, text, html };
   const smsKey =
     type === "milestone_funded"
       ? "paymentReceived"
@@ -161,13 +167,6 @@ export function renderNotification(
         : type === "payout_failed"
           ? "payoutFailed"
           : "disputeDecided";
-  // Keep user-controlled titles short and GSM-safe; never truncate a complete rendered message.
-  const gsm = (value: string | number) =>
-    String(value)
-      .normalize("NFKD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^\x20-\x7e]/g, " ")
-      .slice(0, 25);
   if (
     typeof params.networkKey === "string" &&
     [
@@ -179,11 +178,13 @@ export function renderNotification(
   )
     values.network = t(params.networkKey, {});
   const smsValues = Object.fromEntries(
-    Object.entries(values).map(([key, value]) => [key, gsm(value)]),
+    Object.entries(values).map(([key, value]) => [
+      key,
+      normalizeSmsParameter(value),
+    ]),
   );
-  smsValues.amount = String(params.amountCedis ?? params.amount ?? "").replace(
-    /^GH₵\s*/,
-    "",
+  smsValues.amount = normalizeSmsParameter(
+    String(params.amountCedis ?? params.amount ?? "").replace(/^GH₵\s*/, ""),
   );
   const smsText = [
     "milestone_funded",
@@ -195,7 +196,6 @@ export function renderNotification(
       ? t(`sms.${smsKey}`, smsValues)
       : t("email.updateAvailable", {})
     : undefined;
-  if (smsText) assertSmsText(smsText);
   return { subject, text, html, ...(smsText ? { smsText } : {}) };
 }
 export function configureNotificationTemplates(
@@ -203,7 +203,7 @@ export function configureNotificationTemplates(
   appUrl: string,
 ) {
   for (const type of notif_type)
-    registerNotificationTemplate(type, (params) =>
-      renderNotification(type, params, t, appUrl),
+    registerNotificationTemplate(type, (params, channel) =>
+      renderNotification(type, params, t, appUrl, channel),
     );
 }

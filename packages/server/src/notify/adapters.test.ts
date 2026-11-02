@@ -5,6 +5,7 @@ import {
   consoleSms,
   hubtelSms,
   normalizeSmsPhone,
+  normalizeSmsParameter,
   resendEmail,
 } from "./adapters";
 const message = {
@@ -73,14 +74,12 @@ it("uses Arkesel API-key authentication and its accepted response", async () => 
   await expect(adapter.send(message)).rejects.toThrow();
 });
 it("uses Hubtel Basic authentication and rejects HTTP/logical errors", async () => {
-  const fetcher = vi
-    .fn<typeof fetch>()
-    .mockResolvedValue(
-      Response.json({
-        responseCode: "0000",
-        data: { messageId: "sms-1", status: "accepted" },
-      }),
-    );
+  const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+    Response.json({
+      responseCode: "0000",
+      data: { messageId: "sms-1", status: "accepted" },
+    }),
+  );
   const adapter = hubtelSms({
     clientId: "id",
     clientSecret: "secret",
@@ -97,4 +96,13 @@ it("uses Hubtel Basic authentication and rejects HTTP/logical errors", async () 
   await expect(adapter.send(message)).rejects.toThrow(
     "Notification provider HTTP 503",
   );
+});
+
+it("normalizes SMS parameters against the exact GSM alphabet and septet budget", () => {
+  expect(normalizeSmsParameter("`café` 👋")).toBe("'cafe'  ");
+  expect(normalizeSmsParameter("^".repeat(20))).toHaveLength(12);
+  for (let code = 0; code < 256; code++) {
+    const value = normalizeSmsParameter(String.fromCodePoint(code));
+    if (value) expect(() => assertSmsText(value)).not.toThrow();
+  }
 });

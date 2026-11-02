@@ -1,3 +1,4 @@
+import { renderNotification } from "./templates";
 import { randomUUID, createHmac } from "node:crypto";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { eq, inArray } from "drizzle-orm";
@@ -330,4 +331,72 @@ it("recovers abandoned claims and retries failures at 5m, 30m, 2h before termina
     attempts: 4,
     lastError: "delivery_failed",
   });
+});
+
+it("delivers email independently when the same notification's SMS template is invalid", async () => {
+  await db
+    .update(users)
+    .set({ notificationPrefs: { sms: { money_events: true } } })
+    .where(eq(users.id, userId));
+  const queued = await db
+    .insert(notificationOutbox)
+    .values(
+      (["email", "sms"] as const).map((channel) => ({
+        userId,
+        channel,
+        template: "milestone_funded",
+        params: { title: "Fix `SUM`", amount: "10" },
+        sendAfter: now,
+      })),
+    )
+    .returning();
+  const emailTexts: string[] = [];
+  const result = await drainOutbox({
+    ...options,
+    adapters: {
+      ...options.adapters,
+      email: {
+        name: "console",
+        send(message) {
+          emailTexts.push(message.text);
+          return Promise.resolve();
+        },
+      },
+    },
+    templates: new Map([
+      [
+        "milestone_funded",
+        (params, channel) =>
+          renderNotification(
+            "milestone_funded",
+            params,
+            (key, values) =>
+              key === "notif.milestone_funded.body"
+                ? String(values.title)
+                : key === "sms.paymentReceived"
+                  ? "Invalid `SMS`"
+                  : "GigWura",
+            "https://gigwura.test",
+            channel,
+          ),
+      ],
+    ]),
+  });
+  expect(result.sent).toBe(1);
+  expect(result.retried).toBe(1);
+  expect(emailTexts).toHaveLength(1);
+  expect(emailTexts[0]).toContain("Fix `SUM`");
+  const persisted = await db
+    .select()
+    .from(notificationOutbox)
+    .where(
+      inArray(
+        notificationOutbox.id,
+        queued.map((row) => row.id),
+      ),
+    );
+  expect(persisted.find((row) => row.channel === "email")?.status).toBe("sent");
+  expect(persisted.find((row) => row.channel === "sms")?.status).toBe(
+    "pending",
+  );
 });
