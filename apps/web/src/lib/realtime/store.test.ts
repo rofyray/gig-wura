@@ -1,4 +1,5 @@
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
+import { RealtimeLoadError } from "./loadError";
 import {
   RealtimeStore,
   type Transport,
@@ -7,6 +8,7 @@ import {
 } from "./store";
 const id = "550e8400-e29b-41d4-a716-446655440000";
 const otherId = "550e8400-e29b-41d4-a716-446655440001";
+afterEach(() => vi.useRealTimers());
 function message(n: number, body = String(n)): Row<"messages"> {
   return {
     id: String(n).padStart(4, "0"),
@@ -266,8 +268,161 @@ it("reports load errors without leaking server messages and recovers on reconnec
     status: "error",
     error: "unavailable",
   });
+  s.connections[0]!.status(false);
   s.connections[0]!.status(true);
   await flush();
   expect(view.getSnapshot().status).toBe("ready");
   stop();
 });
+
+it("recovers a transient initial SELECT failure on a healthy socket without polling live events", async () => {
+  vi.useFakeTimers();
+  const s = setup(),
+    view = s.store.view<"messages">({ table: "messages", id });
+  s.load
+    .mockRejectedValueOnce(new RealtimeLoadError(503))
+    .mockResolvedValueOnce([message(1), message(2)]);
+  const stop = view.subscribe(vi.fn());
+  s.auth(id);
+  await flush();
+  const connection = s.connections[0]!;
+  connection.status(true);
+  await flush();
+  connection.change(message(2));
+  expect(view.getSnapshot().data.map((row) => row.id)).toEqual(["0002"]);
+  await vi.advanceTimersByTimeAsync(999);
+  expect(s.load).toHaveBeenCalledTimes(1);
+  await vi.advanceTimersByTimeAsync(1);
+  expect(view.getSnapshot()).toMatchObject({ status: "ready", error: null });
+  expect(view.getSnapshot().data.map((row) => row.id)).toEqual([
+    "0001",
+    "0002",
+  ]);
+  expect(s.connections).toHaveLength(1);
+  connection.change(message(3));
+  await vi.advanceTimersByTimeAsync(60000);
+  expect(s.load).toHaveBeenCalledTimes(2);
+  stop();
+});
+
+it("keeps loaded history and live updates after a reconnect SELECT failure, then reconciles", async () => {
+  vi.useFakeTimers();
+  const s = setup(),
+    view = s.store.view<"messages">({ table: "messages", id });
+  s.load
+    .mockResolvedValueOnce([message(1)])
+    .mockRejectedValueOnce(new RealtimeLoadError(0))
+    .mockResolvedValueOnce([message(1), message(2), message(3)]);
+  const stop = view.subscribe(vi.fn());
+  s.auth(id);
+  await flush();
+  const connection = s.connections[0]!;
+  connection.status(true);
+  await flush();
+  connection.status(false);
+  connection.status(true);
+  connection.change(message(2));
+  await flush();
+  expect(view.getSnapshot().status).toBe("error");
+  expect(view.getSnapshot().data.map((row) => row.id)).toEqual([
+    "0001",
+    "0002",
+  ]);
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(view.getSnapshot().data.map((row) => row.id)).toEqual([
+    "0001",
+    "0002",
+    "0003",
+  ]);
+  expect(view.getSnapshot()).toMatchObject({ status: "ready", error: null });
+  stop();
+});
+
+it.each(["disconnect", "unsubscribe", "principal change", "sign out"] as const)(
+  "cancels retry on %s and never transfers private rows",
+  async (action) => {
+    vi.useFakeTimers();
+    const s = setup(),
+      view = s.store.view<"messages">({ table: "messages", id });
+    s.load.mockRejectedValueOnce(new RealtimeLoadError(503));
+    const stop = view.subscribe(vi.fn());
+    s.auth(id);
+    await flush();
+    const connection = s.connections[0]!;
+    connection.status(true);
+    connection.change(message(1));
+    await flush();
+    expect(vi.getTimerCount()).toBe(1);
+    if (action === "disconnect") connection.status(false);
+    if (action === "unsubscribe") stop();
+    if (action === "principal change") s.auth(otherId);
+    if (action === "sign out") s.auth(null);
+    expect(vi.getTimerCount()).toBe(0);
+    if (action !== "disconnect") expect(view.getSnapshot().data).toEqual([]);
+    await vi.advanceTimersByTimeAsync(60000);
+    expect(s.load).toHaveBeenCalledTimes(1);
+    if (action === "principal change") {
+      s.connections[1]!.status(true);
+      await flush();
+      expect(s.load.mock.calls[1]![1]).toBe(otherId);
+      expect(view.getSnapshot().data).toEqual([]);
+    }
+    stop();
+  },
+);
+
+it("bounds backoff to three attempts and exposes a shared single-flight manual retry", async () => {
+  vi.useFakeTimers();
+  const s = setup(),
+    view = s.store.view<"messages">({ table: "messages", id });
+  s.load.mockRejectedValue(new RealtimeLoadError(503));
+  const stop = view.subscribe(vi.fn());
+  s.auth(id);
+  await flush();
+  s.connections[0]!.status(true);
+  await flush();
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(s.load).toHaveBeenCalledTimes(2);
+  await vi.advanceTimersByTimeAsync(3000);
+  expect(s.load).toHaveBeenCalledTimes(3);
+  await vi.advanceTimersByTimeAsync(10000);
+  expect(s.load).toHaveBeenCalledTimes(4);
+  await vi.advanceTimersByTimeAsync(60000);
+  expect(s.load).toHaveBeenCalledTimes(4);
+  expect(vi.getTimerCount()).toBe(0);
+  s.load.mockResolvedValueOnce([message(1)]);
+  view.retry();
+  view.retry();
+  await flush();
+  expect(s.load).toHaveBeenCalledTimes(5);
+  expect(view.getSnapshot()).toMatchObject({ status: "ready", error: null });
+  stop();
+});
+
+it.each([
+  new RealtimeLoadError(401),
+  new RealtimeLoadError(403),
+  new RealtimeLoadError(500, "42501"),
+  new RealtimeLoadError(400, "PGRST301"),
+  new Error("unknown failure"),
+])(
+  "does not automatically retry permanent or unclassified errors",
+  async (error) => {
+    vi.useFakeTimers();
+    const s = setup(),
+      view = s.store.view({ table: "messages", id });
+    s.load.mockRejectedValueOnce(error);
+    const stop = view.subscribe(vi.fn());
+    s.auth(id);
+    await flush();
+    s.connections[0]!.status(true);
+    await flush();
+    await vi.advanceTimersByTimeAsync(60000);
+    expect(s.load).toHaveBeenCalledTimes(1);
+    expect(vi.getTimerCount()).toBe(0);
+    view.retry();
+    await flush();
+    expect(view.getSnapshot().status).toBe("ready");
+    stop();
+  },
+);

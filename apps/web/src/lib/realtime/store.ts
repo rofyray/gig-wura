@@ -1,4 +1,5 @@
 import type { Database } from "@gigwura/db/supabase.types";
+import { RealtimeLoadError } from "./loadError";
 
 export type Table = "messages" | "notifications" | "milestones";
 export type Row<T extends Table = Table> =
@@ -30,6 +31,7 @@ const unavailableSnapshot: Snapshot = {
   error: "unavailable",
 };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const retryDelays = [1000, 3000, 10000] as const;
 
 function keyOf(resource: Resource) {
   return resource.table === "notifications"
@@ -67,6 +69,9 @@ type Entry = {
   disconnect: (() => Promise<void>) | undefined;
   request: AbortController | undefined;
   pending: Row[];
+  connected: boolean;
+  retries: number;
+  retryTimer: ReturnType<typeof setTimeout> | undefined;
 };
 
 /** Retains only mounted resources and at most 50 rows per resource. */
@@ -94,6 +99,12 @@ export class RealtimeStore {
             ? unavailableSnapshot
             : idleSnapshot) as Snapshot<T>,
       getServerSnapshot: (): Snapshot<T> => idleSnapshot as Snapshot<T>,
+      retry: () => {
+        const entry = key ? this.entries.get(key) : undefined;
+        if (!entry?.connected || entry.request || !this.userId) return;
+        entry.retries = 0;
+        void this.load(entry, this.userId, entry.generation);
+      },
       subscribe: (listener: () => void) => {
         if (!key || !normalized) return () => {};
         let entry = this.entries.get(key);
@@ -106,6 +117,9 @@ export class RealtimeStore {
             disconnect: undefined,
             request: undefined,
             pending: [],
+            connected: false,
+            retries: 0,
+            retryTimer: undefined,
           };
           this.entries.set(key, entry);
         }
@@ -144,6 +158,8 @@ export class RealtimeStore {
   }
   private stop(key: string, entry: Entry) {
     entry.generation++;
+    entry.connected = false;
+    this.cancelRetry(entry);
     entry.request?.abort();
     entry.request = undefined;
     entry.pending = [];
@@ -184,8 +200,13 @@ export class RealtimeStore {
           },
           (connected) => {
             if (entry.generation !== generation) return;
-            if (connected) void this.load(entry, userId, generation);
-            else {
+            const wasConnected = entry.connected;
+            entry.connected = connected;
+            if (connected && !wasConnected) {
+              entry.retries = 0;
+              void this.load(entry, userId, generation);
+            } else if (!connected) {
+              this.cancelRetry(entry);
               entry.request?.abort();
               entry.request = undefined;
               this.publish(entry, {
@@ -201,7 +222,12 @@ export class RealtimeStore {
           this.publish(entry, unavailableSnapshot);
       });
   }
+  private cancelRetry(entry: Entry) {
+    if (entry.retryTimer !== undefined) clearTimeout(entry.retryTimer);
+    entry.retryTimer = undefined;
+  }
   private async load(entry: Entry, userId: string, generation: number) {
+    this.cancelRetry(entry);
     entry.request?.abort();
     const request = new AbortController();
     entry.request = request;
@@ -219,9 +245,33 @@ export class RealtimeStore {
         status: "ready",
         error: null,
       });
-    } catch {
+    } catch (error) {
       if (request.signal.aborted || entry.generation !== generation) return;
-      this.publish(entry, unavailableSnapshot);
+      this.publish(entry, {
+        ...entry.snapshot,
+        status: "error",
+        error: "unavailable",
+      });
+      const delay = retryDelays[entry.retries];
+      if (
+        error instanceof RealtimeLoadError &&
+        error.retryable &&
+        delay !== undefined &&
+        entry.connected &&
+        entry.generation === generation &&
+        entry.listeners.size
+      ) {
+        entry.retries++;
+        entry.retryTimer = setTimeout(() => {
+          entry.retryTimer = undefined;
+          if (
+            entry.connected &&
+            entry.generation === generation &&
+            entry.listeners.size
+          )
+            void this.load(entry, userId, generation);
+        }, delay);
+      }
     } finally {
       if (entry.request === request) {
         entry.request = undefined;

@@ -14,6 +14,7 @@ import { localClients } from "../../../../supabase/tests/rls/harness";
 import { getOrCreatePairConversation } from "./conversations";
 import { RealtimeStore } from "../../../../apps/web/src/lib/realtime/store";
 import { supabaseTransport } from "../../../../apps/web/src/lib/realtime/supabase";
+import { RealtimeLoadError } from "../../../../apps/web/src/lib/realtime/loadError";
 const url = process.env.DATABASE_URL!;
 if (!url || !["localhost", "127.0.0.1"].includes(new URL(url).hostname))
   throw new Error("Local database required");
@@ -114,9 +115,9 @@ it("delivers INSERT and UPDATE to two participants under 2s while an outsider JW
           return await supabaseTransport(actor.client).load(...args);
         } catch (error) {
           failures.push(
-            typeof error === "object" && error !== null && "code" in error
-              ? String(error.code)
-              : "unknown",
+            error instanceof RealtimeLoadError
+              ? `${error.status}:${error.code}`
+              : "unclassified",
           );
           throw error;
         }

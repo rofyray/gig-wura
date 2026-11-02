@@ -4,6 +4,7 @@ import {
 } from "@supabase/supabase-js";
 import type { Database } from "@gigwura/db/supabase.types";
 import type { Resource, Row, Transport } from "./store";
+import { RealtimeLoadError } from "./loadError";
 
 export function supabaseTransport(client: SupabaseClient<Database>): Transport {
   function filter(resource: Resource, userId: string) {
@@ -62,12 +63,12 @@ export function supabaseTransport(client: SupabaseClient<Database>): Transport {
           : resource.table === "milestones"
             ? client.from("milestones").select("*").eq("id", resource.id)
             : client.from("notifications").select("*").eq("user_id", userId);
-      const { data, error } = await query
+      const { data, error, status } = await query
         .order("created_at", { ascending: false })
         .order("id", { ascending: false })
         .limit(resource.table === "milestones" ? 1 : 50)
         .abortSignal(signal);
-      if (error) throw error;
+      if (error) throw new RealtimeLoadError(status, error.code);
       return data;
     },
   };
