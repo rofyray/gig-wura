@@ -220,6 +220,23 @@ export async function preparePayout(
   );
   return { afterCommit: () => submitTransfer(p.id, provider) };
 }
+/** Retry deadlines start at the immutable reservation, not mutable provider metadata. */
+export async function payoutAttemptExpired(
+  db: Database | Transaction,
+  payout: Pick<typeof payouts.$inferSelect, "id" | "attempt">,
+) {
+  const [entry] = await db
+    .select({ createdAt: ledgerTransactions.createdAt })
+    .from(ledgerTransactions)
+    .where(
+      eq(
+        ledgerTransactions.idempotencyKey,
+        `payout_init:${payout.id}:${payout.attempt}`,
+      ),
+    );
+  if (!entry) throw new Error("Processing payout has no durable attempt");
+  return clock.now().getTime() - entry.createdAt.getTime() >= 86400000;
+}
 export async function submitTransfer(
   payoutId: string,
   provider: PaystackClient = configuredPaystack(),
@@ -227,13 +244,20 @@ export async function submitTransfer(
 ) {
   const [p] = await db.select().from(payouts).where(eq(payouts.id, payoutId));
   if (!p || p.status !== "processing") return;
-  if (
-    p.holdReason ||
-    clock.now().getTime() - p.updatedAt.getTime() > 86400000
-  ) {
-    await db.transaction((tx) =>
-      paymentAlert(tx, "payout_submission_held", { payoutId: p.id }),
-    );
+  if (p.holdReason || (await payoutAttemptExpired(db, p))) {
+    await db.transaction(async (tx) => {
+      await tx
+        .update(payouts)
+        .set({ holdReason: p.holdReason ?? "inconclusive_24h" })
+        .where(
+          and(
+            eq(payouts.id, p.id),
+            eq(payouts.reference, p.reference),
+            eq(payouts.status, "processing"),
+          ),
+        );
+      await paymentAlert(tx, "payout_submission_held", { payoutId: p.id });
+    });
     return;
   }
   const [activeUser] = await db
@@ -587,7 +611,8 @@ export async function approveTransfer(
     p.status !== "processing" ||
     p.amountPesewas !== amount ||
     p.recipientCode !== recipient ||
-    p.holdReason !== null
+    p.holdReason !== null ||
+    (await payoutAttemptExpired(db, p))
   )
     return false;
   const [u] = await db.select().from(users).where(eq(users.id, p.userId));

@@ -60,7 +60,7 @@ export async function issueReceipt(
     const fee = allocations.reduce((sum, item) => sum + item.feePesewas, 0);
     lines = [
       { labelKey: "receipt.line.gross", amountPesewas: gross },
-      { labelKey: "receipt.line.fee", amountPesewas: -fee },
+      { labelKey: "receipt.line.platformFee", amountPesewas: -fee },
       { labelKey: "receipt.line.net", amountPesewas: p.amountPesewas },
     ];
   } else {

@@ -155,6 +155,7 @@ export function createPaystackMock(
           currency: scenario === "currency_mismatch" ? "NGN" : c.currency,
           paid_at: status === "success" ? new Date().toISOString() : null,
         };
+        charges.set(ref, result);
         return send(result);
       }
       if (url.pathname === "/transaction")
