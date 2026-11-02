@@ -31,8 +31,8 @@ const referenceTables: Record<TaskType, string> = {
   prune: "system",
   kyc_retry_poll: "kyc_verifications",
   expire_credentials: "credentials",
-  data_export: "users",
-  account_purge: "users",
+  data_export: "data_rights_requests",
+  account_purge: "data_rights_requests",
   run_payout_retry_same_ref: "payouts",
   noop: "system",
 };

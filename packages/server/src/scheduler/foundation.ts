@@ -1,5 +1,5 @@
 import "server-only";
-import { getDatabase, type Database } from "@gigwura/db";
+import { getDatabase, type Database, type Transaction } from "@gigwura/db";
 import { clock } from "../clock";
 import { drainOutbox } from "../notify/outbox";
 import {
@@ -11,8 +11,15 @@ import {
 import { prune } from "./prune";
 const systemRef = "00000000-0000-4000-8000-000000000001";
 const noop: TaskHandler = () => Promise.resolve();
+const maintenanceHandlers = new Set<(tx: Transaction) => Promise<void>>();
+export function registerDailyMaintenance(
+  handler: (tx: Transaction) => Promise<void>,
+) {
+  maintenanceHandlers.add(handler);
+}
 const pruneHandler: TaskHandler = async (_task, tx) => {
   await prune(tx);
+  for (const handler of maintenanceHandlers) await handler(tx);
 };
 const outboxHandler: TaskHandler = async (_task, tx) => {
   await drainOutbox({ db: tx });

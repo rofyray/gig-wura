@@ -26,6 +26,7 @@ export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request: { headers } });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  let admin = false;
   if (url && key) {
     const client = createServerClient(url, key, {
       cookies: {
@@ -39,7 +40,18 @@ export async function proxy(request: NextRequest) {
         },
       },
     });
-    await client.auth.getUser();
+    const { data, error } = await client.auth.getUser();
+    admin = !error && data.user?.app_metadata.role === "admin";
+  }
+  if (
+    (request.nextUrl.pathname === "/admin" ||
+      request.nextUrl.pathname.startsWith("/admin/")) &&
+    !admin
+  ) {
+    const redirect = NextResponse.redirect(new URL("/", request.url));
+    for (const cookie of response.cookies.getAll())
+      redirect.cookies.set(cookie);
+    response = redirect;
   }
   response.headers.set("Content-Security-Policy", csp);
   response.headers.set("Cache-Control", "private, no-store");
