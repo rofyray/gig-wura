@@ -1115,6 +1115,10 @@
       "title": "Nothing matches yet",
       "body": "Try fewer filters or a different word. Or tell our team what you need and we'll find people for you.",
       "concierge": "Get a shortlist from our team"
+    },
+    "pagination": {
+      "more": "Load more",
+      "previous": "Previous results"
     }
   },
   "ranking": {
@@ -1126,11 +1130,11 @@
     },
     "quality": {
       "title": "Then the track record",
-      "body": "Among relevant results, freelancers with higher ratings, more completed jobs, more returning clients and faster replies rank higher."
+      "body": "Among relevant results, ratings, completed contracts, reply speed, on-time delivery, verification and recent activity contribute to ranking."
     },
     "newcomers": {
       "title": "New freelancers get a fair look",
-      "body": "Approved freelancers with no reviews yet are shown in some results for their first weeks, marked \"New on GigWura\", so good people can get started."
+      "body": "Verified freelancers with fewer than three completed contracts can appear in positions 4 and 9 when they match your search, marked \"New on GigWura\". These places rotate daily."
     },
     "away": {
       "title": "Away means hidden",
@@ -1142,7 +1146,17 @@
     },
     "improve": {
       "title": "Freelancers: how to rank better",
-      "body": "Complete your profile, reply to messages quickly, deliver on time and keep clients coming back. That's all it takes."
+      "body": "Keep your profile current, complete verification, reply promptly and deliver good work on time."
+    },
+    "weights": {
+      "rating": "Rating",
+      "volume": "Completed contracts",
+      "response": "Reply speed",
+      "onTime": "On-time delivery",
+      "verified": "Identity verification",
+      "recency": "Recent activity",
+      "credentialBonus": "Professional credential bonus",
+      "explanation": "Ratings count for 40%, completed contracts 20%, reply speed 15%, on-time delivery 10%, identity verification 10% and recent activity 5%. A professional credential adds up to 5 percentage points, with the total capped at 100%. Limited availability reduces the score by 5%."
     }
   },
   "concierge": {
@@ -1181,7 +1195,19 @@
     },
     "shortlist": {
       "title": "Your shortlist is ready",
-      "body": "We picked these freelancers for \"{need}\". Message them, or invite them to your job."
+      "body": "We picked these freelancers for \"{need}\". Message them, or invite them to your job.",
+      "empty": "Our team is working on your shortlist."
+    },
+    "reference": "Your reference",
+    "ops": {
+      "title": "New concierge request",
+      "body": "A client needs a shortlist. Open the request to review it."
+    },
+    "requestOffer": "Request an offer",
+    "requestOfferMessage": "Please send me an offer for my concierge request {reference}.",
+    "claim": {
+      "body": "Sign in with the verified email or phone number you used for this request to see your shortlist.",
+      "action": "Claim my request"
     }
   },
   "offers": {
