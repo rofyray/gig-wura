@@ -4,6 +4,8 @@ import { canTransition, assertTransition } from "./kyc";
 const allowed: readonly string[] = [
   "none>initiated",
   "initiated>pending",
+  "initiated>expired",
+  "expired>initiated",
   "pending>verified",
   "pending>failed",
   "pending>manual_review",
