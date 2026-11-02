@@ -154,7 +154,10 @@ export async function updatePassword(input: unknown) {
     const client = await createClient();
     const { data, error: authError } = await client.auth.getUser();
     if (authError || !data.user) throw new DomainError("UNAUTHENTICATED");
-    const { error } = await client.auth.updateUser(value);
+    const { error } = await client.auth.updateUser({
+      password: value.password,
+      ...(value.nonce ? { nonce: value.nonce } : {}),
+    });
     if (error) throw new DomainError("VALIDATION");
     return {};
   });

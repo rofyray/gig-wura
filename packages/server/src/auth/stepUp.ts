@@ -80,13 +80,11 @@ export async function issueStepUpToken(
   await sessionAlive(db, userId, ctx.sessionId);
   if (!hasRecentOtp(ctx.amr)) throw new DomainError("STEP_UP_REQUIRED");
   const token = randomBytes(32).toString("base64url");
-  await db
-    .insert(stepUpTokens)
-    .values({
-      userId,
-      purpose: `${ctx.sessionId}:${purpose}`,
-      tokenHash: hashIdentifier(token),
-      expiresAt: new Date(Date.now() + 600_000),
-    });
+  await db.insert(stepUpTokens).values({
+    userId,
+    purpose: `${ctx.sessionId}:${purpose}`,
+    tokenHash: hashIdentifier(token),
+    expiresAt: new Date(Date.now() + 600_000),
+  });
   return token;
 }
