@@ -7,6 +7,7 @@ import {
   type Transaction,
 } from "@gigwura/db";
 import { localClients } from "../../../../supabase/tests/rls/harness";
+import { mediaPurgeTargets } from "./purgeMedia";
 import { createDataRights } from "./dataRights";
 const url = process.env.DATABASE_URL;
 if (!url || !["127.0.0.1", "localhost"].includes(new URL(url).hostname))
@@ -162,4 +163,61 @@ it("refuses deletion with money and enforces the thirty-day retention window", (
     expect(
       (await tx.select().from(users).where(eq(users.id, uid)))[0],
     ).toMatchObject({ email: null, phoneE164: null });
+  }));
+
+it("plans media cleanup by actual owner paths and retains contract evidence", () =>
+  rolledBack(async (tx) => {
+    const serviceId = crypto.randomUUID(),
+      freeJob = crypto.randomUUID(),
+      retainedJob = crypto.randomUUID(),
+      foreignJob = crypto.randomUUID(),
+      contractId = crypto.randomUUID();
+    await tx.execute(
+      sql`insert into public.services(id,freelancer_id,title,category_id,subcategory_id,gallery,tiers) values(${serviceId}::uuid,${uid}::uuid,'Owned public service media','accounting-finance','bookkeeping','[{"path":"fixture/media.webp"}]'::jsonb,'[{"key":"basic","name":"Basic","summary":"A scoped package","price_pesewas":5000,"delivery_days":7,"revisions":1,"features":["A report"]}]'::jsonb)`,
+    );
+    for (const [id, owner] of [
+      [freeJob, uid],
+      [retainedJob, uid],
+      [foreignJob, other],
+    ])
+      await tx.execute(
+        sql`insert into public.jobs(id,client_id,title,category_id,subcategory_id) values(${id}::uuid,${owner}::uuid,'Owned draft attachment job','accounting-finance','bookkeeping')`,
+      );
+    await tx.execute(
+      sql`insert into public.contracts(id,client_id,freelancer_id,source,job_id,title,type,platform_fee_bps,processing_fee_bps,config_version,client_entity_type) values(${contractId}::uuid,${uid}::uuid,${other}::uuid,'custom_offer',${retainedJob}::uuid,'Retained contract','milestones',1000,195,1,'individual')`,
+    );
+    const targets = await mediaPurgeTargets(uid, tx);
+    expect(targets).toContainEqual({
+      bucket: "service-media",
+      prefix: serviceId,
+    });
+    expect(targets).toContainEqual({
+      bucket: "job-attachments",
+      prefix: freeJob,
+    });
+    expect(targets).not.toContainEqual({
+      bucket: "job-attachments",
+      prefix: retainedJob,
+    });
+    expect(targets).not.toContainEqual({
+      bucket: "job-attachments",
+      prefix: foreignJob,
+    });
+    expect(
+      targets.some((t) =>
+        ["contract-files", "dispute-evidence"].includes(t.bucket),
+      ),
+    ).toBe(false);
+    await tx.execute(
+      sql`update public.contracts set state='completed' where id=${contractId}::uuid`,
+    );
+    const f = fixture(tx);
+    const deletion = await f.service.requestAccountDeletion(uid);
+    if (!deletion.ok) throw new Error("Expected eligible deletion");
+    f.advance(31);
+    await f.service.purgeAccount(tx, deletion.id);
+    const [archived] = await tx.execute<{ status: string }>(
+      sql`select status from public.services where id=${serviceId}::uuid`,
+    );
+    expect(archived?.status).toBe("archived");
   }));
