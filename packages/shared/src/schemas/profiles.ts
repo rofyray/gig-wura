@@ -52,9 +52,9 @@ export const freelancerProfileDraftSchema = z.strictObject({
   subcategoryIds: tagsSchema.default([]),
   skills: tagsSchema,
   tools: tagsSchema,
-  hourlyGuidePesewas: pesewasSchema.optional(),
-  projectFromPesewas: pesewasSchema.optional(),
-  monthlyFromPesewas: pesewasSchema.optional(),
+  hourlyGuidePesewas: pesewasSchema.nullable().optional(),
+  projectFromPesewas: pesewasSchema.nullable().optional(),
+  monthlyFromPesewas: pesewasSchema.nullable().optional(),
   availability: z.strictObject({
     status: z.enum(["available", "limited", "away"]),
     returnDate: dateSchema.optional(),

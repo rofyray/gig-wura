@@ -2,6 +2,18 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import * as schemas from "./index";
 const id = "10000000-0000-4000-8000-000000000001";
+it("allows clearing optional profile rates while rejecting invalid money", () => {
+  const patch = schemas.freelancerProfileDraftSchema.partial();
+  for (const key of [
+    "hourlyGuidePesewas",
+    "projectFromPesewas",
+    "monthlyFromPesewas",
+  ]) {
+    expect(patch.parse({ [key]: null })).toMatchObject({ [key]: null });
+    expect(patch.safeParse({ [key]: -1 }).success).toBe(false);
+    expect(patch.safeParse({ [key]: 1.5 }).success).toBe(false);
+  }
+});
 const tier = {
   key: "basic",
   name: "Basic",
