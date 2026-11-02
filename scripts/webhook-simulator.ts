@@ -9,6 +9,9 @@ const events = [
   "transfer.success",
   "transfer.failed",
   "transfer.reversed",
+  "refund.pending",
+  "refund.processing",
+  "refund.needs-attention",
   "refund.processed",
   "refund.failed",
 ] as const;
@@ -16,6 +19,8 @@ type Event = (typeof events)[number];
 export type WebhookOptions = {
   event: Event;
   reference: string;
+  providerId?: number;
+  refundReference?: string;
   amount: number;
   url: string;
   duplicate: boolean;
@@ -28,6 +33,8 @@ export function parseWebhookArgs(args: string[]): WebhookOptions {
     allowPositionals: true,
     options: {
       ref: { type: "string" },
+      "provider-id": { type: "string" },
+      "refund-reference": { type: "string" },
       status: { type: "string" },
       amount: { type: "string", default: "152925" },
       url: {
@@ -52,6 +59,17 @@ export function parseWebhookArgs(args: string[]): WebhookOptions {
   const amount = Number(values.amount);
   if (!Number.isSafeInteger(amount) || amount <= 0)
     throw new LocalToolError("--amount must be positive integer pesewas");
+  const providerId =
+    values["provider-id"] === undefined
+      ? undefined
+      : Number(values["provider-id"]);
+  if (
+    providerId !== undefined &&
+    (!/^\d+$/.test(values["provider-id"]!) ||
+      !Number.isSafeInteger(providerId) ||
+      providerId <= 0)
+  )
+    throw new LocalToolError("--provider-id must be a positive integer");
   const url = localHttpUrl(values.url);
   if (url.pathname !== "/api/webhooks/paystack")
     throw new LocalToolError(
@@ -60,6 +78,10 @@ export function parseWebhookArgs(args: string[]): WebhookOptions {
   return {
     event,
     reference: values.ref,
+    ...(providerId === undefined ? {} : { providerId }),
+    ...(values["refund-reference"]
+      ? { refundReference: values["refund-reference"] }
+      : {}),
     amount,
     url: url.href,
     duplicate: values.dup,
@@ -77,10 +99,16 @@ export function signedWebhook(options: WebhookOptions, secret: string) {
   const body = JSON.stringify({
     event: options.event,
     data: {
-      id: randomInt(1, 2 ** 47),
+      ...(options.event.startsWith("refund.")
+        ? {}
+        : {
+            id: options.providerId ?? randomInt(1, 2 ** 47),
+            reference: options.reference,
+          }),
       domain: "test",
-      reference: options.reference,
-      amount: options.amount,
+      amount: options.event.startsWith("refund.")
+        ? String(options.amount)
+        : options.amount,
       currency: "GHS",
       status,
       ...(options.event.startsWith("charge.")
@@ -97,7 +125,10 @@ export function signedWebhook(options: WebhookOptions, secret: string) {
           }
         : {}),
       ...(options.event.startsWith("refund.")
-        ? { transaction_reference: options.reference }
+        ? {
+            transaction_reference: options.reference,
+            refund_reference: options.refundReference ?? null,
+          }
         : {}),
     },
   });
@@ -123,6 +154,12 @@ export async function simulateWebhook(
     String(options.amount),
     "--url",
     options.url,
+    ...(options.providerId === undefined
+      ? []
+      : ["--provider-id", String(options.providerId)]),
+    ...(options.refundReference
+      ? ["--refund-reference", options.refundReference]
+      : []),
     ...(options.duplicate ? ["--dup"] : []),
     ...(options.badSignature ? ["--bad-signature"] : []),
   ]);
