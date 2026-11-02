@@ -133,6 +133,77 @@ it("split applies fees only to released principal and pays the refund exactly on
       )[0]?.balancePesewas,
     ).toBe(0);
   }));
+it("dispute fee refunds preserve the exact decision on replay and balance the split", async () =>
+  rolledBack(db, async (tx) => {
+    const f = await funded(tx);
+    await tx
+      .update(milestones)
+      .set({ state: "in_dispute" })
+      .where(eq(milestones.id, f.milestone.id));
+    const split = {
+      toFreelancerPesewas: 90000,
+      toClientPesewas: 60000,
+      decidedBy: f.clientId,
+      disputeId: crypto.randomUUID(),
+      refundProcessingFee: true,
+    };
+    const result = await applyDisputeSplit(tx, f.milestone.id, split);
+    expect(result.refund?.amountPesewas).toBe(62925);
+    expect(result.release).toMatchObject({
+      toFreelancerPesewas: 81000,
+      platformFeePesewas: 9000,
+    });
+    expect(await applyDisputeSplit(tx, f.milestone.id, split)).toEqual(result);
+    await expect(
+      applyDisputeSplit(tx, f.milestone.id, {
+        ...split,
+        refundProcessingFee: false,
+      }),
+    ).rejects.toMatchObject({ code: "VALIDATION" });
+    const journals = (await tx.select().from(ledgerTransactions)).filter(
+      (entry) =>
+        (entry.refs as { milestoneId?: string }).milestoneId === f.milestone.id,
+    );
+    expect(journals.filter((entry) => entry.type === "release")).toHaveLength(
+      1,
+    );
+    expect(
+      journals.filter((entry) => entry.type === "refund_init"),
+    ).toHaveLength(1);
+    expect(
+      (
+        await tx
+          .select()
+          .from(ledgerAccounts)
+          .where(eq(ledgerAccounts.id, `hold:${f.milestone.id}`))
+      )[0]?.balancePesewas,
+    ).toBe(0);
+  }));
+it("rejects a processing-fee refund without a client principal allocation", async () =>
+  rolledBack(db, async (tx) => {
+    const f = await funded(tx);
+    await tx
+      .update(milestones)
+      .set({ state: "in_dispute" })
+      .where(eq(milestones.id, f.milestone.id));
+    await expect(
+      applyDisputeSplit(tx, f.milestone.id, {
+        toFreelancerPesewas: 150000,
+        toClientPesewas: 0,
+        decidedBy: f.clientId,
+        disputeId: crypto.randomUUID(),
+        refundProcessingFee: true,
+      }),
+    ).rejects.toMatchObject({ code: "VALIDATION" });
+    expect(
+      (
+        await tx
+          .select()
+          .from(ledgerAccounts)
+          .where(eq(ledgerAccounts.id, `hold:${f.milestone.id}`))
+      )[0]?.balancePesewas,
+    ).toBe(150000);
+  }));
 it("partial intents deduplicate independently and failed refund restores the exact principal", async () =>
   rolledBack(db, async (tx) => {
     const f = await funded(tx),

@@ -46,6 +46,7 @@ export async function activity(
     payload,
     actorRole,
     ...(actorId ? { actorId } : {}),
+    createdAt: sql`clock_timestamp()`,
   });
 }
 export async function paymentAlert(
