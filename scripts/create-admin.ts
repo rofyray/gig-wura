@@ -17,6 +17,7 @@ export function parseAdminArgs(args: string[]) {
     options: {
       email: { type: "string" },
       scopes: { type: "string" },
+      "staging-project": { type: "string" },
     },
   });
   const email = values.email?.trim().toLowerCase();
@@ -27,7 +28,14 @@ export function parseAdminArgs(args: string[]) {
     throw new LocalToolError(
       "Provide --scopes as support,finance,moderation or super",
     );
-  return { email, scopes: [...new Set(scopes.filter(isAdminScope))] };
+  const project = values["staging-project"];
+  if (project && !/^[a-z0-9]{20}$/.test(project))
+    throw new LocalToolError("Provide the exact staging project reference");
+  return {
+    email,
+    scopes: [...new Set(scopes.filter(isAdminScope))],
+    ...(project ? { stagingProject: project } : {}),
+  };
 }
 
 function isAdminScope(scope: string): scope is AdminScope {
@@ -35,16 +43,16 @@ function isAdminScope(scope: string): scope is AdminScope {
 }
 
 /** Promotes an existing local account; it never sends an invitation or creates an account. */
-export async function promoteLocalAdmin(
+async function promoteAdmin(
   input: {
     url: string;
     serviceRoleKey: string;
     email: string;
     scopes: readonly AdminScope[];
   },
-  request: typeof fetch = fetch,
+  request: typeof fetch,
 ) {
-  const url = localHttpUrl(input.url, true).origin;
+  const url = input.url;
   // Validate again for non-CLI callers before constructing a privileged client.
   const { email, scopes } = parseAdminArgs([
     "--email",
@@ -90,17 +98,53 @@ export async function promoteLocalAdmin(
   return { id: data.user.id, scopes };
 }
 
+export async function promoteLocalAdmin(
+  input: Parameters<typeof promoteAdmin>[0],
+  request: typeof fetch = fetch,
+) {
+  return promoteAdmin(
+    { ...input, url: localHttpUrl(input.url, true).origin },
+    request,
+  );
+}
+export async function promoteStagingAdmin(
+  input: Parameters<typeof promoteAdmin>[0] & { stagingProject: string },
+  request: typeof fetch = fetch,
+) {
+  if (
+    !/^[a-z0-9]{20}$/.test(input.stagingProject) ||
+    input.url !== `https://${input.stagingProject}.supabase.co`
+  )
+    throw new LocalToolError(
+      "The URL must match the explicit staging project reference",
+    );
+  return promoteAdmin(input, request);
+}
+
 if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(resolve(process.argv[1])).href
 ) {
   try {
     const input = parseAdminArgs(process.argv.slice(2));
-    const config = localSupabaseConfig();
-    await promoteLocalAdmin({ ...config, ...input });
-    console.log(
-      "Local admin access updated. Sign in again to obtain fresh claims.",
-    );
+    if (input.stagingProject) {
+      const url = process.env.STAGING_SUPABASE_URL;
+      const serviceRoleKey = process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY;
+      if (!url || !serviceRoleKey)
+        throw new LocalToolError(
+          "Set dedicated STAGING_SUPABASE_URL and STAGING_SUPABASE_SERVICE_ROLE_KEY credentials",
+        );
+      await promoteStagingAdmin({
+        ...input,
+        stagingProject: input.stagingProject,
+        url,
+        serviceRoleKey,
+      });
+    } else {
+      const config = localSupabaseConfig();
+      await promoteLocalAdmin({ ...config, ...input });
+    }
+    console.log("Admin access updated. Sign in again to obtain fresh claims.");
   } catch (error) {
     console.error(
       error instanceof LocalToolError
