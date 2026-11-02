@@ -1,0 +1,122 @@
+.admin-shell {
+  display: grid;
+  grid-template-columns: 15rem 1fr;
+  min-height: 100vh;
+  background: var(--gw-background, #f8f7f3);
+  color: var(--gw-text, #24291f);
+}
+.admin-shell aside {
+  padding: 2rem 1.5rem;
+  border-right: 1px solid #dadcd4;
+  background: #eef0e8;
+}
+.admin-brand {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.admin-shell nav {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 2rem;
+}
+.admin-shell nav a {
+  padding: 0.6rem;
+  border-radius: 0.35rem;
+}
+.admin-shell nav a:hover,
+.admin-shell nav a:focus-visible {
+  background: #dce4cf;
+}
+.admin-shell main {
+  padding: 2rem;
+  min-width: 0;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.admin-shell h1 {
+  font-size: 2rem;
+  margin-bottom: 1.5rem;
+}
+.admin-shell h2 {
+  margin-top: 1.5rem;
+}
+.admin-session {
+  padding: 0.75rem 1rem;
+  background: #f1e9d4;
+  margin-bottom: 2rem;
+}
+.admin-stack {
+  display: grid;
+  gap: 1rem;
+  max-width: 65rem;
+}
+.admin-stack textarea {
+  min-height: 16rem;
+  font-family: monospace;
+}
+.admin-stack pre {
+  overflow: auto;
+  padding: 1rem;
+  background: #edf0e8;
+}
+.admin-tools {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: end;
+}
+.admin-shell table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.admin-shell th,
+.admin-shell td {
+  padding: 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid #daddd3;
+}
+.admin-sla[data-state="overdue"] {
+  color: #a22;
+}
+.admin-sla[data-state="soon"] {
+  color: #775000;
+}
+@media (max-width: 760px) {
+  .admin-shell {
+    grid-template-columns: 1fr;
+  }
+  .admin-shell aside {
+    border-right: 0;
+  }
+  .admin-shell nav {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .admin-shell main {
+    padding: 1rem;
+  }
+}
+
+.admin-tools > .gw-field {
+  min-width: 10rem;
+  flex: 1;
+}
+.admin-tools {
+  margin-bottom: 1.5rem;
+}
+.admin-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+}
+.admin-stack dl {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) 2fr;
+  gap: 0.5rem 1rem;
+}
+.admin-stack dt {
+  font-weight: 700;
+}
+.admin-stack dd {
+  margin: 0;
+}

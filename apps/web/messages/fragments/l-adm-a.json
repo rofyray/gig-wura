@@ -1,0 +1,130 @@
+{
+  "admin": {
+    "shell": {
+      "title": "GigWura operations",
+      "staging": "STAGING",
+      "navigation": "Admin sections",
+      "access": "Admin access",
+      "session": "For your security, each action checks your current session. Sign in again if your session expires.",
+      "intro": "Choose a section to manage marketplace settings and users."
+    },
+    "primitives": {
+      "close": "Close",
+      "reasonCode": "Reason code",
+      "reason": "Reason (at least 10 characters)",
+      "confirm": "Confirm",
+      "typeAmount": "Type {amount} to confirm",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page}",
+      "overdue": "Overdue",
+      "soon": "Due within an hour",
+      "onTime": "On time"
+    },
+    "configEditor": {
+      "warning": "Fee changes apply to new contracts only. Timer changes apply to timers scheduled from now on.",
+      "fees": "Version {version} \u00b7 Platform fee {platform}% \u00b7 Processing fee {processing}%",
+      "values": "Configuration values",
+      "reason": "Reason for change",
+      "preview": "Review changes",
+      "before": "Current values",
+      "after": "Proposed values",
+      "save": "Save new version",
+      "saved": "Configuration saved.",
+      "history": "Version history",
+      "version": "Version {version}",
+      "restore": "Review restoration"
+    },
+    "editor": {
+      "values": "Record fields",
+      "save": "Save changes",
+      "saved": "Changes saved."
+    },
+    "taxonomyEditor": {
+      "title": "Categories and templates",
+      "hint": "Use copy keys for labels. Change sortOrder to reorder. Archive subcategories that are still in use.",
+      "missing": "Missing copy key: {key}",
+      "create": "Create a record",
+      "delete": "Delete an unused record"
+    },
+    "userManager": {
+      "title": "Users",
+      "search": "Search users",
+      "status": "Status",
+      "all": "All statuses",
+      "results": "User search results",
+      "name": "Name",
+      "kyc": "Identity status",
+      "previous": "Previous",
+      "next": "Next",
+      "safety": "Safety event counts",
+      "notes": "Admin notes",
+      "suspensionPending": "Suspension actions are temporarily unavailable.",
+      "mode": "Mode",
+      "application": "Application status",
+      "flagged": "Safety flags only",
+      "any": "Any",
+      "none": "None",
+      "profile": "Profile",
+      "handle": "Handle",
+      "badges": "Badges",
+      "contracts": "Contracts",
+      "wallet": "Wallet",
+      "payouts": "Payouts",
+      "reports": "Reports",
+      "identity": "Identity check",
+      "maskedId": "Masked ID",
+      "count": "Count",
+      "noteBody": "Add an internal note",
+      "addNote": "Add note",
+      "noteSaved": "Note added.",
+      "type": "Type",
+      "amount": "Amount",
+      "account": "Account",
+      "unknown": "Not available",
+      "inTransit": "In transit",
+      "reportStatus": {
+        "open": "Open",
+        "actioned": "Action taken",
+        "dismissed": "Dismissed"
+      },
+      "userStatus": {
+        "active": "Active",
+        "suspended": "Suspended",
+        "deleted": "Deleted"
+      },
+      "modes": {
+        "client": "Client",
+        "freelancer": "Freelancer"
+      },
+      "events": {
+        "contact_info_masked": "Contact details masked",
+        "rate_limited": "Rate limit reached",
+        "duplicate_id": "Duplicate ID",
+        "duplicate_payout_method": "Duplicate payout method",
+        "suspicious_login": "Suspicious login",
+        "webhook_signature_failed": "Invalid webhook signature",
+        "payment_anomaly": "Payment anomaly",
+        "kyc_spoof_detected": "Identity spoof detected",
+        "provider_unavailable": "Provider unavailable"
+      }
+    },
+    "auditViewer": {
+      "title": "Audit log",
+      "actor": "Actor ID",
+      "action": "Action",
+      "target": "Target ID",
+      "from": "From",
+      "to": "To",
+      "filter": "Apply filters",
+      "export": "Export last 90 days",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "accessManager": {
+      "title": "Admin access",
+      "refresh": "Access changes take effect on the next action. Sign in again to refresh the menu. The last active super admin cannot be removed.",
+      "grant": "Grant access to an existing user"
+    }
+  }
+}
