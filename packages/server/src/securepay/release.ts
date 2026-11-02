@@ -1,16 +1,18 @@
 import "server-only";
-import { eq, sql } from "drizzle-orm";
+import { createHash } from "node:crypto";
+import { and, desc, eq, sql } from "drizzle-orm";
 import {
   getDatabase,
   milestones,
   contracts,
   clearingItems,
+  ledgerTransactions,
   type Transaction,
 } from "@gigwura/db";
 import { DomainError } from "@gigwura/shared/errors";
 import { releaseBreakdown } from "@gigwura/shared/fees";
 import { pesewas } from "@gigwura/shared/money";
-import { releasePostings, postLedger, clearPostings } from "../ledger";
+import { postLedger, clearPostings } from "../ledger";
 import { clock } from "../clock";
 import { enqueueTask, cancelTasks } from "../scheduler";
 import { notify } from "../notify";
@@ -27,10 +29,39 @@ async function releaseAmount(
   milestoneId: string,
   gross: number,
   actor: "client" | "auto" | "admin",
+  intent: string,
+  refundGross = 0,
 ): Promise<ReleaseResult> {
   const { m, c } = await lockMilestone(tx, milestoneId);
-  const b = releaseBreakdown(gross, c.platformFeeBps),
-    now = clock.now(),
+  const key = `release:${m.id}:${intent}`;
+  const [existing] = await tx
+    .select()
+    .from(ledgerTransactions)
+    .where(eq(ledgerTransactions.idempotencyKey, key));
+  if (existing) {
+    const refs = existing.refs as {
+      gross: number;
+      platformFee: number;
+      clearingItemId: string;
+      refundGross?: number;
+    };
+    if (refs.gross !== gross || (refs.refundGross ?? 0) !== refundGross)
+      throw new DomainError("VALIDATION");
+    return {
+      toFreelancerPesewas: refs.gross - refs.platformFee,
+      platformFeePesewas: refs.platformFee,
+      clearingItemId: refs.clearingItemId,
+    };
+  }
+  const priorNet = m.releasedToFreelancerPesewas ?? 0,
+    priorFee = m.platformFeePesewas ?? 0;
+  const cumulative = releaseBreakdown(
+    priorNet + priorFee + gross,
+    c.platformFeeBps,
+  );
+  const fee = cumulative.platformFee - priorFee;
+  const b = { platformFee: fee, toFreelancer: gross - fee };
+  const now = clock.now(),
     cfg = await paymentConfig(tx);
   const availableAt = new Date(
     now.getTime() + cfg.timers.clearance_days * 86400000,
@@ -48,12 +79,27 @@ async function releaseAmount(
   await postLedger(
     tx,
     "release",
-    `release:${m.id}`,
-    releasePostings(m.id, c.freelancerId, gross, c.platformFeeBps),
+    key,
+    [
+      { accountId: `hold:${m.id}`, debitPesewas: gross, creditPesewas: 0 },
+      {
+        accountId: `wallet:${c.freelancerId}:clearing`,
+        debitPesewas: 0,
+        creditPesewas: b.toFreelancer,
+      },
+      {
+        accountId: "revenue:platform_fee",
+        debitPesewas: 0,
+        creditPesewas: b.platformFee,
+      },
+    ].filter((posting) => posting.debitPesewas || posting.creditPesewas),
     {
       milestoneId: m.id,
       contractId: c.id,
       clearingItemId: item!.id,
+      intent,
+      refundGross,
+      cumulativeGross: priorNet + priorFee + gross,
       gross,
       platformFee: b.platformFee,
     },
@@ -65,8 +111,8 @@ async function releaseAmount(
       approvedAt: now,
       approvedBy: actor,
       releasedAt: now,
-      releasedToFreelancerPesewas: b.toFreelancer,
-      platformFeePesewas: b.platformFee,
+      releasedToFreelancerPesewas: priorNet + b.toFreelancer,
+      platformFeePesewas: priorFee + b.platformFee,
     })
     .where(eq(milestones.id, m.id));
   await tx
@@ -110,15 +156,30 @@ export async function releaseMilestone(
 ): Promise<ReleaseResult> {
   const { m } = await lockMilestone(tx, milestoneId);
   if (m.state === "released" && actor !== "auto") {
-    const [item] = await tx
+    const [entry] = await tx
       .select()
-      .from(clearingItems)
-      .where(eq(clearingItems.milestoneId, m.id));
-    if (!item) throw new Error("Released milestone lacks clearing record");
+      .from(ledgerTransactions)
+      .where(
+        and(
+          eq(ledgerTransactions.type, "release"),
+          sql`${ledgerTransactions.refs}->>'milestoneId'=${m.id}`,
+        ),
+      )
+      .orderBy(
+        sql`coalesce((${ledgerTransactions.refs}->>'cumulativeGross')::bigint,0) desc`,
+        desc(ledgerTransactions.createdAt),
+      )
+      .limit(1);
+    if (!entry) throw new Error("Released milestone lacks release journal");
+    const refs = entry.refs as {
+      gross: number;
+      platformFee: number;
+      clearingItemId: string;
+    };
     return {
-      toFreelancerPesewas: m.releasedToFreelancerPesewas ?? 0,
-      platformFeePesewas: m.platformFeePesewas ?? 0,
-      clearingItemId: item.id,
+      toFreelancerPesewas: refs.gross - refs.platformFee,
+      platformFeePesewas: refs.platformFee,
+      clearingItemId: refs.clearingItemId,
     };
   }
   const allowed =
@@ -130,7 +191,13 @@ export async function releaseMilestone(
   if (!allowed.includes(m.state)) throw new DomainError("ILLEGAL_TRANSITION");
   const held = await heldAmount(tx, m.id);
   if (held <= 0) throw new DomainError("AMOUNT_OUT_OF_RANGE");
-  return releaseAmount(tx, m.id, held, actor);
+  return releaseAmount(
+    tx,
+    m.id,
+    held,
+    actor,
+    `remaining:${(m.releasedToFreelancerPesewas ?? 0) + (m.platformFeePesewas ?? 0)}`,
+  );
 }
 export async function applyDisputeSplit(
   tx: Transaction,
@@ -143,10 +210,57 @@ export async function applyDisputeSplit(
   },
 ) {
   const { m } = await lockMilestone(tx, milestoneId);
-  if (m.state !== "in_dispute") throw new DomainError("ILLEGAL_TRANSITION");
   const release = pesewas(split.toFreelancerPesewas),
     refund = pesewas(split.toClientPesewas),
     held = await heldAmount(tx, m.id);
+  if (!split.disputeId || !split.decidedBy) throw new DomainError("VALIDATION");
+  const intent = `dispute:${split.disputeId}`;
+  const refundReason = {
+    code: "dispute_split",
+    requestedBy: split.decidedBy,
+    requestId: intent,
+  };
+  const [priorRelease] = await tx
+    .select()
+    .from(ledgerTransactions)
+    .where(eq(ledgerTransactions.idempotencyKey, `release:${m.id}:${intent}`));
+  const refundIntent = createHash("sha256")
+    .update(`${m.id}:${intent}`)
+    .digest("hex");
+  const [priorRefund] = await tx
+    .select()
+    .from(ledgerTransactions)
+    .where(
+      and(
+        eq(ledgerTransactions.type, "refund_init"),
+        sql`${ledgerTransactions.refs}->>'intentKey'=${refundIntent}`,
+      ),
+    );
+  if (priorRelease || priorRefund) {
+    if (
+      Boolean(priorRelease) !== Boolean(release) ||
+      Boolean(priorRefund) !== Boolean(refund)
+    )
+      throw new DomainError("VALIDATION");
+    return {
+      ...(refund
+        ? { refund: await refundMilestone(tx, m.id, refund, refundReason) }
+        : {}),
+      ...(release
+        ? {
+            release: await releaseAmount(
+              tx,
+              m.id,
+              release,
+              "admin",
+              intent,
+              refund,
+            ),
+          }
+        : {}),
+    };
+  }
+  if (m.state !== "in_dispute") throw new DomainError("ILLEGAL_TRANSITION");
   if (release + refund !== held || held <= 0)
     throw new DomainError("AMOUNT_OUT_OF_RANGE");
   const refundResult = refund
@@ -157,7 +271,7 @@ export async function applyDisputeSplit(
       })
     : undefined;
   const releaseResult = release
-    ? await releaseAmount(tx, m.id, release, "admin")
+    ? await releaseAmount(tx, m.id, release, "admin", intent, refund)
     : undefined;
   return {
     ...(refundResult ? { refund: refundResult } : {}),

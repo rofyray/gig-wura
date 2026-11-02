@@ -1,3 +1,5 @@
+import { createHmac } from "node:crypto";
+import { processPaystackWebhook } from "../paystack/webhook";
 import { afterAll, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { createDatabase, payments, refunds, scheduledTasks } from "@gigwura/db";
@@ -93,4 +95,96 @@ it("a missing ambiguous provider record remains held instead of blindly refundin
       (await tx.select().from(refunds).where(eq(refunds.id, id)))[0]?.status,
     ).toBe("needs_attention");
     expect(provider.refund).not.toHaveBeenCalled();
+  }));
+
+it("pending refunds schedule another lookup and converge without another POST", async () =>
+  rolledBack(db, async (tx) => {
+    const id = await prepared(tx);
+    const provider = providerFixture({
+      refund: () => Promise.resolve({ id: "56789", status: "pending" }),
+      listRefunds: () =>
+        Promise.resolve([
+          {
+            id: "56789",
+            status: "processed",
+            merchant_note: `gw-refund:${id}`,
+          },
+        ]),
+    });
+    provider.refund = vi.fn(provider.refund);
+    provider.listRefunds = vi.fn(provider.listRefunds);
+    await submitRefund(id, true, provider, tx);
+    expect(
+      (await tx.select().from(refunds).where(eq(refunds.id, id)))[0]?.status,
+    ).toBe("pending");
+    expect((await prepareRefund(tx, id, 1))?.afterCommit).toBeTypeOf(
+      "function",
+    );
+    expect(
+      (
+        await tx
+          .select()
+          .from(scheduledTasks)
+          .where(eq(scheduledTasks.dedupeKey, `run_refund:${id}:2`))
+      )[0]?.status,
+    ).toBe("pending");
+    await submitRefund(id, false, provider, tx);
+    expect(provider.listRefunds).toHaveBeenCalledWith("123456", 1);
+    expect(provider.refund).toHaveBeenCalledOnce();
+    expect(
+      (await tx.select().from(refunds).where(eq(refunds.id, id)))[0]?.status,
+    ).toBe("processed");
+  }));
+it("documented refund callbacks without data.id use authoritative numeric-ID lookup and ignore processor reference/status as authority", async () =>
+  rolledBack(db, async (tx) => {
+    const id = await prepared(tx);
+    const [r] = await tx.select().from(refunds).where(eq(refunds.id, id));
+    const [p] = await tx
+      .select()
+      .from(payments)
+      .where(eq(payments.id, r!.paymentId));
+    const provider = providerFixture({
+      listRefunds: () =>
+        Promise.resolve([
+          {
+            id: "55555",
+            status: "processed",
+            merchant_note: `gw-refund:${id}`,
+          },
+        ]),
+    });
+    provider.listRefunds = vi.fn(provider.listRefunds);
+    const secret = "sk_test_refund_callback";
+    const raw = JSON.stringify({
+      event: "refund.pending",
+      data: {
+        status: "pending",
+        transaction_reference: p!.reference,
+        refund_reference: "processor-reference-not-api-id",
+        amount: "1000",
+        currency: "GHS",
+      },
+    });
+    const request = () =>
+      new Request("http://localhost/api/webhooks/paystack", {
+        method: "POST",
+        headers: {
+          "x-paystack-signature": createHmac("sha512", secret)
+            .update(raw)
+            .digest("hex"),
+        },
+        body: raw,
+      });
+    expect(
+      (await processPaystackWebhook(request(), { db: tx, provider, secret }))
+        .status,
+    ).toBe(200);
+    expect(
+      (await processPaystackWebhook(request(), { db: tx, provider, secret }))
+        .status,
+    ).toBe(200);
+    expect(provider.listRefunds).toHaveBeenCalledExactlyOnceWith("123456", 1);
+    expect(
+      (await tx.select().from(refunds).where(eq(refunds.id, id)))[0],
+    ).toMatchObject({ status: "processed", paystackRefundId: "55555" });
   }));

@@ -33,29 +33,35 @@ describe("local webhook simulation", () => {
     });
   });
 
-  it("requires the durable provider refund ID so callbacks address the actual refund", () => {
-    expect(() =>
-      parseWebhookArgs(["refund.processed", "--ref", "gw-ms-test"]),
-    ).toThrow("--provider-id");
-    const refund = parseWebhookArgs([
+  it("uses the documented refund callback shape without inventing an API refund ID", () => {
+    const pending = parseWebhookArgs(["refund.pending", "--ref", "gw-ms-test"]);
+    const data = (
+      JSON.parse(signedWebhook(pending, secret).body) as {
+        data: Record<string, unknown>;
+      }
+    ).data;
+    expect(data).toMatchObject({
+      transaction_reference: "gw-ms-test",
+      refund_reference: null,
+      amount: "152925",
+      status: "pending",
+    });
+    expect(data).not.toHaveProperty("id");
+    expect(data).not.toHaveProperty("reference");
+    const processed = parseWebhookArgs([
       "refund.processed",
       "--ref",
       "gw-ms-test",
-      "--provider-id",
-      "12345",
+      "--refund-reference",
+      "processor-ref",
     ]);
-    expect(JSON.parse(signedWebhook(refund, secret).body)).toMatchObject({
-      data: { id: 12345, status: "processed" },
-    });
-    expect(() =>
-      parseWebhookArgs([
-        "refund.processed",
-        "--ref",
-        "gw-ms-test",
-        "--provider-id",
-        "0",
-      ]),
-    ).toThrow("positive integer");
+    expect(
+      (
+        JSON.parse(signedWebhook(processed, secret).body) as {
+          data: Record<string, unknown>;
+        }
+      ).data.refund_reference,
+    ).toBe("processor-ref");
   });
 
   it("replays identical bytes and signature for --dup", async () => {

@@ -245,9 +245,9 @@ export function createPaystackClient(options: {
         merchant_note: p.merchantNote,
         customer_note: p.customerNote,
       }),
-    listRefunds: (transaction: string) =>
+    listRefunds: (transactionId: string, page = 1) =>
       request(
-        `/refund?${new URLSearchParams({ transaction, perPage: "100" })}`,
+        `/refund?${new URLSearchParams({ transaction: z.string().regex(/^\d+$/).parse(transactionId), perPage: "100", page: String(page) })}`,
         z.array(refundSchema),
       ),
   };

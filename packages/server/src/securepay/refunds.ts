@@ -126,7 +126,7 @@ export async function refundMilestone(
       .select({ refs: ledgerTransactions.refs })
       .from(ledgerTransactions)
       .where(
-        sql`${ledgerTransactions.type}='refund_init' and ${ledgerTransactions.refs}->>'paymentId'=${p.id} and (${ledgerTransactions.refs}->>'processingFee')::bigint > 0`,
+        sql`${ledgerTransactions.type}='refund_init' and ${ledgerTransactions.refs}->>'paymentId'=${p.id} and (${ledgerTransactions.refs}->>'processingFee')::bigint > 0 and not exists (select 1 from ledger_transactions returned where returned.idempotency_key='refund_failed:'||(${ledgerTransactions.refs}->>'refundId'))`,
       );
     if (prior.length) throw new DomainError("ILLEGAL_TRANSITION");
     processingFee = p.processingFeePesewas;
@@ -350,6 +350,53 @@ export async function applyRefundResult(
     applyRefundResultInTx(tx, r.id, status, providerId),
   );
 }
+/** The list filter accepts the provider transaction ID, never the merchant reference. */
+async function providerRefunds(
+  payment: typeof payments.$inferSelect,
+  provider: PaystackClient,
+) {
+  if (!payment.paystackTransactionId)
+    throw new Error("Verified payment lacks provider transaction ID");
+  const results: Refund[] = [];
+  for (let page = 1; page <= 100; page++) {
+    const batch = await provider.listRefunds(
+      payment.paystackTransactionId,
+      page,
+    );
+    results.push(...batch);
+    if (batch.length < 100) return results;
+  }
+  throw new Error("Refund pagination exceeded recovery bound");
+}
+/** Refund webhook references are processor references, not API refund IDs. Verify all matching local intents. */
+export async function applyRefundNotification(
+  tx: Transaction,
+  transactionReference: string,
+  provider: PaystackClient,
+) {
+  const [payment] = await tx
+    .select()
+    .from(payments)
+    .where(eq(payments.reference, transactionReference));
+  if (!payment) throw new Error("Refund payment association missing");
+  const local = await tx
+    .select()
+    .from(refunds)
+    .where(eq(refunds.paymentId, payment.id));
+  const verified = await providerRefunds(payment, provider);
+  let associated = false;
+  for (const refund of local) {
+    const result = verified.find(
+      (item) =>
+        item.id === refund.paystackRefundId ||
+        item.merchant_note === `gw-refund:${refund.id}`,
+    );
+    if (!result) continue;
+    associated = true;
+    await applyRefundResultInTx(tx, refund.id, result.status, result.id);
+  }
+  if (!associated) throw new Error("Refund association not recorded yet");
+}
 /** The provider lacks an idempotency key: never blindly retry an ambiguous POST. */
 export async function submitRefund(
   refundId: string,
@@ -362,7 +409,10 @@ export async function submitRefund(
     .from(refunds)
     .innerJoin(payments, eq(payments.id, refunds.paymentId))
     .where(eq(refunds.id, refundId));
-  if (!row || !["processing", "needs_attention"].includes(row.refund.status))
+  if (
+    !row ||
+    !["pending", "processing", "needs_attention"].includes(row.refund.status)
+  )
     return;
   const marker = `gw-refund:${refundId}`;
   try {
@@ -374,7 +424,7 @@ export async function submitRefund(
         merchantNote: marker,
       });
     else
-      result = (await provider.listRefunds(row.payment.reference)).find(
+      result = (await providerRefunds(row.payment, provider)).find(
         (r) =>
           r.merchant_note === marker || r.id === row.refund.paystackRefundId,
       );
@@ -393,27 +443,37 @@ export async function submitRefund(
     );
   }
 }
-export async function prepareRefund(tx: Transaction, refundId: string) {
+export async function prepareRefund(
+  tx: Transaction,
+  refundId: string,
+  sequence = 0,
+) {
   const [r] = await tx
     .select()
     .from(refunds)
     .where(eq(refunds.id, refundId))
     .for("update");
-  if (!r || ["processed", "failed", "pending"].includes(r.status)) return;
+  if (!r || ["processed", "failed"].includes(r.status)) return;
   const firstAttempt = r.status === "queued";
   if (firstAttempt)
     await tx
       .update(refunds)
       .set({ status: "processing" })
       .where(eq(refunds.id, r.id));
-  if (firstAttempt)
-    await enqueueTask(
-      tx,
-      "run_refund",
-      r.id,
-      new Date(clock.now().getTime() + 60000),
-      1,
-    );
+  await enqueueTask(
+    tx,
+    "run_refund",
+    r.id,
+    new Date(
+      clock.now().getTime() +
+        (firstAttempt
+          ? 60000
+          : clock.now().getTime() - r.createdAt.getTime() > 86400000
+            ? 3600000
+            : 300000),
+    ),
+    sequence + 1,
+  );
   return { afterCommit: () => submitRefund(r.id, firstAttempt) };
 }
 export async function executeRefund(refundId: string) {

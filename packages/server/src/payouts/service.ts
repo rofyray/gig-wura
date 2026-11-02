@@ -37,6 +37,20 @@ import { issueReceipt } from "../receipts";
 import { clock } from "../clock";
 import { allocatePayout } from "./allocation";
 import { paymentDependencies } from "./dependencies";
+export type TerminalTransferStatus =
+  "success" | "failed" | "reversed" | "blocked" | "rejected" | "abandoned";
+export function isTerminalTransferStatus(
+  status: Transfer["status"],
+): status is TerminalTransferStatus {
+  return [
+    "success",
+    "failed",
+    "reversed",
+    "blocked",
+    "rejected",
+    "abandoned",
+  ].includes(status);
+}
 export function splitPayouts(balance: number, cap: number, minimum: number) {
   pesewas(balance);
   pesewas(cap);
@@ -89,6 +103,18 @@ export async function createPayoutsInTx(
     );
   if (!method?.verifiedAt || method.heldForReview)
     throw new DomainError("PAYOUT_ON_HOLD");
+  const [operationalHold] = await tx
+    .select({ id: payouts.id })
+    .from(payouts)
+    .where(
+      and(
+        eq(payouts.userId, userId),
+        eq(payouts.status, "failed"),
+        sql`${payouts.holdReason} is not null`,
+      ),
+    )
+    .limit(1);
+  if (operationalHold) throw new DomainError("PAYOUT_ON_HOLD");
   const existing = await tx
     .select()
     .from(payouts)
@@ -284,13 +310,8 @@ export async function submitTransfer(
         .update(payouts)
         .set({ paystackTransferCode: result.transfer_code })
         .where(and(eq(payouts.id, p.id), eq(payouts.reference, p.reference)));
-    if (["success", "failed", "reversed"].includes(result.status))
-      await applyTransferResult(
-        p.reference,
-        result.status as "success" | "failed" | "reversed",
-        provider,
-        db,
-      );
+    if (isTerminalTransferStatus(result.status))
+      await applyTransferResult(p.reference, result.status, provider, db);
   } catch (error) {
     // A rejected request is not proof that an earlier same-reference request failed.
     // Only a verified terminal transfer result can release the reservation.
@@ -347,8 +368,17 @@ export async function validateTransferResult(
 export async function applyTransferResultInTx(
   tx: Transaction,
   reference: string,
-  status: "success" | "failed" | "reversed",
+  providerStatus: TerminalTransferStatus,
 ) {
+  const operationalHold = ["blocked", "rejected", "abandoned"].includes(
+    providerStatus,
+  );
+  const status =
+    providerStatus === "success"
+      ? "success"
+      : providerStatus === "reversed"
+        ? "reversed"
+        : "failed";
   const [journal] = await tx
     .select()
     .from(ledgerTransactions)
@@ -437,7 +467,8 @@ export async function applyTransferResultInTx(
     .set({
       status,
       completedAt: clock.now(),
-      failureReason: `provider_${status}`,
+      failureReason: `provider_${providerStatus}`,
+      holdReason: operationalHold ? `provider_${providerStatus}` : null,
     })
     .where(eq(payouts.id, p.id));
   await notify(
@@ -447,7 +478,13 @@ export async function applyTransferResultInTx(
     { amount: p.amountPesewas, payoutId: p.id },
     { email: true },
   );
-  if (p.attempt <= 3)
+  if (operationalHold)
+    await paymentAlert(tx, "payout_approval_failed", {
+      payoutId: p.id,
+      reference,
+      status: providerStatus,
+    });
+  if (!operationalHold && p.attempt <= 3)
     await enqueueTask(
       tx,
       "run_payout",
@@ -458,7 +495,7 @@ export async function applyTransferResultInTx(
 }
 export async function applyTransferResult(
   reference: string,
-  _eventStatus: "success" | "failed" | "reversed",
+  _eventStatus: TerminalTransferStatus,
   provider: PaystackClient = configuredPaystack(),
   db: Database | Transaction = getDatabase(),
 ) {
@@ -468,19 +505,20 @@ export async function applyTransferResult(
     (result.currency && result.currency !== "GHS")
   )
     throw new DomainError("PAYMENT_MISMATCH");
-  if (["success", "failed", "reversed"].includes(result.status)) {
+  if (isTerminalTransferStatus(result.status)) {
+    const status = result.status;
     await db.transaction(async (tx) => {
       await validateTransferResult(tx, reference, result);
-      return applyTransferResultInTx(
-        tx,
-        reference,
-        result.status as "success" | "failed" | "reversed",
-      );
+      return applyTransferResultInTx(tx, reference, status);
     });
   }
 }
 
-export async function retryPayoutInTx(tx: Transaction, payoutId: string) {
+export async function retryPayoutInTx(
+  tx: Transaction,
+  payoutId: string,
+  releaseOperationalHold = false,
+) {
   const [initial] = await tx
     .select()
     .from(payouts)
@@ -492,7 +530,12 @@ export async function retryPayoutInTx(tx: Transaction, payoutId: string) {
     .from(payouts)
     .where(eq(payouts.id, payoutId))
     .for("update");
-  if (!p || !["failed", "reversed"].includes(p.status)) return;
+  if (
+    !p ||
+    !["failed", "reversed"].includes(p.status) ||
+    (p.holdReason && !releaseOperationalHold)
+  )
+    return;
   const [wallet] = await tx
     .select()
     .from(ledgerAccounts)
@@ -523,6 +566,7 @@ export async function retryPayoutInTx(tx: Transaction, payoutId: string) {
       paystackTransferCode: null,
       completedAt: null,
       failureReason: null,
+      holdReason: null,
     })
     .where(eq(payouts.id, p.id));
 }
@@ -530,7 +574,7 @@ export async function retryPayout(payoutId: string, adminId: string) {
   if (!adminId) throw new DomainError("FORBIDDEN");
   return getDatabase().transaction(async (tx) => {
     await paymentDependencies().requireAdminScope(adminId, "payments", tx);
-    await retryPayoutInTx(tx, payoutId);
+    await retryPayoutInTx(tx, payoutId, true);
     await enqueueTask(
       tx,
       "run_payout",
