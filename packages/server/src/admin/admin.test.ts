@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { auditQuerySchema } from "./audit";
+import { taxonomySchema } from "./taxonomy";
+import { userSearchSchema } from "./users";
 import { redactAudit } from "./action";
 import { adminNavigation, hasScope } from "./context";
 describe("admin privacy and navigation", () => {
@@ -28,4 +31,62 @@ describe("admin privacy and navigation", () => {
     );
     expect(adminNavigation.some((i) => hasScope([], i.scope))).toBe(false);
   });
+});
+
+it("normalizes native GET blanks and rejects invalid nonempty filters", () => {
+  expect(
+    auditQuerySchema.parse({ actor: "", from: "", to: "", action: "note.add" }),
+  ).toMatchObject({ action: "note.add", page: 1 });
+  for (const input of [
+    { actor: "invalid" },
+    { from: "not-a-date" },
+    { from: "2026-11-02", to: "2026-01-01" },
+    { page: "1.5" },
+  ])
+    expect(auditQuerySchema.safeParse(input).success).toBe(false);
+  expect(
+    userSearchSchema.parse({
+      status: "",
+      mode: "freelancer",
+      kyc: "verified",
+      application: "approved",
+      flagged: "on",
+      page: "2",
+    }),
+  ).toMatchObject({
+    mode: "freelancer",
+    kyc: "verified",
+    application: "approved",
+    flagged: true,
+    page: 2,
+  });
+  expect(userSearchSchema.safeParse({ status: "unknown" }).success).toBe(false);
+});
+it("distinguishes template structural IDs from translatable copy keys", () => {
+  const valid = {
+    kind: "template",
+    id: "bookkeeping-job-1",
+    templateKind: "job",
+    subcategoryId: "bookkeeping",
+    titleKey: "templates.bookkeeping.job1.title",
+    body: {
+      categoryId: "accounting-finance",
+      subcategoryId: "bookkeeping",
+      descriptionKey: "templates.bookkeeping.job1.body",
+    },
+    reason: "update template example",
+  };
+  expect(taxonomySchema.safeParse(valid).success).toBe(true);
+  expect(
+    taxonomySchema.safeParse({
+      ...valid,
+      body: { ...valid.body, descriptionKey: "Untranslated text" },
+    }).success,
+  ).toBe(false);
+  expect(
+    taxonomySchema.safeParse({
+      ...valid,
+      body: { ...valid.body, categoryId: "invalid structural ID" },
+    }).success,
+  ).toBe(false);
 });

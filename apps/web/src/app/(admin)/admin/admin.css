@@ -30,6 +30,8 @@
 .admin-shell main {
   padding: 2rem;
   min-width: 0;
+  width: 100%;
+  overflow-wrap: anywhere;
 }
 .admin-shell h1 {
   font-size: 2rem;
@@ -92,4 +94,29 @@
   .admin-shell main {
     padding: 1rem;
   }
+}
+
+.admin-tools > .gw-field {
+  min-width: 10rem;
+  flex: 1;
+}
+.admin-tools {
+  margin-bottom: 1.5rem;
+}
+.admin-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+}
+.admin-stack dl {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) 2fr;
+  gap: 0.5rem 1rem;
+}
+.admin-stack dt {
+  font-weight: 700;
+}
+.admin-stack dd {
+  margin: 0;
 }

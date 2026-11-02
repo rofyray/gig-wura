@@ -20,18 +20,27 @@ import {
   kyc_status,
   application_status,
 } from "@gigwura/shared/enums";
+import { optionalQuery, queryPage } from "./query";
 import { DomainError } from "@gigwura/shared/errors";
 import { adminAction } from "./action";
 import { requireAdmin } from "./context";
 import { createUserServices, setProfilePublication } from "../users/index";
 export const userSearchSchema = z.object({
   query: z.string().trim().max(100).default(""),
-  status: z.enum(user_status).optional(),
-  mode: z.enum(["client", "freelancer"]).optional(),
-  kyc: z.enum(kyc_status).optional(),
-  application: z.enum(application_status).optional(),
-  flagged: z.boolean().optional(),
-  page: z.number().int().min(1).max(10000).default(1),
+  status: optionalQuery(z.enum(user_status)),
+  mode: optionalQuery(z.enum(["client", "freelancer"])),
+  kyc: optionalQuery(z.enum(kyc_status)),
+  application: optionalQuery(z.enum(application_status)),
+  flagged: z.preprocess(
+    (value) =>
+      value === "on" || value === "true"
+        ? true
+        : value === ""
+          ? undefined
+          : value,
+    z.boolean().optional(),
+  ),
+  page: queryPage,
 });
 export function createAdminUsers(db: Database | Transaction = getDatabase()) {
   return {

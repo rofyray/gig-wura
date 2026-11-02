@@ -48,7 +48,9 @@ export const taxonomySchema = z.discriminatedUnion("kind", [
     templateKind: z.enum(template_kind),
     subcategoryId: id,
     titleKey: key,
-    body: z.record(z.string().max(80), key),
+    body: z
+      .object({ categoryId: id, subcategoryId: id, descriptionKey: key })
+      .catchall(key),
     reason,
   }),
 ]);
@@ -103,6 +105,17 @@ export function createTaxonomyActions(db?: Database | Transaction) {
         }
         if (kind === "template" && "templateKind" in rest) {
           const { templateKind, ...values } = rest;
+          const [subcategory] = await tx
+            .select({ categoryId: subcategories.categoryId })
+            .from(subcategories)
+            .where(eq(subcategories.id, rest.subcategoryId))
+            .for("share");
+          if (
+            !subcategory ||
+            rest.body.subcategoryId !== rest.subcategoryId ||
+            rest.body.categoryId !== subcategory.categoryId
+          )
+            throw new DomainError("VALIDATION");
           const [before] = await tx
             .select()
             .from(templates)
