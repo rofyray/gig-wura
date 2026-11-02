@@ -6,6 +6,7 @@ import {
   applyTransferResultInTx,
   validateTransferResult,
   preparePayout,
+  payoutAttemptExpired,
   retryPayoutInTx,
   submitTransfer,
   createPayoutsInTx,
@@ -46,7 +47,7 @@ export async function verifyPayoutTask(
 ) {
   const [p] = await tx.select().from(payouts).where(eq(payouts.id, payoutId));
   if (!p || p.status !== "processing") return;
-  if (clock.now().getTime() - p.updatedAt.getTime() > 86400000) {
+  if (p.holdReason || (await payoutAttemptExpired(tx, p))) {
     await paymentAlert(tx, "payout_inconclusive_24h", { payoutId: p.id });
     return;
   }
@@ -72,10 +73,6 @@ export async function verifyPayoutTask(
       return;
     }
     throw error;
-  }
-  if (clock.now().getTime() - p.updatedAt.getTime() > 86400000) {
-    await paymentAlert(tx, "payout_inconclusive_24h", { payoutId: p.id });
-    return;
   }
   await enqueueTask(
     tx,
