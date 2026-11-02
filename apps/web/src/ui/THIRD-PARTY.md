@@ -15,7 +15,7 @@ The imported patterns were adapted into `primitives.tsx`, `MoneyInput.tsx` and `
 | SegmentedControl, Chip  | `segmented-control`, `chip`   | RadioGroup and pressed Button                                                                                     |
 | Tabs                    | `tabs`                        | React Aria Tabs with arrow-key navigation                                                                         |
 | Sheet, Dialog           | `drawer`, `modal`             | React Aria modal overlay, focus containment, escape and focus restoration                                         |
-| Toast, Notification     | `toast`, `notification`       | Status announcement and semantic notification item                                                                |
+| Toast, Notification     | `toast`, `notification`       | React Aria toast queue/region with keyboard navigation, plus status and notification items                        |
 | Skeleton                | `skeleton`                    | Static reduced-motion-safe content placeholder                                                                    |
 | FileUpload              | `file-upload`                 | React Aria FileTrigger; compression/storage integration remains with feature lanes                                |
 | Meter                   | `meter`                       | Native labelled meter; React Aria 1.17 fallback multi-role attribute triggered axe 4.11, so native semantics used |

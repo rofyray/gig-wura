@@ -1419,3 +1419,39 @@
   background: transparent;
   color: inherit;
 }
+
+.gw-toast-region {
+  position: fixed;
+  z-index: 60;
+  bottom: calc(80px + env(safe-area-inset-bottom));
+  right: 16px;
+  left: 16px;
+  max-width: 420px;
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  outline: none;
+}
+.gw-toast-region[data-above-actions] {
+  bottom: calc(176px + env(safe-area-inset-bottom));
+}
+.gw-queued-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.gw-queued-toast [slot="description"] {
+  display: block;
+  font-size: 13px;
+  color: var(--gw-on-dark-muted);
+}
+.gw-toast-close {
+  background: transparent;
+  color: white;
+  cursor: pointer;
+}
+.gw-toast-close:focus-visible {
+  outline-color: white;
+}

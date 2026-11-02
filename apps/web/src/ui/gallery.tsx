@@ -30,6 +30,7 @@ import {
   Avatar,
   Pagination,
 } from "./primitives";
+import { ToastProvider, useToastQueue } from "./toast";
 import { MoneyInput } from "./MoneyInput";
 import { Table } from "./Table";
 import {
@@ -49,6 +50,15 @@ import {
   type SegmentState,
 } from "./signature";
 export function UiGallery() {
+  return (
+    <ToastProvider>
+      <Gallery />
+    </ToastProvider>
+  );
+}
+function Gallery() {
+  const toastQueue = useToastQueue();
+  const [stampPaid, setStampPaid] = useState(false);
   const t = useTranslations();
   const [amount, setAmount] = useState<Pesewas | null>(toPesewas("1500.25"));
   const [message, setMessage] = useState("");
@@ -372,6 +382,36 @@ export function UiGallery() {
             {t("common.action.delete")}
           </Button>
           <Toast>{t("common.label.saved")}</Toast>
+          <div data-testid="toast-demo" className="gw-actions">
+            <Button
+              onPress={() => toastQueue.add({ title: t("common.label.saved") })}
+            >
+              {t("common.action.save")}
+            </Button>
+            <Button tone="outline" onPress={() => toastQueue.clear()}>
+              {t("discover.filters.clear")}
+            </Button>
+          </div>
+          <div data-testid="animated-stamp" className="gw-stack">
+            <Stamp
+              label={t(
+                stampPaid
+                  ? "status.milestone.released"
+                  : "status.milestone.submitted",
+              )}
+              ariaLabel={t("status.a11y.milestone", {
+                status: t(
+                  stampPaid
+                    ? "status.milestone.released"
+                    : "status.milestone.submitted",
+                ),
+              })}
+              tone={stampPaid ? "green" : "ochre"}
+            />
+            <Button onPress={() => setStampPaid((current) => !current)}>
+              {t("common.action.confirm")}
+            </Button>
+          </div>
           <NotificationItem
             title={t("securepay.funded.title")}
             description={t("securepay.funded.body", {
