@@ -400,7 +400,7 @@ it("keeps sealed reviews blind and exposes only published reviews", async () => 
   ).toBeNull();
   expect((await read("reviews", client.client)).data).toEqual([]);
 });
-it("binds reports to their author and never exposes them directly", async () => {
+it("routes report creation through the server and never exposes reports directly", async () => {
   const report = {
     reporter_id: client.id,
     target_type: "user",
@@ -408,7 +408,9 @@ it("binds reports to their author and never exposes them directly", async () => 
     reason_code: "scam",
     details: "Policy fixture",
   };
-  expect((await client.client.from("reports").insert(report)).error).toBeNull();
+  expect((await client.client.from("reports").insert(report)).error?.code).toBe(
+    "42501",
+  );
   expect(
     (await outsider.client.from("reports").insert(report)).error?.code,
   ).toBe("42501");

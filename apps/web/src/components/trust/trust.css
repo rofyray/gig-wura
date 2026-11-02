@@ -1,0 +1,115 @@
+.gw-trust-stack {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.gw-trust-card {
+  background: var(--gw-surface);
+  border: 1px solid var(--gw-line);
+  border-radius: 16px;
+  padding: 1rem;
+  min-width: 0;
+}
+.gw-trust-card h2,
+.gw-trust-card h3 {
+  margin: 0 0 0.6rem;
+}
+.gw-trust-card p {
+  overflow-wrap: anywhere;
+}
+.gw-trust-card form,
+.gw-trust-form {
+  display: grid;
+  gap: 0.8rem;
+}
+.gw-trust-card textarea,
+.gw-trust-card select,
+.gw-trust-card input[type="number"],
+.gw-trust-card input[type="text"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.7rem;
+  border: 1px solid var(--gw-line);
+  border-radius: 10px;
+  background: var(--gw-ground);
+  font: inherit;
+  color: var(--gw-ink);
+}
+.gw-trust-card textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+.gw-trust-field {
+  display: grid;
+  gap: 0.4rem;
+}
+.gw-trust-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.gw-trust-rating {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.gw-trust-rating legend {
+  margin-bottom: 0.5rem;
+}
+.gw-trust-rating label {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  min-height: 44px;
+  padding: 0.5rem;
+  border: 1px solid var(--gw-line);
+  border-radius: 8px;
+}
+.gw-trust-note {
+  padding: 0.85rem;
+  border-left: 4px solid var(--gw-gold);
+  background: var(--gw-tint-gold);
+  border-radius: 8px;
+  color: var(--gw-ink);
+}
+.gw-trust-error {
+  color: var(--gw-red);
+}
+.gw-trust-card summary {
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+}
+.gw-trust-review {
+  border-top: 1px solid var(--gw-line);
+  padding-top: 1rem;
+  margin-top: 1rem;
+}
+.gw-trust-muted {
+  color: var(--gw-muted);
+  font-size: 0.9rem;
+}
+.gw-trust-files {
+  padding-left: 1.1rem;
+  overflow-wrap: anywhere;
+}
+.gw-trust-page {
+  width: min(760px, 100%);
+  margin: auto;
+  padding: 1rem;
+}
+.gw-trust-card input[type="file"] {
+  max-width: 100%;
+  min-height: 44px;
+}
+.gw-trust-card a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  overflow-wrap: anywhere;
+}

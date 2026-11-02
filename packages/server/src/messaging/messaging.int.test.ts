@@ -11,6 +11,7 @@ import {
   notifications,
   notificationOutbox,
   users,
+  safetyEvents,
 } from "@gigwura/db";
 import { localClients } from "../../../../supabase/tests/rls/harness";
 import {
@@ -20,6 +21,7 @@ import {
 } from "./conversations";
 import { sendMessage, postSystemMessage, registerMaskedHook } from "./messages";
 import { isBlockedBetween } from "./blocks";
+import { onMasked, messagingRestriction } from "../trust/index";
 import {
   markRead,
   unreadTotal,
@@ -56,6 +58,7 @@ afterAll(async () => {
       .where(inArray(notificationOutbox.userId, ids));
     await db.delete(notifications).where(inArray(notifications.userId, ids));
     await db.delete(blocks).where(inArray(blocks.blockerId, ids));
+    await db.delete(safetyEvents).where(inArray(safetyEvents.userId, ids));
   }
   if (conversationIds.length) {
     await db
@@ -95,7 +98,7 @@ it("concurrent pair creation converges with sorted participants and original con
 it("persists only masked content; updates unread and throttles notification transactionally", async () => {
   const conversation = await pair(),
     observed: string[][] = [];
-  registerMaskedHook((_sender, _conversation, kinds) => {
+  registerMaskedHook((_tx, _sender, _conversation, kinds) => {
     observed.push(kinds);
   });
   const result = await sendMessage(
@@ -448,4 +451,75 @@ it("preserves concierge provenance when reopening a pair conversation", async ()
   );
   expect(reopened.id).toBe(row.id);
   expect(reopened.context).toEqual({ conciergeRequestId });
+});
+
+it("records masked strikes atomically and keeps blocked contract chat available", async () => {
+  registerMaskedHook(onMasked);
+  const pairRow = await getOrCreatePairConversation(
+    outsider.id,
+    a.id,
+    undefined,
+    db,
+  );
+  if (!conversationIds.includes(pairRow.id)) conversationIds.push(pairRow.id);
+  for (let i = 0; i < 6; i++)
+    expect(
+      (
+        await sendMessage(
+          outsider.id,
+          pairRow.id,
+          "Please call 0241234567",
+          [],
+          db,
+        )
+      ).body,
+    ).not.toContain("0241234567");
+  expect(await messagingRestriction(outsider.id, db)).toEqual({
+    flagged: true,
+    contractOnly: true,
+  });
+  await expect(
+    sendMessage(outsider.id, pairRow.id, "A normal seventh message", [], db),
+  ).rejects.toMatchObject({ code: "FORBIDDEN" });
+  const [contract] = await db
+    .insert(contracts)
+    .values({
+      clientId: a.id,
+      freelancerId: outsider.id,
+      source: "custom_offer",
+      title: "Blocked contract support",
+      type: "milestones",
+      platformFeeBps: 1000,
+      processingFeeBps: 195,
+      configVersion: 1,
+      clientEntityType: "individual",
+    })
+    .returning();
+  contractIds.push(contract!.id);
+  const room = await db.transaction((tx) =>
+    createContractConversation(tx, contract!.id),
+  );
+  conversationIds.push(room.id);
+  await db.insert(blocks).values({ blockerId: a.id, blockedId: outsider.id });
+  expect(
+    (
+      await sendMessage(
+        outsider.id,
+        room.id,
+        "Please resolve the funded work here.",
+        [],
+        db,
+      )
+    ).body,
+  ).toContain("funded work");
+  await expect(
+    sendMessage(
+      outsider.id,
+      pairRow.id,
+      "A pair conversation remains blocked.",
+      [],
+      db,
+    ),
+  ).rejects.toMatchObject({ code: "BLOCKED" });
+  registerMaskedHook(() => {});
 });

@@ -23,12 +23,16 @@ import { isBlockedBetween } from "./blocks";
 import { requireParticipant } from "./conversations";
 import { maskContactInfo } from "./contactInfo";
 import { validateAttachments } from "./uploads";
+import { messagingRestriction, onMasked as recordMasked } from "../trust/index";
+import { trustConfig } from "../trust/common";
+import { clock } from "../clock";
 export type MaskedHook = (
+  tx: Transaction,
   senderId: string,
   conversationId: string,
   kinds: ContactMatchKind[],
 ) => void | Promise<void>;
-let onMasked: MaskedHook = () => {};
+let onMasked: MaskedHook = recordMasked;
 export function registerMaskedHook(hook: MaskedHook) {
   onMasked = hook;
 }
@@ -62,9 +66,20 @@ export async function sendMessage(
     );
     const recipientId =
       conversation.userA === senderId ? conversation.userB : conversation.userA;
-    if (await isBlockedBetween(senderId, recipientId, tx))
+    if (
+      conversation.kind !== "contract" &&
+      (await isBlockedBetween(senderId, recipientId, tx))
+    )
       throw new DomainError("BLOCKED");
-    const now = new Date();
+    if (
+      conversation.kind !== "contract" &&
+      (await messagingRestriction(senderId, tx)).contractOnly
+    )
+      throw new DomainError("FORBIDDEN");
+    const now = clock.now(),
+      { limits } = await trustConfig(tx),
+      minuteLimit = limits.messages_per_minute ?? 30,
+      dayLimit = limits.messages_per_day ?? 500;
     const [counts] = await tx
       .select({
         day: sql<number>`count(*)::int`,
@@ -77,10 +92,10 @@ export async function sendMessage(
           gte(messages.createdAt, new Date(now.getTime() - 86400000)),
         ),
       );
-    if ((counts?.minute ?? 0) >= 30 || (counts?.day ?? 0) >= 500)
+    if ((counts?.minute ?? 0) >= minuteLimit || (counts?.day ?? 0) >= dayLimit)
       throw new DomainError("RATE_LIMITED");
     const [rate] = await tx.execute<{ allowed: boolean }>(
-      sql`select public.consume_rate_limit(${`message:${senderId}`},30,0.5) as allowed`,
+      sql`select public.consume_rate_limit(${`message:${senderId}`},${Math.max(1, minuteLimit)},${Math.max(1, minuteLimit) / 60}) as allowed`,
     );
     if (!rate?.allowed) throw new DomainError("RATE_LIMITED");
     if (input.data.attachments.length) {
@@ -138,7 +153,8 @@ export async function sendMessage(
         name: sender.displayName,
         preview: masked.text.slice(0, 160),
       });
-    if (masked.masked) await onMasked(senderId, conversationId, masked.matches);
+    if (masked.masked)
+      await onMasked(tx, senderId, conversationId, masked.matches);
     return message!;
   });
 }
