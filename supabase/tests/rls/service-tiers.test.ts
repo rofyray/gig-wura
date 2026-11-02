@@ -102,15 +102,13 @@ it("accepts one, two and three mapped tiers and derives the price after owner ed
   ).toBe("42501");
 });
 
-it("enforces one to four gallery items on direct owner inserts and updates", async () => {
+it("allows zero to four draft gallery items but requires media before leaving draft", async () => {
   for (const length of [0, 1, 4, 5]) {
     const media = Array.from({ length }, () => gallery[0]);
     const result = await owner.client
       .from("services")
       .insert(draft(valid, media));
-    expect(result.error?.code ?? null).toBe(
-      length === 0 || length === 5 ? "23514" : null,
-    );
+    expect(result.error?.code ?? null).toBe(length === 5 ? "23514" : null);
     const created = await owner.client
       .from("services")
       .insert(draft())
@@ -122,9 +120,32 @@ it("enforces one to four gallery items on direct owner inserts and updates", asy
       .from("services")
       .update({ gallery: media })
       .eq("id", row.id);
-    expect(updated.error?.code ?? null).toBe(
-      length === 0 || length === 5 ? "23514" : null,
-    );
+    expect(updated.error?.code ?? null).toBe(length === 5 ? "23514" : null);
+    if (length <= 4) {
+      const promoted = await admin
+        .from("services")
+        .update({ status: "pending_review" })
+        .eq("id", row.id);
+      expect(promoted.error?.code ?? null).toBe(length === 0 ? "23514" : null);
+      if (length > 0) {
+        expect(
+          (
+            await admin
+              .from("services")
+              .update({ gallery: [] })
+              .eq("id", row.id)
+          ).error?.code,
+        ).toBe("23514");
+        expect(
+          (
+            await admin
+              .from("services")
+              .update({ gallery: Array.from({ length: 5 }, () => gallery[0]) })
+              .eq("id", row.id)
+          ).error?.code,
+        ).toBe("23514");
+      }
+    }
   }
 });
 
