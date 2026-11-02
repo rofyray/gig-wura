@@ -21,6 +21,7 @@ export const errorCopyKeys = {
   DUPLICATE_ID: "errors.kyc.duplicate",
   PAYOUT_ON_HOLD: "errors.payout.onHold",
   STEP_UP_REQUIRED: "errors.otp.required",
+  BLOCKED: "errors.messages.blocked",
 } as const;
 export type ErrorCode = keyof typeof errorCopyKeys;
 export class DomainError extends Error {
