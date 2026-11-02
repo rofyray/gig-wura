@@ -1,0 +1,7 @@
+{
+  "email.action": "Open GigWura",
+  "email.preferences": "Manage email preferences",
+  "sms.payoutFailed": "GigWura: Your payout did not go through. Check your payout account in your wallet.",
+  "notif.account_status.body": "{status, select, suspended {Your account has been suspended. See why and how to appeal.} active {Your account is active again.} application_submitted {A freelancer application is ready for review.} availability_restored {Your profile is available for new work again.} export_ready {Your data export is ready. Download it from your privacy settings.} other {There's an update on your account.}}",
+  "email.updateAvailable": "Open GigWura to see this update."
+}

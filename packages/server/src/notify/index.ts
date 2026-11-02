@@ -6,3 +6,13 @@ export type {
   EmailMessage,
   SmsMessage,
 } from "./adapters";
+export {
+  NOTIF_TEMPLATES,
+  configureNotificationTemplates,
+  renderNotification,
+  notificationHref,
+} from "./templates";
+export {
+  updateNotificationPrefs,
+  notificationPrefsSchema,
+} from "./preferences";
