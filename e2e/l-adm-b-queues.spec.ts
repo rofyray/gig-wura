@@ -300,7 +300,7 @@ test("service moderation and finance hold release enforce the typed amount", asy
   const f = await fixture(page, baseURL!);
   try {
     await f.db`update public.freelancer_profiles set application_status='approved',published=true where user_id=${f.freelancerId}`;
-    await page.goto(`/admin/moderation?id=${f.serviceId}`);
+    await page.goto(`/admin/moderation?page=10000&id=${f.serviceId}`);
     await expect(page.getByRole("dialog")).toBeVisible();
     await page
       .getByLabel("Reason for the audit record", { exact: true })
@@ -315,6 +315,19 @@ test("service moderation and finance hold release enforce the typed amount", asy
         return String(row!.status);
       })
       .toBe("published");
+    await expect(
+      page.getByRole("status").filter({ hasText: "Decision saved." }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(
+      page
+        .getByRole("status")
+        .filter({ hasText: "Nothing needs review here." }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Previous", exact: true }),
+    ).toHaveAttribute("href", "/admin/moderation?page=9999");
     await page.goto(`/admin/payments?id=${f.payoutId}`);
     await expect(page.getByRole("dialog")).toBeVisible();
     await expect(page.getByText("*****4987", { exact: true })).toBeVisible();
@@ -335,6 +348,28 @@ test("service moderation and finance hold release enforce the typed amount", asy
       })
       .toBe("queued");
   } finally {
+    await f.cleanup();
+  }
+});
+
+test("latest reconciliation renders a negative balance difference without losing the page", async ({
+  page,
+  baseURL,
+}) => {
+  const f = await fixture(page, baseURL!),
+    eventId = randomUUID();
+  try {
+    await f.db`insert into public.safety_events(id,type,user_id,detail) values(${eventId},'payment_anomaly',${f.reviewerId},${f.db.json({ reason: "reconcile_completed", checkedAt: new Date().toISOString(), transactions: 7, transfers: 3, mismatchCount: 1, balanceDelta: -125 })}::jsonb)`;
+    await page.goto("/admin/payments?tab=reconcile");
+    await expect(
+      page.getByRole("heading", { name: "Latest reconciliation", exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText("−GH₵ 1.25", { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Run dry-run now", exact: true }),
+    ).toBeVisible();
+  } finally {
+    await f.db`delete from public.safety_events where id=${eventId} and user_id=${f.reviewerId}`;
     await f.cleanup();
   }
 });

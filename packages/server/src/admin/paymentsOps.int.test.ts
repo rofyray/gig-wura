@@ -24,6 +24,7 @@ import { releaseMilestone, clearFunds } from "../securepay/release";
 import {
   createPayoutsInTx,
   preparePayout,
+  retryPayoutInTx,
   applyTransferResultInTx,
 } from "../payouts/service";
 import {
@@ -173,7 +174,7 @@ it("checks authoritative money amount before release and commits queue task with
       configurePaymentDependencies(original);
     }
   }));
-it("attributes real payout allocations to contracts, excludes reversals and audits conversation reads", () =>
+it("finds immutable payout references through failure, retry and reversal while accounting excludes undone allocations", () =>
   rolledBack(db, async (tx) => {
     const f = await paymentFixture(tx),
       init = await startFundingInTx(
@@ -207,7 +208,35 @@ it("attributes real payout allocations to contracts, excludes reversals and audi
     const [id] = await createPayoutsInTx(tx, f.freelancerId, "auto");
     await preparePayout(tx, id!, providerFixture());
     const [payout] = await tx.select().from(payouts).where(eq(payouts.id, id!));
-    await applyTransferResultInTx(tx, payout!.reference, "success");
+    const search = (reference: string) =>
+      asAdmin(
+        f.otherId,
+        () => createAdminContracts(tx).search(f.otherId, { query: reference }),
+        "support",
+      );
+    expect((await search(payout!.reference)).map((row) => row.id)).toEqual([
+      f.contract.id,
+    ]);
+    await applyTransferResultInTx(tx, payout!.reference, "failed");
+    expect((await search(payout!.reference)).map((row) => row.id)).toEqual([
+      f.contract.id,
+    ]);
+    expect(
+      await tx.execute(
+        sql`select * from private.admin_stats_payout_allocations where payout_id=${id!}::uuid`,
+      ),
+    ).toHaveLength(0);
+    await retryPayoutInTx(tx, id!);
+    await preparePayout(tx, id!, providerFixture());
+    const [retry] = await tx.select().from(payouts).where(eq(payouts.id, id!));
+    expect(retry!.reference).not.toBe(payout!.reference);
+    expect((await search(payout!.reference)).map((row) => row.id)).toEqual([
+      f.contract.id,
+    ]);
+    expect((await search(retry!.reference)).map((row) => row.id)).toEqual([
+      f.contract.id,
+    ]);
+    await applyTransferResultInTx(tx, retry!.reference, "success");
     const rows = await tx.execute<{
       contract_id: string;
       payout_status: string;
@@ -233,7 +262,13 @@ it("attributes real payout allocations to contracts, excludes reversals and audi
           .where(eq(auditLogs.action, "viewed_conversation")),
       ).toHaveLength(1);
     });
-    await applyTransferResultInTx(tx, payout!.reference, "reversed");
+    await applyTransferResultInTx(tx, retry!.reference, "reversed");
+    expect((await search(payout!.reference)).map((row) => row.id)).toEqual([
+      f.contract.id,
+    ]);
+    expect((await search(retry!.reference)).map((row) => row.id)).toEqual([
+      f.contract.id,
+    ]);
     expect(
       await tx.execute(
         sql`select * from private.admin_stats_payout_allocations where payout_id=${id!}::uuid`,
@@ -267,16 +302,14 @@ it("paginates dispute conversation reads without gaps and audits each page", () 
         userB: userB!,
       })
       .returning();
-    await tx
-      .insert(messages)
-      .values(
-        Array.from({ length: 101 }, (_, index) => ({
-          conversationId: conversation!.id,
-          senderId: f.clientId,
-          body: `Message ${index}`,
-          createdAt: new Date(1700000000000 + index * 1000),
-        })),
-      );
+    await tx.insert(messages).values(
+      Array.from({ length: 101 }, (_, index) => ({
+        conversationId: conversation!.id,
+        senderId: f.clientId,
+        body: `Message ${index}`,
+        createdAt: new Date(1700000000000 + index * 1000),
+      })),
+    );
     await tx.execute(sql`set local role service_role`);
     await asAdmin(f.otherId, async () => {
       const service = createAdminTrust(undefined, tx);

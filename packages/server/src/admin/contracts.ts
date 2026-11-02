@@ -32,13 +32,14 @@ export function createAdminContracts(
       const q = contractSearchSchema.parse(raw);
       if (!q.query) return [];
       const term = `%${q.query.replace(/[\\%_]/g, "\\$&")}%`;
+      // Lookup uses immutable attempt references; accounting views intentionally exclude undone allocations.
       return db.execute<{
         id: string;
         title: string;
         state: string;
         createdAt: Date;
       }>(
-        sql`select c.id,c.title,c.state,c.created_at as "createdAt" from public.contracts c where c.id::text=${q.query} or c.client_id::text=${q.query} or c.freelancer_id::text=${q.query} or exists(select 1 from public.users u where u.id in (c.client_id,c.freelancer_id) and (u.display_name ilike ${term} or u.email ilike ${term})) or exists(select 1 from public.payments p where p.contract_id=c.id and p.reference=${q.query}) or exists(select 1 from private.admin_stats_payout_allocations a where a.contract_id=c.id and a.payout_reference=${q.query}) order by c.created_at desc,c.id limit 26 offset ${(q.page - 1) * 25}`,
+        sql`select c.id,c.title,c.state,c.created_at as "createdAt" from public.contracts c where c.id::text=${q.query} or c.client_id::text=${q.query} or c.freelancer_id::text=${q.query} or exists(select 1 from public.users u where u.id in (c.client_id,c.freelancer_id) and (u.display_name ilike ${term} or u.email ilike ${term})) or exists(select 1 from public.payments p where p.contract_id=c.id and p.reference=${q.query}) or exists(select 1 from public.ledger_transactions t cross join lateral jsonb_array_elements(coalesce((t.refs->>'allocations')::jsonb,'[]'::jsonb)) a join public.clearing_items ci on ci.id::text=a->>'clearingItemId' where t.type='payout_init' and t.refs->>'reference'=${q.query} and ci.contract_id=c.id) order by c.created_at desc,c.id limit 26 offset ${(q.page - 1) * 25}`,
       );
     },
     detail: adminAction(

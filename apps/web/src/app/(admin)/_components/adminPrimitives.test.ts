@@ -1,13 +1,30 @@
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { AmountCell, moneyConfirmationMatches, slaState } from "./primitives";
+import {
+  SignedAmountCell,
+  AmountCell,
+  moneyConfirmationMatches,
+  slaState,
+} from "./primitives";
 describe("admin primitives", () => {
   it("formats the exact amount in cedis", () => {
     expect(
       renderToStaticMarkup(createElement(AmountCell, { amount: 123456 })),
     ).toContain("GH₵ 1,234.56");
   });
+  it.each([
+    [-125, "−GH₵ 1.25"],
+    [0, "GH₵ 0.00"],
+    [125, "GH₵ 1.25"],
+  ] as const)(
+    "formats signed reconciliation difference %s",
+    (amount, expected) => {
+      expect(
+        renderToStaticMarkup(createElement(SignedAmountCell, { amount })),
+      ).toContain(expected);
+    },
+  );
   it("requires exact decimal confirmation above GH₵ 1000", () => {
     expect(moneyConfirmationMatches(100000, "")).toBe(true);
     expect(moneyConfirmationMatches(100001, "")).toBe(false);

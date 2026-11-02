@@ -7,6 +7,15 @@ import { formatGHS, fromPesewas, toPesewas } from "@gigwura/shared/money";
 export function AmountCell({ amount }: { amount: number }) {
   return <span className="gw-money">{formatGHS(amount)}</span>;
 }
+/** Reconciliation differences may be negative; persisted payment amounts may not. */
+export function SignedAmountCell({ amount }: { amount: number }) {
+  return (
+    <span className="gw-money">
+      {amount < 0 ? "−" : ""}
+      {formatGHS(Math.abs(amount))}
+    </span>
+  );
+}
 export function slaState(dueAt: Date, now: Date) {
   return dueAt <= now
     ? "overdue"

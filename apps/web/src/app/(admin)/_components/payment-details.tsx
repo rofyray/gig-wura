@@ -3,7 +3,7 @@ import { createAdminPayments } from "@gigwura/server/admin/payments";
 import { paymentHealth } from "@gigwura/server/admin/stats";
 import { withAdmin } from "../../../server/admin/context";
 import { changePayout, runReconcile } from "../../../server/admin/actions";
-import { AmountCell } from "./primitives";
+import { AmountCell, SignedAmountCell } from "./primitives";
 import { PaymentAction, ReconcileAction } from "./payment-action";
 export async function PayoutDetail({ id }: { id: string }) {
   const row = await withAdmin("finance", (actor) =>
@@ -148,7 +148,7 @@ export async function HealthPanel({
                 {data.latest.balanceDelta === null ? (
                   t("admin.operations.unknown")
                 ) : (
-                  <AmountCell amount={data.latest.balanceDelta} />
+                  <SignedAmountCell amount={data.latest.balanceDelta} />
                 )}
               </dd>
             </dl>

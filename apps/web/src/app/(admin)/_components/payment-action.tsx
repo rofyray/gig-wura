@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ConfirmMoneyAction } from "./primitives";
+import { ConfirmMoneyAction, SignedAmountCell } from "./primitives";
 export function PaymentAction({
   id,
   amount,
@@ -61,6 +61,35 @@ export function PaymentAction({
     </section>
   );
 }
+type ReconcileResult = {
+  transactions: number;
+  transfers: number;
+  mismatches: number;
+  balanceDelta: number | null;
+};
+export function ReconcileSummary({ result }: { result: ReconcileResult }) {
+  const t = useTranslations();
+  return (
+    <dl>
+      {Object.entries(result).map(([key, value]) => (
+        <div key={key}>
+          <dt>
+            {t(`admin.operations.${key === "transactions" ? "matched" : key}`)}
+          </dt>
+          <dd>
+            {value === null ? (
+              t("admin.operations.unknown")
+            ) : key === "balanceDelta" ? (
+              <SignedAmountCell amount={value} />
+            ) : (
+              value
+            )}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 export function ReconcileAction({
   action,
 }: {
@@ -69,12 +98,7 @@ export function ReconcileAction({
   const t = useTranslations(),
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState<string | null>(null),
-    [result, setResult] = useState<{
-      transactions: number;
-      transfers: number;
-      mismatches: number;
-      balanceDelta: number | null;
-    } | null>(null);
+    [result, setResult] = useState<ReconcileResult | null>(null);
   return (
     <section>
       <button
@@ -119,20 +143,7 @@ export function ReconcileAction({
         {t("admin.operations.dryRun")}
       </button>
       {message && <p role="status">{t(message)}</p>}
-      {result && (
-        <dl>
-          {Object.entries(result).map(([key, value]) => (
-            <div key={key}>
-              <dt>
-                {t(
-                  `admin.operations.${key === "transactions" ? "matched" : key}`,
-                )}
-              </dt>
-              <dd>{value ?? t("admin.operations.unknown")}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
+      {result && <ReconcileSummary result={result} />}
     </section>
   );
 }
