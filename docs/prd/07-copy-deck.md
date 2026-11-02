@@ -538,15 +538,15 @@ Short labels for chips. The `.hint` variants are one-line explanations for toolt
 | onboarding.client.name | Your name or business name | |
 | onboarding.client.businessName | Business name | optional |
 | onboarding.client.entityType | What kind of business is it? | |
-| onboarding.client.entity.individual | Just me | |
+| onboarding.client.entity.individual.label | Just me | |
 | onboarding.client.entity.individual.hint | You're hiring for yourself or a side business. | |
-| onboarding.client.entity.sole_proprietor | Sole proprietor | |
+| onboarding.client.entity.sole_proprietor.label | Sole proprietor | |
 | onboarding.client.entity.sole_proprietor.hint | A business you own on your own, registered or not. Most Instagram and WhatsApp shops fit here. | |
-| onboarding.client.entity.company | Company | |
+| onboarding.client.entity.company.label | Company | |
 | onboarding.client.entity.company.hint | A registered limited company or partnership. | |
-| onboarding.client.entity.ngo | NGO or non-profit | |
+| onboarding.client.entity.ngo.label | NGO or non-profit | |
 | onboarding.client.entity.ngo.hint | A registered charity, foundation or association. | |
-| onboarding.client.entity.government | Government or public body | |
+| onboarding.client.entity.government.label | Government or public body | |
 | onboarding.client.entity.government.hint | A ministry, agency, assembly or state-owned organisation. | |
 | onboarding.client.taxNote | Companies, NGOs and public bodies may need to withhold tax on payments for services under GRA rules. That's handled by your business, not by GigWura. | shown for company, ngo, government |
 | onboarding.client.industry | Industry | |
@@ -634,7 +634,7 @@ Short labels for chips. The `.hint` variants are one-line explanations for toolt
 | profile.public.stats.onTime | {percent}% on time | |
 | profile.edit.title | Edit profile | |
 | profile.edit.viewPublic | See how clients see you | |
-| profile.edit.availability | Availability | |
+| profile.edit.availability.label | Availability | |
 | profile.edit.availability.message | Message for clients while you're away | |
 | profile.edit.saved | Profile saved | toast |
 | profile.edit.reviewNote | Changes to your headline or category may be checked by our team before they show. | |
@@ -723,7 +723,7 @@ Short labels for chips. The `.hint` variants are one-line explanations for toolt
 | key | copy | notes |
 |---|---|---|
 | credentials.title | Professional credentials | |
-| credentials.body | Add your membership and we'll check it. Verified credentials show as badges on your profile. | |
+| credentials.description | Add your membership and we'll check it. Verified credentials show as badges on your profile. | |
 | credentials.body.label | Professional body | |
 | credentials.body.ICAG | ICAG (Institute of Chartered Accountants, Ghana) | |
 | credentials.body.ACCA | ACCA | |
@@ -766,10 +766,10 @@ Short labels for chips. The `.hint` variants are one-line explanations for toolt
 | services.editor.subcategory | Subcategory | |
 | services.editor.tags | Search tags | |
 | services.editor.tagsHint | Up to 5 words clients might search for. | |
-| services.editor.billing | How is it billed? | |
-| services.editor.billing.one_off | One-off | |
+| services.editor.billing.label | How is it billed? | |
+| services.editor.billing.one_off.label | One-off | |
 | services.editor.billing.one_off.hint | The client pays once for a set piece of work. | |
-| services.editor.billing.monthly | Monthly | |
+| services.editor.billing.monthly.label | Monthly | |
 | services.editor.billing.monthly.hint | Renews every month until the client pauses or cancels. Good for bookkeeping, social media and VA work. | |
 | services.editor.tiers.title | Packages | |
 | services.editor.tiers.body | Offer one package, or three so clients can choose. | |
@@ -893,10 +893,10 @@ Short labels for chips. The `.hint` variants are one-line explanations for toolt
 | jobs.post.descriptionHint | Describe the work and what a great result looks like. Mention what you already have, like records, logins or files. | |
 | jobs.post.skills | Skills needed | |
 | jobs.post.attachments | Attachments | optional |
-| jobs.post.contractType | How do you want to pay? | |
-| jobs.post.contractType.milestones | By milestone | |
+| jobs.post.contractType.label | How do you want to pay? | |
+| jobs.post.contractType.milestones.label | By milestone | |
 | jobs.post.contractType.milestones.hint | A one-off project paid in parts. | |
-| jobs.post.contractType.monthly | Every month | |
+| jobs.post.contractType.monthly.label | Every month | |
 | jobs.post.contractType.monthly.hint | Ongoing work, paid one month at a time. | |
 | jobs.post.budget.fixed | Fixed price | |
 | jobs.post.budget.range | Price range | |
@@ -906,14 +906,14 @@ Short labels for chips. The `.hint` variants are one-line explanations for toolt
 | jobs.post.budget.hint | A realistic budget gets you better proposals. | |
 | jobs.post.startBy | When should work start? | optional |
 | jobs.post.duration | How long will it take? | optional |
-| jobs.post.experience | Experience level | |
+| jobs.post.experience.label | Experience level | |
 | jobs.post.experience.entry | Entry: newer freelancers at friendly prices | |
 | jobs.post.experience.intermediate | Intermediate: solid experience | |
 | jobs.post.experience.expert | Expert: deep experience, higher rates | |
-| jobs.post.visibility | Who can see this job? | |
+| jobs.post.visibility.label | Who can see this job? | |
 | jobs.post.visibility.public | Anyone on GigWura | |
 | jobs.post.visibility.invite_only | Only freelancers I invite | |
-| jobs.post.location | Where will the work happen? | |
+| jobs.post.location.label | Where will the work happen? | |
 | jobs.post.location.remote | Remote | |
 | jobs.post.location.onsite_possible | Remote, with occasional visits in {region} | |
 | jobs.post.languages | Languages the freelancer should speak | optional |
@@ -992,12 +992,12 @@ Short labels for chips. The `.hint` variants are one-line explanations for toolt
 | discover.filters.price | Price | |
 | discover.filters.priceMin | Min | |
 | discover.filters.priceMax | Max | |
-| discover.filters.delivery | Delivery time | |
+| discover.filters.delivery.label | Delivery time | |
 | discover.filters.delivery.any | Any time | |
 | discover.filters.delivery.3 | Up to 3 days | |
 | discover.filters.delivery.7 | Up to 7 days | |
 | discover.filters.delivery.14 | Up to 14 days | |
-| discover.filters.rating | Rating | |
+| discover.filters.rating.label | Rating | |
 | discover.filters.rating.4 | 4 stars and up | |
 | discover.filters.verified | ID verified only | |
 | discover.filters.credential | Credentials | |
@@ -1058,7 +1058,7 @@ Short labels for chips. The `.hint` variants are one-line explanations for toolt
 | concierge.name | Your name | |
 | concierge.phone | Phone number | |
 | concierge.email | Email | optional |
-| concierge.prefers | How should we reach you? | |
+| concierge.prefers.label | How should we reach you? | |
 | concierge.prefers.whatsapp | WhatsApp | |
 | concierge.prefers.call | Phone call | |
 | concierge.prefers.email | Email | |
@@ -1215,11 +1215,11 @@ Short labels for chips. The `.hint` variants are one-line explanations for toolt
 | key | copy | notes |
 |---|---|---|
 | wallet.title | Wallet | |
-| wallet.available | Available | |
+| wallet.available.label | Available | |
 | wallet.available.hint | Ready to send to your MoMo or bank. | |
-| wallet.clearing | Clearing | |
+| wallet.clearing.label | Clearing | |
 | wallet.clearing.hint | Released by clients. Becomes available after {clearanceDays} days. | |
-| wallet.inSecurePay | In SecurePay | |
+| wallet.inSecurePay.label | In SecurePay | |
 | wallet.inSecurePay.hint | Paid by clients for work in progress. Released when they approve. | |
 | wallet.earnedLifetime | Earned on GigWura | |
 | wallet.nextAvailable | {amount} becomes available on {date} | |
@@ -1232,7 +1232,7 @@ Short labels for chips. The `.hint` variants are one-line explanations for toolt
 | wallet.autoPayout | Send money to me automatically when it's available | toggle |
 | wallet.split.title | We'll send this in parts | |
 | wallet.split.body | MoMo wallets have daily limits, so we'll send {amount} as {count} payouts of up to {max} each. For large amounts, a bank account is faster. | |
-| wallet.history | Payout history | |
+| wallet.history.label | Payout history | |
 | wallet.history.empty | Your payouts will show here. | |
 | wallet.hold.kyc_or_status | On hold until your ID check is complete. | hold reason |
 | wallet.hold.method_unverified | On hold until your payout account is confirmed. | |
@@ -1416,7 +1416,7 @@ Each type has an in-app title and body. The `href` is set by the server.
 | requests.refund.processingNote | Payment processing isn't refunded. Refunds can take up to 10 working days to reach you. | |
 | requests.cancel.title | Ask to cancel this contract | |
 | requests.cancel.body | {name} will be asked to agree. Anything already paid into SecurePay will be refunded or decided first. | |
-| requests.reason | Reason | |
+| requests.reason.label | Reason | |
 | requests.reason.not_delivered | Work wasn't delivered | |
 | requests.reason.not_as_agreed | Work doesn't match what we agreed | |
 | requests.reason.no_response | The other person stopped responding | |
@@ -1462,7 +1462,7 @@ Each type has an in-app title and body. The `href` is set by the server.
 | key | copy | notes |
 |---|---|---|
 | safety.report.title | Report this {target, select, user {person} service {service} job {job} message {message} review {review} other {content}} | |
-| safety.report.reason | What's wrong? | |
+| safety.report.reason.label | What's wrong? | |
 | safety.report.reason.scam | It looks like a scam | |
 | safety.report.reason.off_platform | They asked to pay or talk outside GigWura | |
 | safety.report.reason.harassment | Rude, abusive or threatening | |
@@ -1493,10 +1493,10 @@ Each type has an in-app title and body. The `href` is set by the server.
 | settings.phone | Phone number | |
 | settings.email | Email | |
 | settings.password | Password | |
-| settings.modes | Hiring and working | |
+| settings.modes.label | Hiring and working | |
 | settings.modes.addFreelancer | Start working on GigWura | |
 | settings.modes.addClient | Start hiring on GigWura | |
-| settings.notifications | Notifications | |
+| settings.notifications.label | Notifications | |
 | settings.notifications.email | Email me about | |
 | settings.notifications.sms | Text me about payments and payouts | |
 | settings.notifications.smsHint | We only send SMS for codes and money updates. | |

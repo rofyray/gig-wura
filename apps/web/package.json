@@ -1,0 +1,26 @@
+{
+  "name": "@gigwura/web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "16.4.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "next-intl": "4.14.9",
+    "@supabase/supabase-js": "2.118.0",
+    "@supabase/ssr": "0.12.7",
+    "server-only": "0.0.1",
+    "tailwindcss": "4.3.3",
+    "@tailwindcss/postcss": "4.3.3",
+    "@gigwura/shared": "workspace:*",
+    "@gigwura/server": "workspace:*",
+    "@gigwura/db": "workspace:*"
+  }
+}

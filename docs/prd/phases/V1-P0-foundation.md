@@ -1,7 +1,7 @@
 # V1-P0 · Foundation
 
 > **Version:** V1 · **Phase:** P0 · **Wave:** W0 · **Lane:** Lead (an optional helper may take CI)
-> **Status:** ⬜ Not started
+> **Status:** 🟦 In progress · [implementation checkpoint](../../implementation/W0-checkpoint.md)
 > Back to [00-DRIVER.md](../00-DRIVER.md) · Contract: [03-data-model.md](../03-data-model.md) · Stack: [02-architecture.md](../02-architecture.md) · Money: [04](../04-securepay-payments.md) · KYC: [05](../05-identity-verification.md) · Copy: [07](../07-copy-deck.md)
 
 ---
@@ -31,7 +31,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
 
 ### 3.1 Group A: repo and tooling (sequential, do first)
 
-- [ ] **V1-P0-T01 · Monorepo scaffold** · lane: Lead · features: n/a
+- [~] **V1-P0-T01 · Monorepo scaffold** · lane: Lead · features: n/a
   - **Do:**
     - Create a `pnpm` workspace with Turborepo containing `apps/web`, `packages/{shared,db,server}`, `supabase/`, `e2e/`, `scripts/` and `.github/workflows/`, following [02 §4](../02-architecture.md#4-repository-layout).
     - Add `.nvmrc` (Node 24), root `tsconfig.base.json` (strict, `noUncheckedIndexedAccess`), ESLint flat config (typescript-eslint, `no-floating-promises`, an `import/no-restricted-paths` rule so client code cannot import `packages/server`), Prettier, and the commit hooks lefthook or husky.
@@ -41,7 +41,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
   - **Test:** `pnpm verify` in CI.
   - **Refs:** 02 §2, 02 §4.
 
-- [ ] **V1-P0-T02 · Next.js app scaffold** · lane: Lead · features: PLT-01
+- [~] **V1-P0-T02 · Next.js app scaffold** · lane: Lead · features: PLT-01
   - **Do:**
     - Create a Next.js 16.4.x App Router app with the route groups `(public)`, `(auth)`, `(app)` and `(admin)/admin`, plus an `api/` folder.
     - Add `server-only` guards and a strict CSP via `next.config` headers (allow-list in [02 §6.3](../02-architecture.md#63-other-controls)).
@@ -55,7 +55,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
   - **Test:** `e2e/smoke.spec.ts` loads `/` and checks the CSP header.
   - **Refs:** 01 §7.
 
-- [ ] **V1-P0-T03 · i18n and message catalogue** · lane: Lead · features: PLT-03
+- [~] **V1-P0-T03 · i18n and message catalogue** · lane: Lead · features: PLT-03
   - **Do:**
     - Install `next-intl` with the single locale `en-GH`.
     - Create `apps/web/messages/en-GH.json`, generated from [07-copy-deck.md](../07-copy-deck.md) by `scripts/copy-sync.ts`, which parses the copy deck tables (`key | text`) into the JSON.
@@ -85,7 +85,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
 
 ### 3.2 Group B: contracts (parallel inside the Lead's work; all merge before the freeze)
 
-- [ ] **V1-P0-T05 · `packages/shared`: money, fees, enums** · lane: Lead · features: n/a
+- [~] **V1-P0-T05 · `packages/shared`: money, fees, enums** · lane: Lead · features: n/a
   - **Do:**
     - `money.ts`: branded `Pesewas`, `toPesewas(string|number)` (rejects more than 2 decimals and negatives), `fromPesewas`, `sumPesewas`.
     - `fees.ts`: `bpsOf`, `fundingBreakdown` and `releaseBreakdown`, exactly as in [04 §3](../04-securepay-payments.md#3-fee-maths).
@@ -97,7 +97,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
   - **Test:** `packages/shared/src/money.test.ts`, `fees.test.ts` (including a fast-check property that `toFreelancer + platformFee === gross`), `packages/db/enum-parity.test.ts`.
   - **Refs:** 04 §3, 03 §6.
 
-- [ ] **V1-P0-T06 · `packages/shared`: state machines** · lane: Lead · features: n/a
+- [~] **V1-P0-T06 · `packages/shared`: state machines** · lane: Lead · features: n/a
   - **Do:**
     - In `state/`, add one module per machine in [03 §3](../03-data-model.md#3-state-machines): application, service, job, proposal, offer, contract, milestone, payment, payout, request, dispute, review and kyc.
     - Each module exports `transitions: Record<From, To[]>`, `canTransition` and `assertTransition`. `assertTransition` throws `DomainError('ILLEGAL_TRANSITION', {machine, from, to})`.
@@ -108,7 +108,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
   - **Test:** `packages/shared/src/state/*.test.ts`, generated exhaustively.
   - **Refs:** 03 §3.
 
-- [ ] **V1-P0-T07 · `packages/shared`: Zod schemas and DomainError map** · lane: Lead · features: n/a
+- [~] **V1-P0-T07 · `packages/shared`: Zod schemas and DomainError map** · lane: Lead · features: n/a
   - **Do:**
     - Write Zod schemas for every client input:
       - profile drafts, service drafts (tiers 1..3, requirements ≤ 10) and job drafts
@@ -121,7 +121,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
   - **Test:** `packages/shared/src/schemas/*.test.ts`, `packages/shared/src/errors.test.ts`.
   - **Refs:** 03 §2, 07 §errors.
 
-- [ ] **V1-P0-T08 · `packages/db`: Drizzle schema and migrations for every table** · lane: Lead · features: n/a
+- [~] **V1-P0-T08 · `packages/db`: Drizzle schema and migrations for every table** · lane: Lead · features: n/a
   - **Do:**
     - Write the Drizzle schema for **every table in [03 §2](../03-data-model.md#2-tables)**, with Postgres enums, checks, unique constraints, foreign keys, generated `search` tsvector columns and the indexes from 03 §5.
     - `drizzle-kit generate` writes SQL into `supabase/migrations/`.
@@ -134,7 +134,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
   - **Test:** `packages/db/schema.test.ts` (introspects `information_schema` and asserts that every table, column and index in 03 exists).
   - **Refs:** see the excerpt in §4.1.
 
-- [ ] **V1-P0-T09 · Triggers and DB functions** · lane: Lead · features: n/a
+- [~] **V1-P0-T09 · Triggers and DB functions** · lane: Lead · features: n/a
   - **Do:** in hand-written SQL migrations, create:
     1. `set_updated_at()` on every mutable table.
     2. `on_auth_user_created`, which inserts `public.users` from `auth.users` (display name from the metadata, or the phone or email prefix).
@@ -155,7 +155,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
   - **Test:** `supabase/tests/db/ledger-triggers.test.ts`, `portfolio-cap.test.ts`, `handle-lock.test.ts`, `rate-limit.test.ts`.
   - **Refs:** 03 §2.6, 04 §4, §4.3 below.
 
-- [ ] **V1-P0-T10 · RLS policies, grants and storage buckets** · lane: Lead · features: n/a
+- [~] **V1-P0-T10 · RLS policies, grants and storage buckets** · lane: Lead · features: n/a
   - **Do:**
     - Enable RLS on every table.
     - Write the policies **exactly per the [03 §4](../03-data-model.md#4-rls-and-grants-matrix) matrix**.
@@ -169,7 +169,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
   - **Test:** `supabase/tests/rls/*.test.ts`, one file per table group.
   - **Refs:** §4.2 below.
 
-- [ ] **V1-P0-T11 · RLS test harness** · lane: Lead · features: n/a
+- [~] **V1-P0-T11 · RLS test harness** · lane: Lead · features: n/a
   - **Do:**
     - Write `supabase/tests/rls/harness.ts`. It creates users through the admin API (anon, owner, other, admin with the `app_metadata.role='admin'` claim), returns supabase-js clients signed in as each, and runs a fixture factory with the service role.
     - Use Vitest workspace project `rls`, run with `pnpm test:rls` against local Supabase.
@@ -179,7 +179,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
   - **Test:** self.
   - **Refs:** 03 §4 (last paragraph).
 
-- [ ] **V1-P0-T12 · Seed data** · lane: Lead · features: n/a
+- [~] **V1-P0-T12 · Seed data** · lane: Lead · features: n/a
   - **Do:** in `supabase/seed.sql`:
     - Insert the 3 categories and their subcategories from [research §7](../../GigWura-Feature-Research.md#7-category-taxonomy-for-the-three-verticals), with stable slugs. `statutory-audit` gets `restricted_to = 'icag_practising'`.
     - Insert job and service **templates** (at least 2 per subcategory, `title_key` pointing into 07).
@@ -194,7 +194,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
 
 ### 3.3 Group C: server skeleton (parallel with Group B after T08)
 
-- [ ] **V1-P0-T13 · Server action wrapper and supabase clients** · lane: Lead · features: n/a
+- [~] **V1-P0-T13 · Server action wrapper and supabase clients** · lane: Lead · features: n/a
   - **Do:**
     - Write `apps/web/src/lib/supabase/{browser,server,admin}.ts` using `@supabase/ssr` with cookie sessions. `admin.ts` has `import 'server-only'` and uses the service role.
     - Write `packages/server/src/action.ts`. The `action(schema, handler, opts)` wrapper does the following in order:
@@ -210,7 +210,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
   - **Test:** `packages/server/src/action.test.ts`.
   - **Refs:** 02 §7, §4.3 below.
 
-- [ ] **V1-P0-T14 · Scheduler and task queue** · lane: Lead · features: n/a
+- [~] **V1-P0-T14 · Scheduler and task queue** · lane: Lead · features: n/a
   - **Do:**
     - Write `packages/server/src/scheduler/`:
       - `enqueueTask(tx, type, refTable, refId, runAt, seq=0)`, idempotent on `dedupe_key`.
@@ -239,7 +239,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
   - **Test:** `packages/server/src/notify/outbox.test.ts`.
   - **Refs:** 02 §7 (Outbox).
 
-- [ ] **V1-P0-T16 · Logger, PII redaction and Sentry** · lane: Lead · features: TAX-01
+- [~] **V1-P0-T16 · Logger, PII redaction and Sentry** · lane: Lead · features: TAX-01
   - **Do:**
     - Write `packages/server/src/log.ts`, a structured JSON logger with a request id.
     - Add a redaction filter that drops keys matching `/id_number|photo|selfie|image|document|account_number|otp|password|token|secret/i`, masks `+233\d{9}` to `+233*****1234`, and masks `GHA-\d{9}-\d`.
@@ -250,7 +250,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
 
 ### 3.4 Group D: environments, CI and cost guardrails
 
-- [ ] **V1-P0-T17 · Local Supabase config** · lane: Lead · features: n/a
+- [~] **V1-P0-T17 · Local Supabase config** · lane: Lead · features: n/a
   - **Do:** in `supabase/config.toml`:
     - Turn on the email, phone and Google auth providers.
     - `[auth.hook.send_sms]` pointing to `http://host.docker.internal:3000/api/hooks/send-sms` locally, with a secret.
@@ -286,7 +286,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
   - **Test:** manual check, logged in [00 §8](../00-DRIVER.md#8-progress-log-append-only).
   - **Refs:** 02 §1.2 caveats 2 and 3, §4.5 below.
 
-- [ ] **V1-P0-T20 · CI pipelines** · lane: Lead (helper allowed) · features: n/a
+- [~] **V1-P0-T20 · CI pipelines** · lane: Lead (helper allowed) · features: n/a
   - **Do:**
     - `.github/workflows/verify.yml`: pnpm cache, `supabase start`, `pnpm verify`. `verify` runs `turbo run typecheck lint test test:rls build copy:check`.
     - `e2e.yml`: start Supabase, `next build && next start` with `PAYSTACK_BASE_URL` pointing at the mock and `KYC_PROVIDER=mock`, then run Playwright with the projects `mobile-chrome` (Pixel 7, Fast 3G throttle on selected specs) and `desktop-chrome`.
@@ -298,7 +298,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
   - **Test:** self.
   - **Refs:** 08 (testing).
 
-- [ ] **V1-P0-T21 · Test tooling and mocks scaffold** · lane: Lead · features: n/a
+- [~] **V1-P0-T21 · Test tooling and mocks scaffold** · lane: Lead · features: n/a
   - **Do:**
     - Vitest workspace with the projects `unit`, `rls` and `integration`.
     - Playwright config and fixtures in `e2e/fixtures/`: `asUser(persona)`, which signs in through admin-created sessions; and `db`, which runs service-role queries for assertions.
@@ -311,7 +311,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
   - **Test:** `e2e/smoke.spec.ts`.
   - **Refs:** 04 §10, 05 §4.2.
 
-- [ ] **V1-P0-T22 · Cost guardrails and dashboards** · lane: Lead · features: n/a
+- [~] **V1-P0-T22 · Cost guardrails and dashboards** · lane: Lead · features: n/a
   - **Do:**
     - Add an `/api/health` route (DB ping, cron last-run age).
     - Add a `prune` task, registered daily, that deletes `webhook_events` and `rate_limits` older than 30 days and `sms_log` older than 90 days.
@@ -337,7 +337,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
   - **Test:** `apps/web/src/ui/signature/*.test.tsx`, `e2e/a11y-primitives.spec.ts`, `e2e/dev-ui-visual.spec.ts` (Playwright screenshots at 360 and 1280 px).
   - **Refs:** 06, 00 §4 (Design Gate). This task can run in parallel with W1 backend lanes. When it is merged and the user signs off, the Design Gate opens.
 
-- [ ] **V1-P0-T23 · Contracts Freeze** · lane: Lead · features: n/a
+- [~] **V1-P0-T23 · Contracts Freeze** · lane: Lead · features: n/a
   - **Do:**
     - Review T05 to T16 against 03, 04 and 05 line by line.
     - Tag `shared@1.0`.

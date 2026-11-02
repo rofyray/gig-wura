@@ -1,0 +1,5 @@
+pnpm-lock.yaml
+docs/
+supabase/migrations/
+.next/
+node_modules/

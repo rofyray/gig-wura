@@ -1,0 +1,21 @@
+@import "tailwindcss";
+:root {
+  color-scheme: light;
+}
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+main {
+  max-width: 48rem;
+  padding: 1.5rem;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: 2rem;
+  line-height: 1.2;
+}
+p {
+  margin-block: 1rem;
+}

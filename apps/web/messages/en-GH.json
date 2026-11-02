@@ -1,0 +1,1833 @@
+{
+  "common": {
+    "action": {
+      "continue": "Continue",
+      "back": "Back",
+      "save": "Save",
+      "saveDraft": "Save draft",
+      "cancel": "Cancel",
+      "close": "Close",
+      "done": "Done",
+      "edit": "Edit",
+      "delete": "Delete",
+      "remove": "Remove",
+      "submit": "Submit",
+      "send": "Send",
+      "confirm": "Confirm",
+      "tryAgain": "Try again",
+      "learnMore": "Learn more",
+      "viewAll": "View all",
+      "showMore": "Show more",
+      "showLess": "Show less",
+      "upload": "Upload",
+      "replace": "Replace",
+      "copyLink": "Copy link",
+      "copied": "Copied",
+      "share": "Share",
+      "shareWhatsApp": "Share on WhatsApp",
+      "message": "Message",
+      "report": "Report",
+      "block": "Block",
+      "unblock": "Unblock",
+      "signIn": "Sign in",
+      "signUp": "Join GigWura",
+      "signOut": "Sign out",
+      "getHelp": "Get help on WhatsApp"
+    },
+    "label": {
+      "optional": "Optional",
+      "required": "Required",
+      "or": "or",
+      "new": "New",
+      "verified": "Verified",
+      "loading": "Loading",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "yesterday": "Yesterday",
+      "daysLeft": "{count, plural, one {# day left} other {# days left}}",
+      "hoursLeft": "{count, plural, one {# hour left} other {# hours left}}",
+      "from": "From {amount}",
+      "perMonth": "{amount} a month",
+      "deliveryDays": "{count, plural, one {# day delivery} other {# days delivery}}",
+      "revisions": "{count, plural, =0 {No revisions} one {# revision} other {# revisions}}",
+      "rating": "{rating} ({count, plural, one {# review} other {# reviews}})",
+      "noReviewsYet": "No reviews yet",
+      "memberSince": "On GigWura since {date}",
+      "basedIn": "Based in {city}, {region}",
+      "respondsIn": "Usually replies within {duration}",
+      "you": "You"
+    },
+    "region": {
+      "greater-accra": "Greater Accra",
+      "ashanti": "Ashanti",
+      "western": "Western",
+      "western-north": "Western North",
+      "central": "Central",
+      "eastern": "Eastern",
+      "volta": "Volta",
+      "oti": "Oti",
+      "northern": "Northern",
+      "savannah": "Savannah",
+      "north-east": "North East",
+      "upper-east": "Upper East",
+      "upper-west": "Upper West",
+      "bono": "Bono",
+      "bono-east": "Bono East",
+      "ahafo": "Ahafo"
+    },
+    "language": {
+      "en": "English",
+      "tw": "Twi",
+      "fat": "Fante",
+      "gaa": "Ga",
+      "ee": "Ewe",
+      "dag": "Dagbani",
+      "ha": "Hausa",
+      "nzi": "Nzema",
+      "fr": "French",
+      "other": "Other"
+    },
+    "languageLevel": {
+      "basic": "Basic",
+      "conversational": "Conversational",
+      "fluent": "Fluent",
+      "native": "Native"
+    },
+    "network": {
+      "MTN": "MTN MoMo",
+      "VOD": "Telecel Cash",
+      "ATL": "AT Money"
+    },
+    "payoutType": {
+      "mobile_money": "Mobile money",
+      "bank": "Bank account"
+    },
+    "badge": {
+      "verified_id": "ID verified",
+      "icag_member": "ICAG member",
+      "icag_practising": "ICAG practising licence",
+      "acca": "ACCA",
+      "cima": "CIMA",
+      "citg": "CITG",
+      "cimg": "CIMG"
+    }
+  },
+  "status": {
+    "milestone": {
+      "scheduled": "Coming up",
+      "awaiting_funding": "Waiting for payment",
+      "funding_pending": "Confirming payment",
+      "funded": "In progress",
+      "submitted": "Delivered",
+      "revision_requested": "Revision requested",
+      "approved": "Approved",
+      "released": "Paid",
+      "in_dispute": "In dispute",
+      "refunded": "Refunded",
+      "partially_refunded": "Part refunded",
+      "cancelled": "Cancelled"
+    },
+    "contract": {
+      "awaiting_requirements": "Waiting for details",
+      "active": "Active",
+      "paused": "Paused",
+      "in_dispute": "In dispute",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "ended": "Ended"
+    },
+    "payout": {
+      "queued": "Queued",
+      "processing": "Sending",
+      "success": "Sent",
+      "failed": "Didn't go through",
+      "reversed": "Returned",
+      "on_hold": "On hold"
+    },
+    "proposal": {
+      "submitted": "Sent",
+      "shortlisted": "Shortlisted",
+      "declined": "Not selected",
+      "withdrawn": "Withdrawn",
+      "hired": "Hired",
+      "closed": "Job closed"
+    },
+    "job": {
+      "draft": "Draft",
+      "pending_review": "Being reviewed",
+      "open": "Open",
+      "closed": "Closed",
+      "filled": "Hired",
+      "cancelled": "Cancelled",
+      "rejected": "Not approved"
+    },
+    "service": {
+      "draft": "Draft",
+      "pending_review": "Being reviewed",
+      "published": "Live",
+      "changes_requested": "Needs changes",
+      "paused": "Paused",
+      "archived": "Archived"
+    },
+    "application": {
+      "draft": "Not submitted",
+      "submitted": "Under review",
+      "approved": "Approved",
+      "changes_requested": "Needs changes",
+      "rejected": "Not approved"
+    },
+    "kyc": {
+      "none": "Not started",
+      "initiated": "Started",
+      "pending": "Checking",
+      "verified": "Verified",
+      "failed": "Not verified",
+      "manual_review": "Being reviewed",
+      "expired": "Expired"
+    },
+    "request": {
+      "open": "Waiting for a reply",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "escalated": "With the GigWura team",
+      "withdrawn": "Withdrawn",
+      "resolved": "Resolved"
+    },
+    "dispute": {
+      "open": "Opened",
+      "awaiting_response": "Waiting for a response",
+      "under_review": "Under review",
+      "decided": "Decided",
+      "closed": "Closed"
+    },
+    "offer": {
+      "sent": "Waiting for a reply",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "withdrawn": "Withdrawn",
+      "expired": "Expired"
+    },
+    "payment": {
+      "initialized": "Started",
+      "pending": "Confirming",
+      "success": "Paid",
+      "failed": "Failed",
+      "abandoned": "Not completed",
+      "reversed": "Reversed"
+    },
+    "refund": {
+      "queued": "Refund started",
+      "pending": "Refund started",
+      "processing": "Refund on its way",
+      "processed": "Refunded",
+      "needs_attention": "Refund needs attention",
+      "failed": "Refund didn't go through"
+    }
+  },
+  "nav": {
+    "brand": "GigWura",
+    "findTalent": "Find talent",
+    "findWork": "Find work",
+    "howItWorks": "How it works",
+    "securepay": "SecurePay",
+    "dashboard": "Dashboard",
+    "messages": "Messages",
+    "workroom": "Workroom",
+    "contracts": "Contracts",
+    "jobs": "My jobs",
+    "postJob": "Post a job",
+    "proposals": "My proposals",
+    "services": "My services",
+    "wallet": "Wallet",
+    "payments": "Payments",
+    "profile": "Profile",
+    "settings": "Settings",
+    "notifications": "Notifications",
+    "help": "Help",
+    "switchToClient": "Switch to hiring",
+    "tab": {
+      "home": "Home",
+      "explore": "Explore",
+      "jobs": "Jobs",
+      "messages": "Messages",
+      "contracts": "Contracts",
+      "wallet": "Wallet",
+      "account": "Account"
+    },
+    "switchToFreelancer": "Switch to working",
+    "modeClient": "Hiring",
+    "modeFreelancer": "Working",
+    "search": {
+      "placeholder": "Search bookkeepers, social media managers, assistants…"
+    },
+    "skipToContent": "Skip to content"
+  },
+  "landing": {
+    "hero": {
+      "eyebrow": "Ghana's marketplace for accounting, marketing and admin help",
+      "title": "Your skills. Your work. Your rules.",
+      "subtitle": "Find freelance talent. Get hired.",
+      "body": "Hire verified Ghanaian freelancers to keep your books, grow your Instagram or handle your WhatsApp orders. Pay in cedis with MoMo. Your money stays protected until you're happy with the work.",
+      "ctaClient": "Find a freelancer",
+      "ctaFreelancer": "Start earning",
+      "trustLine": "Every freelancer is ID-checked and approved by our team before they appear here."
+    },
+    "forClients": {
+      "title": "For businesses",
+      "body": "Tell us what you need and compare people by their real reviews. You pay a part at a time, and if the work isn't right, you don't pay for it.",
+      "cta": "Post a job for free"
+    },
+    "forFreelancers": {
+      "title": "For freelancers",
+      "body": "Sell ready-made packages or send proposals for free. Keep your monthly clients here and get paid straight to your MoMo.",
+      "cta": "Apply to join"
+    },
+    "how": {
+      "title": "How GigWura works",
+      "step1": {
+        "title": "Find the right person",
+        "body": "Browse packages, post a job, or let our team pick a shortlist for you."
+      },
+      "step2": {
+        "title": "Pay into SecurePay",
+        "body": "Pay for one milestone with MoMo or card. The freelancer sees it's paid and starts work."
+      },
+      "step3": {
+        "title": "Approve and release",
+        "body": "When the work is delivered and you're happy, approve it. The freelancer gets paid to their MoMo or bank."
+      }
+    },
+    "securepay": {
+      "title": "SecurePay keeps both sides safe",
+      "body": "You pay before work starts, so the freelancer knows the money is real. We hold it until you approve the delivery, so you know you'll get what you paid for. If something goes wrong, our team steps in and looks at the facts.",
+      "point1": "Pay one milestone at a time, starting from 50%",
+      "point2": "Approve within {autoApproveDays} days of delivery, or ask for changes",
+      "point3": "Real people review every dispute",
+      "pinWarning": "GigWura will never ask for your MoMo PIN. You only enter it on your own phone, in the MoMo prompt."
+    },
+    "categories": {
+      "title": "What you can get done",
+      "accounting": {
+        "title": "Accounting and finance",
+        "body": "Monthly bookkeeping, VAT and E-VAT setup, GRA filing, payroll with SSNIT and PAYE."
+      },
+      "marketing": {
+        "title": "Digital marketing",
+        "body": "Instagram and TikTok handling, Meta ads, Google Business Profile, WhatsApp catalogues."
+      },
+      "admin": {
+        "title": "Admin and virtual assistance",
+        "body": "Order handling on WhatsApp, data entry, email and calendar help, customer replies in Twi, Ga or English."
+      }
+    },
+    "trust": {
+      "title": "Built for trust in Ghana",
+      "idCheck": {
+        "title": "Ghana Card checked",
+        "body": "Freelancers verify with their Ghana Card and a live selfie. We don't keep a copy of the card."
+      },
+      "approved": {
+        "title": "Approved by people",
+        "body": "Our team reviews every freelancer's profile and work samples before they go live."
+      },
+      "credentials": {
+        "title": "Credentials you can see",
+        "body": "ICAG and ACCA memberships are checked and shown as badges."
+      },
+      "reviews": {
+        "title": "Reviews from real jobs",
+        "body": "Only clients who paid through GigWura can leave a review."
+      },
+      "support": {
+        "title": "Help on WhatsApp",
+        "body": "Message a real person when you're stuck."
+      }
+    },
+    "faq": {
+      "title": "Questions people ask",
+      "q1": "How much does it cost to hire?",
+      "a1": "Posting a job and talking to freelancers is free. When you pay for work, you pay the agreed price plus payment processing of {processingPercent}%. You'll see the full total before you pay.",
+      "q2": "How much does GigWura take from freelancers?",
+      "a2": "A GigWura fee of {feePercent}% of each payment you receive. Sending a proposal is free, and so is getting paid to your MoMo.",
+      "q3": "Is my money safe if the work isn't good?",
+      "a3": "Yes. Your payment sits in SecurePay until you approve the delivery. You can ask for changes, request a refund, or ask our team to step in.",
+      "q4": "How do freelancers get paid?",
+      "a4": "To MTN MoMo, Telecel Cash, AT Money or a Ghanaian bank account. Once money is available, payouts are usually sent within minutes.",
+      "q5": "What if I don't approve on time?",
+      "a5": "We remind you before the deadline. If you don't approve or ask for changes within {autoApproveDays} days of delivery, the milestone is approved automatically so the freelancer isn't left waiting.",
+      "q6": "Can I hire someone every month?",
+      "a6": "Yes. Monthly retainers renew each month. You pay for one month at a time and can pause or cancel with {noticeDays} days' notice.",
+      "q7": "Do I need a registered business?",
+      "a7": "No. Instagram shops, sole traders and companies are all welcome. Companies can add their registration details later.",
+      "q8": "Who checks the freelancers?",
+      "a8": "We do. Each freelancer verifies their Ghana Card with a live selfie, and our team reviews their profile and samples before approving them."
+    },
+    "footer": {
+      "tagline": "Ghana-first freelance work, paid in cedis.",
+      "company": "Company",
+      "about": "About",
+      "contact": "Contact",
+      "help": "Help centre",
+      "howRanking": "How ranking works",
+      "legal": "Legal",
+      "terms": "Terms of service",
+      "privacy": "Privacy policy",
+      "refunds": "Refund and cancellation policy",
+      "guidelines": "Community guidelines",
+      "copyright": "© {year} GigWura. Made in Ghana."
+    }
+  },
+  "auth": {
+    "signUp": {
+      "title": "Join GigWura",
+      "subtitle": "One account for hiring and for working.",
+      "phoneLabel": "Phone number",
+      "phoneHint": "We'll text you a 6-digit code.",
+      "phonePlaceholder": "024 123 4567",
+      "withPhone": "Continue with phone",
+      "withGoogle": "Continue with Google",
+      "withEmail": "Use email instead",
+      "emailLabel": "Email",
+      "passwordLabel": "Password",
+      "passwordHint": "At least 8 characters. A short sentence works well.",
+      "nameLabel": "Your name",
+      "terms": "By joining, you agree to our <terms>Terms</terms> and <privacy>Privacy policy</privacy>.",
+      "haveAccount": "Already on GigWura? <link>Sign in</link>"
+    },
+    "signIn": {
+      "title": "Welcome back",
+      "subtitle": "Sign in with the phone number or email you joined with.",
+      "forgot": "Forgot password?",
+      "noAccount": "New here? <link>Join GigWura</link>"
+    },
+    "otp": {
+      "title": "Enter the code",
+      "body": "We sent a 6-digit code to {phone}. It expires in 10 minutes.",
+      "resend": "Send a new code",
+      "resendIn": "You can ask for a new code in {seconds}s",
+      "wrongNumber": "Wrong number? <link>Change it</link>",
+      "verifying": "Checking…"
+    },
+    "reset": {
+      "title": "Reset your password",
+      "body": "Enter your email and we'll send you a link to set a new password.",
+      "cta": "Send reset link",
+      "sent": "Check your email. The link works for one hour.",
+      "newPassword": "New password",
+      "done": "Your password is updated. You're signed in."
+    },
+    "mode": {
+      "title": "What brings you to GigWura?",
+      "client": {
+        "title": "I want to hire",
+        "body": "Find help with accounting, marketing or admin work."
+      },
+      "freelancer": {
+        "title": "I want to work",
+        "body": "Offer your skills and get paid to your MoMo."
+      },
+      "both": "You can do both later from the same account."
+    },
+    "error": {
+      "invalidPhone": "Enter a Ghana number, like 024 123 4567.",
+      "invalidCode": "That code isn't right. Check the SMS and try again.",
+      "codeExpired": "That code has expired. Ask for a new one.",
+      "tooManyCodes": "You've asked for a lot of codes. Wait {minutes} minutes and try again.",
+      "wrongPassword": "That email and password don't match.",
+      "emailInUse": "There's already an account with this email. <link>Sign in instead</link>",
+      "weakPassword": "Use at least 8 characters.",
+      "captcha": "Please confirm you're a person and try again.",
+      "googleCancelled": "Google sign-in was cancelled.",
+      "suspended": "This account is suspended. See the email we sent you, or <link>contact support</link>."
+    }
+  },
+  "onboarding": {
+    "client": {
+      "title": "Tell us about your business",
+      "subtitle": "This helps freelancers understand who they're working with. Takes about a minute.",
+      "name": "Your name or business name",
+      "businessName": "Business name",
+      "entityType": "What kind of business is it?",
+      "entity": {
+        "individual": {
+          "label": "Just me",
+          "hint": "You're hiring for yourself or a side business."
+        },
+        "sole_proprietor": {
+          "label": "Sole proprietor",
+          "hint": "A business you own on your own, registered or not. Most Instagram and WhatsApp shops fit here."
+        },
+        "company": {
+          "label": "Company",
+          "hint": "A registered limited company or partnership."
+        },
+        "ngo": {
+          "label": "NGO or non-profit",
+          "hint": "A registered charity, foundation or association."
+        },
+        "government": {
+          "label": "Government or public body",
+          "hint": "A ministry, agency, assembly or state-owned organisation."
+        }
+      },
+      "taxNote": "Companies, NGOs and public bodies may need to withhold tax on payments for services under GRA rules. That's handled by your business, not by GigWura.",
+      "industry": "Industry",
+      "teamSize": "How many people work there?",
+      "region": "Region",
+      "city": "Town or city",
+      "links": "Where can freelancers see your business?",
+      "linksHint": "An Instagram, TikTok, Facebook page or website.",
+      "done": {
+        "title": "You're all set",
+        "body": "Post a job and let freelancers come to you. If you'd rather not search, our team can suggest people.",
+        "postJob": "Post a job",
+        "browse": "Browse services",
+        "concierge": "Get a shortlist from our team"
+      }
+    },
+    "freelancer": {
+      "title": "Set up your freelancer profile",
+      "subtitle": "Our team reviews every profile before it goes live. A complete profile is usually approved within {hours} hours.",
+      "progress": "Step {step} of {total}",
+      "step": {
+        "basics": "The basics",
+        "skills": "What you do",
+        "rates": "Your rates",
+        "portfolio": "Your work",
+        "verify": "Verify your ID",
+        "review": "Review and submit"
+      },
+      "photo": "Profile photo",
+      "photoHint": "A clear photo of your face, in good light. Clients hire people, so please no logos or cartoons.",
+      "handle": "Profile link",
+      "handleHint": "gigwura.com/@{handle}. Letters, numbers and hyphens. You can't change it after approval.",
+      "handleTaken": "That link is taken. Try adding your town or a number.",
+      "headline": "Headline",
+      "headlineHint": "One line that says what you do and for whom. Up to 70 characters.",
+      "headlineExample": "Example: Bookkeeper for small shops and restaurants",
+      "bio": "About you",
+      "bioHint": "What do you help businesses with, and what results have you had? Keep contact details out, they'll be removed.",
+      "region": "Where are you based?",
+      "languages": "Languages you work in",
+      "languagesHint": "Clients often need someone who can talk to their own customers.",
+      "categories": "Main category",
+      "subcategories": "Services you offer",
+      "skills": "Skills",
+      "skillsHint": "Add at least 3. Pick from the list or type your own.",
+      "tools": "Tools you use",
+      "toolsHint": "For example QuickBooks, Xero, Excel, Meta Ads Manager or Canva.",
+      "rates": {
+        "title": "Set your starting prices",
+        "body": "These show on your profile as a guide. You agree the final price with each client.",
+        "project": "Projects from",
+        "monthly": "Monthly work from",
+        "hourly": "Hourly guide",
+        "feeNote": "GigWura takes {feePercent}% of each payment you receive. Proposals and MoMo payouts are free."
+      },
+      "portfolio": {
+        "title": "Show your best work",
+        "body": "Add at least one sample. Screenshots of a page you grew, a sample report with private details blurred, a before-and-after spreadsheet.",
+        "add": "Add a sample"
+      },
+      "experience": "Work experience",
+      "education": "Education",
+      "certifications": "Certificates",
+      "certificationsHint": "Google, Meta, HubSpot and others. Add the link so clients can check it.",
+      "review": {
+        "title": "Ready to submit?",
+        "body": "Check everything once more. After you submit, our team will look at your profile and let you know by SMS and email.",
+        "missing": "Finish these first: {items}",
+        "submit": "Submit for review"
+      }
+    }
+  },
+  "profile": {
+    "public": {
+      "hire": "Hire {firstName}",
+      "message": "Message",
+      "services": "Services",
+      "portfolio": "Work samples",
+      "reviews": "Reviews",
+      "about": "About",
+      "tools": "Tools",
+      "languages": "Languages",
+      "experience": "Experience",
+      "credentials": "Credentials",
+      "availability": {
+        "available": "Available for new work",
+        "limited": "Taking a few new clients",
+        "away": "Away until {date}"
+      },
+      "stats": {
+        "completed": "{count, plural, one {# job done} other {# jobs done}}",
+        "rehire": "{count, plural, one {# client came back} other {# clients came back}}",
+        "onTime": "{percent}% on time"
+      }
+    },
+    "edit": {
+      "title": "Edit profile",
+      "viewPublic": "See how clients see you",
+      "availability": {
+        "label": "Availability",
+        "message": "Message for clients while you're away"
+      },
+      "saved": "Profile saved",
+      "reviewNote": "Changes to your headline or category may be checked by our team before they show."
+    },
+    "portfolio": {
+      "title": "Title",
+      "description": "What did you do, and what changed for the client?",
+      "link": "Link",
+      "limit": "You can add up to {max} samples.",
+      "blurNote": "Blur names, phone numbers and amounts that belong to past clients."
+    },
+    "client": {
+      "public": {
+        "title": "About this client",
+        "hires": "{count, plural, =0 {No hires yet} one {# hire} other {# hires}}",
+        "paymentVerified": "Payment method verified"
+      }
+    }
+  },
+  "application": {
+    "submitted": {
+      "title": "Your profile is with our team",
+      "body": "We review new profiles within {hours} hours. You'll get an SMS and email when we're done. Meanwhile, you can draft your first service.",
+      "draftService": "Draft a service"
+    },
+    "approved": {
+      "title": "You're approved. Welcome to GigWura!",
+      "body": "Your profile is live. Publish a service or start sending proposals.",
+      "publish": "Publish a service",
+      "findWork": "Find work"
+    },
+    "changes": {
+      "title": "A few changes needed",
+      "body": "Our team looked at your profile and needs you to fix the points below. Make the changes and submit again.",
+      "resubmit": "Submit again"
+    },
+    "rejected": {
+      "title": "We can't approve this profile",
+      "body": "We explain why below. If you think we got it wrong, <link>talk to us on WhatsApp</link>."
+    },
+    "reason": {
+      "photo_not_clear": "Your photo needs to show your face clearly. Use good light and face the camera.",
+      "profile_incomplete": "Some parts of your profile are empty. Fill in your headline, bio, skills and languages.",
+      "portfolio_weak": "Your samples don't show enough of your work yet. Add one or two that show real results.",
+      "contact_details_in_profile": "Your profile includes a phone number, email or social handle. Please remove it. Clients contact you through GigWura so both of you stay protected.",
+      "id_not_verified": "We couldn't confirm your Ghana Card yet. Complete the ID check, then submit again.",
+      "category_mismatch": "Your samples don't match the category you chose. Pick the category that fits your work best.",
+      "duplicate_account": "It looks like you already have a GigWura account. Please sign in with that one, or contact support.",
+      "other": "See the note from our team below."
+    },
+    "note": "Note from the GigWura team"
+  },
+  "kyc": {
+    "why": {
+      "title": "Verify your Ghana Card",
+      "body": "Clients hire with confidence when they know who they're working with. We check your Ghana Card details with the National Identification Authority and match them to a live selfie.",
+      "privacy": "We don't keep a photo or scan of your card. We store the result of the check and the last three characters of your card number.",
+      "time": "It takes about two minutes.",
+      "cta": "Start verification"
+    },
+    "consent": {
+      "title": "Before we start",
+      "body": "GigWura uses Smile ID to check your Ghana Card details and selfie against the National Identity Register. Your selfie is used only for this check.",
+      "checkbox": "I agree to this check and to the <privacy>Privacy policy</privacy>.",
+      "cta": "I agree, continue"
+    },
+    "details": {
+      "title": "Your Ghana Card details",
+      "number": "Ghana Card number",
+      "numberHint": "It looks like GHA-123456789-0.",
+      "givenNames": "First and middle names",
+      "lastName": "Surname",
+      "namesHint": "Exactly as printed on your card.",
+      "invalidNumber": "That number doesn't look right. Check it follows GHA-123456789-0."
+    },
+    "selfie": {
+      "title": "Take a live selfie",
+      "tip1": "Find good light and face it",
+      "tip2": "Take off your hat and glasses",
+      "tip3": "Hold your phone at eye level and follow the prompts",
+      "cta": "Open camera",
+      "cameraBlocked": "We need your camera for this step. Allow camera access in your browser settings, then try again."
+    },
+    "checking": {
+      "title": "We're checking your details",
+      "body": "This usually takes under two minutes. You can leave this page. We'll let you know when it's done."
+    },
+    "result": {
+      "verified": "Your ID is verified. The \"ID verified\" badge is now on your profile.",
+      "review": "Thanks. Our team needs to take a closer look and will get back to you within 48 hours.",
+      "livenessFailed": "We couldn't confirm the selfie was taken live. Try again in good light, without filters.",
+      "faceNoMatch": "Your selfie didn't match the photo on your Ghana Card record. Try again, and make sure you're the card holder.",
+      "idNotFound": "We couldn't find that Ghana Card number. Check the number and your names, then try again.",
+      "retakeSelfie": "The selfie wasn't clear enough. Please take it again. This try won't count.",
+      "providerDown": "The ID service is busy right now. Your details are saved. Try again in a little while.",
+      "attemptsLeft": "{count, plural, one {You have # try left today.} other {You have # tries left today.}}",
+      "noAttempts": "You've used today's tries. Our team will review your check and contact you.",
+      "tryAgain": "Try again"
+    }
+  },
+  "credentials": {
+    "title": "Professional credentials",
+    "description": "Add your membership and we'll check it. Verified credentials show as badges on your profile.",
+    "body": {
+      "label": "Professional body",
+      "ICAG": "ICAG (Institute of Chartered Accountants, Ghana)",
+      "ACCA": "ACCA",
+      "CIMA": "CIMA",
+      "CITG": "CITG (Chartered Institute of Taxation, Ghana)",
+      "CIMG": "CIMG (Chartered Institute of Marketing, Ghana)"
+    },
+    "memberNumber": "Membership number",
+    "practising": "I hold an ICAG practising licence",
+    "evidence": "Certificate",
+    "evidenceHint": "A photo or PDF of your membership certificate. Please don't upload your Ghana Card here.",
+    "submitted": "Submitted. We usually check memberships within two working days.",
+    "verified": "Verified until {date}",
+    "rejected": "We couldn't confirm this membership. {note}",
+    "expiring": "Your {body} badge expires on {date}. Renew your membership and update it here.",
+    "restricted": "Statutory audit work is only open to ICAG members with a practising licence."
+  },
+  "services": {
+    "list": {
+      "title": "My services",
+      "empty": {
+        "title": "You haven't created a service yet",
+        "body": "A service is a ready-made package clients can buy straight away, like \"Monthly bookkeeping for small shops\"."
+      },
+      "create": "Create a service",
+      "limit": "You can have up to {max} live services."
+    },
+    "editor": {
+      "title": "Create a service",
+      "step": {
+        "overview": "Overview",
+        "pricing": "Pricing",
+        "description": "Description",
+        "requirements": "Questions for the client",
+        "gallery": "Gallery",
+        "publish": "Publish"
+      },
+      "titleLabel": "Service title",
+      "titleHint": "Say what the client gets. 15 to 80 characters.",
+      "titleExample": "Example: I will handle your Instagram for one month",
+      "category": "Category",
+      "subcategory": "Subcategory",
+      "tags": "Search tags",
+      "tagsHint": "Up to 5 words clients might search for.",
+      "billing": {
+        "label": "How is it billed?",
+        "one_off": {
+          "label": "One-off",
+          "hint": "The client pays once for a set piece of work."
+        },
+        "monthly": {
+          "label": "Monthly",
+          "hint": "Renews every month until the client pauses or cancels. Good for bookkeeping, social media and VA work."
+        }
+      },
+      "tiers": {
+        "title": "Packages",
+        "body": "Offer one package, or three so clients can choose.",
+        "useThree": "Offer three packages"
+      },
+      "tier": {
+        "basic": "Basic",
+        "standard": "Standard",
+        "premium": "Premium",
+        "name": "Package name",
+        "summary": "What's included, in a sentence",
+        "price": "Price",
+        "priceMonthly": "Price per month",
+        "delivery": "Delivery time (days)",
+        "deliveryMonthly": "Days to first delivery each month",
+        "revisions": "Revisions included",
+        "features": "What's included",
+        "addFeature": "Add an item",
+        "youReceive": "You'll receive {amount} after the GigWura fee ({feePercent}%)"
+      },
+      "description": "Description",
+      "descriptionHint": "Explain how you work and what the client gets at the end. Mention anything you need from them before you start. Up to 1,500 characters. Contact details will be removed.",
+      "requirements": {
+        "title": "Questions for the client",
+        "body": "Clients answer these after they pay. Your delivery time starts once they've answered.",
+        "add": "Add a question",
+        "type": {
+          "text": "Written answer",
+          "choice": "Multiple choice",
+          "file": "File upload"
+        },
+        "required": "Client must answer",
+        "example": "Example: Which months of bank statements can you share?"
+      },
+      "gallery": {
+        "title": "Gallery",
+        "body": "Add 1 to 4 images or PDFs. The first image is your cover."
+      },
+      "publish": {
+        "title": "Ready to publish?",
+        "body": "Our team will check your service before it goes live. It usually takes less than a day.",
+        "cta": "Submit for review"
+      },
+      "significantEdit": "Changing the title, category or packages sends this service back for a quick review. It stays hidden until it's approved."
+    },
+    "moderation": {
+      "changes": {
+        "title": "Your service needs changes",
+        "body": "{note}"
+      },
+      "reason": {
+        "contact_details": "Remove phone numbers, emails and social handles.",
+        "unclear_scope": "Make it clearer what the client gets in each package.",
+        "wrong_category": "Move this to the category that fits it.",
+        "image_quality": "Use clearer images that show your own work.",
+        "restricted": "This subcategory needs a verified credential first.",
+        "prohibited": "This service isn't allowed on GigWura. See our community guidelines."
+      }
+    },
+    "actions": {
+      "pause": "Pause",
+      "resume": "Make live again",
+      "archive": "Archive"
+    },
+    "page": {
+      "compare": "Compare packages",
+      "select": "Choose {tier}",
+      "contact": "Ask a question first",
+      "requestQuote": "Request a custom quote",
+      "monthlyNote": "Renews monthly. Pause or cancel with {noticeDays} days' notice.",
+      "about": "About this service",
+      "aboutFreelancer": "About {firstName}",
+      "securepayNote": "Paid with SecurePay. Your money is held until you approve the delivery."
+    },
+    "checkout": {
+      "title": "Review and pay",
+      "package": "Package",
+      "price": "Price",
+      "processing": "Payment processing ({processingPercent}%)",
+      "total": "Total to pay",
+      "monthlyNote": "This pays for the first month. We'll ask you to pay for each new month a few days before it starts.",
+      "refundNote": "If you get a refund, the price is returned. Payment processing isn't refunded. <link>Refund policy</link>",
+      "pay": "Pay {amount}",
+      "methods": "MoMo, card or bank transfer"
+    },
+    "requirements": {
+      "title": "Tell {firstName} what they need",
+      "body": "Delivery starts when you send these answers.",
+      "dueBy": "Please answer by {date}, or the order will be cancelled and refunded.",
+      "send": "Send answers"
+    }
+  },
+  "securepay": {
+    "explainer": {
+      "title": "How SecurePay works",
+      "step1": "You pay for this milestone now.",
+      "step2": "We hold the money while {firstName} works.",
+      "step3": "You review the delivery and approve it, or ask for changes.",
+      "step4": "Once you approve, {firstName} gets paid.",
+      "autoApprove": "If you don't respond within {autoApproveDays} days of delivery, it's approved automatically. We'll remind you first."
+    },
+    "pay": {
+      "title": "Pay into SecurePay",
+      "breakdown": {
+        "milestone": "{title}",
+        "processing": "Payment processing ({processingPercent}%)",
+        "total": "Total"
+      },
+      "cta": "Pay {amount}"
+    },
+    "momoPinWarning": "GigWura will never ask for your MoMo PIN. Only enter it in the prompt on your own phone.",
+    "momo": {
+      "approve": {
+        "title": "Check your phone",
+        "body": "Approve the {network} prompt for {amount} on your phone. You have 3 minutes.",
+        "noPrompt": "No prompt? Dial *170# for MTN to see pending approvals, or try again."
+      },
+      "timeout": "The MoMo prompt timed out. No money was taken. Try again when you're ready."
+    },
+    "confirming": {
+      "title": "Confirming your payment",
+      "body": "This usually takes a minute or two. You can leave this page.",
+      "slow": "Still confirming. We'll notify you as soon as it's through."
+    },
+    "funded": {
+      "title": "Payment received",
+      "body": "{amount} is in SecurePay. {firstName} can start work."
+    },
+    "failed": {
+      "title": "Payment didn't go through",
+      "body": "No money was taken. Check your balance or try another method."
+    },
+    "cancelled": "You closed the payment window. Nothing was charged.",
+    "badge": "SecurePay protected"
+  },
+  "jobs": {
+    "post": {
+      "title": "Post a job",
+      "subtitle": "Free to post. Verified freelancers will send you proposals.",
+      "templates": {
+        "title": "Start from a template",
+        "body": "Pick the closest match and adjust it. Or start blank.",
+        "blank": "Start from scratch"
+      },
+      "step": {
+        "basics": "What you need",
+        "budget": "Budget and timing",
+        "preferences": "Preferences",
+        "review": "Review"
+      },
+      "titleLabel": "Job title",
+      "titleExample": "Example: Bookkeeper for a small pharmacy in Kumasi",
+      "description": "Describe the work",
+      "descriptionHint": "Describe the work and what a great result looks like. Mention what you already have, like records, logins or files.",
+      "skills": "Skills needed",
+      "attachments": "Attachments",
+      "contractType": {
+        "label": "How do you want to pay?",
+        "milestones": {
+          "label": "By milestone",
+          "hint": "A one-off project paid in parts."
+        },
+        "monthly": {
+          "label": "Every month",
+          "hint": "Ongoing work, paid one month at a time."
+        }
+      },
+      "budget": {
+        "fixed": "Fixed price",
+        "range": "Price range",
+        "monthly": "Monthly budget",
+        "min": "From",
+        "max": "To",
+        "hint": "A realistic budget gets you better proposals."
+      },
+      "startBy": "When should work start?",
+      "duration": "How long will it take?",
+      "experience": {
+        "label": "Experience level",
+        "entry": "Entry: newer freelancers at friendly prices",
+        "intermediate": "Intermediate: solid experience",
+        "expert": "Expert: deep experience, higher rates"
+      },
+      "visibility": {
+        "label": "Who can see this job?",
+        "public": "Anyone on GigWura",
+        "invite_only": "Only freelancers I invite"
+      },
+      "location": {
+        "label": "Where will the work happen?",
+        "remote": "Remote",
+        "onsite_possible": "Remote, with occasional visits in {region}"
+      },
+      "languages": "Languages the freelancer should speak",
+      "review": {
+        "title": "Check your job",
+        "body": "Our team checks new jobs quickly. You'll get proposals once it's live."
+      },
+      "submit": "Post job"
+    },
+    "detail": {
+      "proposals": "{count, plural, =0 {No proposals yet} one {# proposal} other {# proposals}}",
+      "capReached": "This job has reached {cap} proposals and isn't taking more.",
+      "capReachedClient": "You've received {cap} proposals, the most a job can take. Review them, or close the job.",
+      "invite": "Invite to job",
+      "invited": "Invited",
+      "close": "Close job",
+      "markFilled": "Mark as hired",
+      "stillHiring": "Still hiring? Let freelancers know this job is active.",
+      "stillHiringYes": "Yes, still hiring",
+      "postedBy": "Posted by {name} in {region}"
+    },
+    "rejected": {
+      "body": "We couldn't approve this job. {note}"
+    },
+    "empty": {
+      "client": {
+        "title": "No jobs yet",
+        "body": "Post a job and verified freelancers will reply with proposals."
+      }
+    }
+  },
+  "proposals": {
+    "new": {
+      "title": "Send a proposal",
+      "allowance": "{count, plural, one {You have # proposal left this month} other {You have # proposals left this month}}",
+      "allowanceReset": "Your allowance resets on {date}.",
+      "free": "Proposals are free on GigWura.",
+      "cover": "Your message to the client",
+      "coverHint": "Show you read the job. Say how you'd approach it and point to a similar piece of work. 50 to 2,000 characters.",
+      "pricing": {
+        "milestones": "Milestones",
+        "addMilestone": "Add a milestone",
+        "split": "Split 50% / 50%",
+        "monthly": "Monthly price"
+      },
+      "timeline": "How many days will it take?",
+      "attachments": "Attachments",
+      "feePreview": "You'll receive {net} after the GigWura fee ({feePercent}%)",
+      "send": "Send proposal",
+      "sent": "Proposal sent. We'll let you know when the client replies.",
+      "noneLeft": "You've used all your proposals for this month. They reset on {date}."
+    },
+    "list": {
+      "title": "My proposals",
+      "empty": "You haven't sent any proposals yet. <link>Find work</link>"
+    },
+    "client": {
+      "title": "Proposals",
+      "shortlist": "Shortlist",
+      "decline": "Decline",
+      "hire": "Hire",
+      "declineTitle": "Let {firstName} know why",
+      "declineBody": "Freelancers improve when they know the reason. They'll see the reason you pick."
+    },
+    "decline": {
+      "budget": "Price is outside my budget",
+      "experience": "I need different experience",
+      "timing": "The timing doesn't work",
+      "hired_other": "I hired someone else",
+      "other": "Another reason"
+    },
+    "withdraw": "Withdraw proposal",
+    "withdrawConfirm": "Withdraw this proposal? It won't be returned to your monthly allowance.",
+    "edit": "Edit proposal"
+  },
+  "discover": {
+    "browse": {
+      "title": "Find talent",
+      "services": "Services",
+      "freelancers": "Freelancers",
+      "jobs": "Jobs"
+    },
+    "search": {
+      "placeholder": "What do you need help with?",
+      "results": "{count, plural, =0 {No results} one {# result} other {# results}} for \"{query}\""
+    },
+    "filters": {
+      "title": "Filters",
+      "apply": "Show results",
+      "clear": "Clear all",
+      "category": "Category",
+      "price": "Price",
+      "priceMin": "Min",
+      "priceMax": "Max",
+      "delivery": {
+        "3": "Up to 3 days",
+        "7": "Up to 7 days",
+        "14": "Up to 14 days",
+        "label": "Delivery time",
+        "any": "Any time"
+      },
+      "rating": {
+        "4": "4 stars and up",
+        "label": "Rating"
+      },
+      "verified": "ID verified only",
+      "credential": "Credentials",
+      "language": "Speaks",
+      "region": "Based in",
+      "availability": "Available now",
+      "billing": "Billing"
+    },
+    "sort": {
+      "label": "Sort by",
+      "relevance": "Best match",
+      "rating": "Highest rated",
+      "newest": "Newest",
+      "priceLow": "Lowest price",
+      "responseTime": "Fastest to reply",
+      "howItWorks": "How ranking works"
+    },
+    "newcomer": "New on GigWura",
+    "empty": {
+      "title": "Nothing matches yet",
+      "body": "Try fewer filters or a different word. Or tell our team what you need and we'll find people for you.",
+      "concierge": "Get a shortlist from our team"
+    }
+  },
+  "ranking": {
+    "title": "How ranking works",
+    "intro": "We want you to understand why you see what you see. Nobody can pay to rank higher on GigWura.",
+    "relevance": {
+      "title": "Relevance comes first",
+      "body": "We match your search words against titles, skills, tags and descriptions. Titles count the most."
+    },
+    "quality": {
+      "title": "Then the track record",
+      "body": "Among relevant results, freelancers with higher ratings, more completed jobs, more returning clients and faster replies rank higher."
+    },
+    "newcomers": {
+      "title": "New freelancers get a fair look",
+      "body": "Approved freelancers with no reviews yet are shown in some results for their first weeks, marked \"New on GigWura\", so good people can get started."
+    },
+    "away": {
+      "title": "Away means hidden",
+      "body": "Freelancers who mark themselves as away don't appear in results until they're back."
+    },
+    "filters": {
+      "title": "Your filters always win",
+      "body": "If you filter by price, region, language or credential, we only show results that match."
+    },
+    "improve": {
+      "title": "Freelancers: how to rank better",
+      "body": "Complete your profile, reply to messages quickly, deliver on time and keep clients coming back. That's all it takes."
+    }
+  },
+  "concierge": {
+    "title": "Tell us what you need",
+    "subtitle": "Our team will hand-pick two or three verified freelancers for you, usually within 48 hours. It's free.",
+    "need": "What do you need help with?",
+    "chat": {
+      "greeting": "Hi. What do you need help with?",
+      "placeholder": "Tell us what you need",
+      "chip": {
+        "monthlyBooks": "Monthly books",
+        "vat": "VAT and E-VAT",
+        "instagram": "Instagram handling",
+        "whatsappOrders": "WhatsApp orders"
+      },
+      "send": "Send"
+    },
+    "needHint": "For example: \"I sell shoes on Instagram and need someone to keep my books every month and file my VAT.\"",
+    "category": "Closest category",
+    "budget": "Rough budget",
+    "timing": "When do you need it?",
+    "name": "Your name",
+    "phone": "Phone number",
+    "email": "Email",
+    "prefers": {
+      "label": "How should we reach you?",
+      "whatsapp": "WhatsApp",
+      "call": "Phone call",
+      "email": "Email"
+    },
+    "submit": "Send to the GigWura team",
+    "whatsappInstead": "Prefer to chat? <link>Message us on WhatsApp</link>",
+    "done": {
+      "title": "Got it, thank you",
+      "body": "Someone from our team will contact you by {channel} within 48 hours with a shortlist."
+    },
+    "shortlist": {
+      "title": "Your shortlist is ready",
+      "body": "We picked these freelancers for \"{need}\". Message them, or invite them to your job."
+    }
+  },
+  "offers": {
+    "new": {
+      "title": "Send an offer",
+      "titleLabel": "Contract title",
+      "description": "What's included",
+      "type": "Payment type",
+      "milestones": "Milestones",
+      "defaultSplit": "We've split the price 50% / 50%. Change it if you agreed something else.",
+      "monthlyAmount": "Monthly price",
+      "deliverables": "What's delivered each month",
+      "firstCycle": "First month starts",
+      "notice": "Notice to cancel (days)",
+      "revisions": "Revisions per delivery",
+      "expires": "This offer expires in {days} days.",
+      "send": "Send offer"
+    },
+    "received": {
+      "title": "{name} sent you an offer",
+      "accept": "Accept offer",
+      "decline": "Decline",
+      "acceptNote": "Accepting starts the contract. The client then pays for the first milestone into SecurePay.",
+      "acceptNoteClient": "Accepting starts the contract. You'll pay for the first milestone next."
+    },
+    "withdraw": "Withdraw offer",
+    "expired": "This offer has expired."
+  },
+  "contracts": {
+    "list": {
+      "title": "Contracts",
+      "active": "Active",
+      "past": "Past",
+      "empty": "No contracts yet."
+    },
+    "summary": {
+      "value": "Contract value",
+      "paid": "Paid so far",
+      "inSecurePay": "In SecurePay",
+      "feeNote": "GigWura fee ({feePercent}%) is taken from each payment the freelancer receives."
+    },
+    "end": {
+      "title": "End this contract?",
+      "body": "Tell us why. Any milestone that's already paid needs to be finished, refunded or decided before the contract can end.",
+      "reason": "Reason",
+      "cta": "End contract"
+    },
+    "completed": {
+      "title": "Contract complete",
+      "body": "Nice work, both of you. Leave a review while it's fresh."
+    }
+  },
+  "workroom": {
+    "tabs": {
+      "messages": "Messages",
+      "milestones": "Milestones",
+      "files": "Files",
+      "deliveries": "Deliveries",
+      "activity": "Activity"
+    },
+    "header": {
+      "with": "with {name}"
+    },
+    "milestone": {
+      "payNow": "Pay for this milestone",
+      "waitingForPayment": "Waiting for {name} to pay before you start.",
+      "startWork": "Paid into SecurePay. You can start.",
+      "due": "Due {date}"
+    },
+    "files": {
+      "empty": "Files you share here are kept with this contract.",
+      "tooBig": "Files can be up to {maxMb} MB. For bigger files, share a Google Drive or Dropbox link."
+    },
+    "activity": {
+      "empty": "Everything that happens in this contract will show here."
+    }
+  },
+  "activity": {
+    "contract_created": "Contract started",
+    "requirements_submitted": "{actor} sent the project details",
+    "milestone_added": "Milestone added: {title}",
+    "milestone_funding_started": "{actor} started paying for {title}",
+    "milestone_funded": "{title} paid into SecurePay ({amount})",
+    "delivery_submitted": "{actor} delivered {title}",
+    "revision_requested": "{actor} asked for changes to {title}",
+    "milestone_approved": "{actor} approved {title}",
+    "milestone_auto_approved": "{title} was approved automatically",
+    "milestone_released": "{amount} released to {name}",
+    "refund_requested": "{actor} asked for a refund of {amount}",
+    "refund_accepted": "Refund of {amount} accepted",
+    "refund_declined": "Refund request declined",
+    "request_escalated": "The request was passed to the GigWura team",
+    "dispute_opened": "{actor} opened a dispute on {title}",
+    "dispute_decided": "The GigWura team decided the dispute",
+    "cycle_opened": "{title} is ready to be paid",
+    "retainer_paused": "{actor} paused the retainer",
+    "retainer_resumed": "{actor} resumed the retainer",
+    "retainer_cancelled": "{actor} cancelled the retainer. The last month is {title}.",
+    "contract_completed": "Contract completed",
+    "contract_ended": "Contract ended by {actor}",
+    "review_submitted": "{actor} left a review"
+  },
+  "delivery": {
+    "submit": {
+      "title": "Deliver your work",
+      "message": "Message to the client",
+      "messageHint": "Say what you've delivered and how to use it.",
+      "files": "Files",
+      "links": "Links",
+      "cta": "Submit delivery",
+      "note": "Once you submit, {name} has {autoApproveDays} days to approve or ask for changes."
+    },
+    "review": {
+      "title": "{name} delivered {title}",
+      "approve": "Approve and release {amount}",
+      "approveConfirm": "Approve this delivery? {amount} goes to {name}. You can't undo this.",
+      "requestChanges": "Ask for changes",
+      "revisionsLeft": "{count, plural, =0 {No revisions left} one {# revision left} other {# revisions left}}",
+      "noRevisions": "You've used the revisions in this contract. You can approve, or request a refund if the work doesn't match what was agreed.",
+      "changesTitle": "What needs to change?",
+      "changesHint": "Be specific. Point to the file and the part that needs work.",
+      "sendChanges": "Send request"
+    },
+    "countdown": "Approve by {date}, or it will be approved automatically.",
+    "countdownFreelancer": "{name} has until {date} to respond. If they don't, it's approved automatically.",
+    "approved": {
+      "client": "Approved. {name} will be paid.",
+      "freelancer": "Approved. {amount} is on its way to your wallet."
+    },
+    "history": "Earlier deliveries"
+  },
+  "retainer": {
+    "label": "Monthly retainer",
+    "cycle": "Month {number}: {start} to {end}",
+    "nextCycle": "Next month starts {date}",
+    "payNext": "Pay for next month",
+    "payNextBody": "Month {number} starts on {date}. Pay {amount} to keep the work going.",
+    "unpaid": "Next month hasn't been paid. Work pauses if it isn't paid within 7 days of the start date.",
+    "checklist": "This month's checklist",
+    "pause": {
+      "title": "Pause this retainer?",
+      "body": "No new months will start while it's paused. The current month continues as normal.",
+      "cta": "Pause"
+    },
+    "paused": "Paused since {date}",
+    "resume": "Resume",
+    "cancel": {
+      "title": "Cancel this retainer?",
+      "body": "With {noticeDays} days' notice, the last month will be {title}. Anything already paid for this month is finished and paid out as usual.",
+      "cta": "Cancel retainer"
+    },
+    "cancelled": "Ends after {title}"
+  },
+  "wallet": {
+    "title": "Wallet",
+    "available": {
+      "label": "Available",
+      "hint": "Ready to send to your MoMo or bank."
+    },
+    "clearing": {
+      "label": "Clearing",
+      "hint": "Released by clients. Becomes available after {clearanceDays} days."
+    },
+    "inSecurePay": {
+      "label": "In SecurePay",
+      "hint": "Paid by clients for work in progress. Released when they approve."
+    },
+    "earnedLifetime": "Earned on GigWura",
+    "nextAvailable": "{amount} becomes available on {date}",
+    "withdraw": {
+      "cta": "Withdraw {amount}",
+      "title": "Withdraw to {method}",
+      "body": "Payouts are usually sent within minutes. MoMo payouts are free.",
+      "otp": "For your safety, enter the code we sent to {phone}.",
+      "done": "{amount} is on its way to {method}.",
+      "minimum": "You can withdraw once you have at least {amount} available."
+    },
+    "autoPayout": "Send money to me automatically when it's available",
+    "split": {
+      "title": "We'll send this in parts",
+      "body": "MoMo wallets have daily limits, so we'll send {amount} as {count} payouts of up to {max} each. For large amounts, a bank account is faster."
+    },
+    "history": {
+      "label": "Payout history",
+      "empty": "Your payouts will show here."
+    },
+    "hold": {
+      "kyc_or_status": "On hold until your ID check is complete.",
+      "method_unverified": "On hold until your payout account is confirmed.",
+      "below_minimum": "Waiting until you have at least {amount} available.",
+      "admin_review": "On hold while our team reviews your account. We'll contact you.",
+      "name_mismatch": "On hold because the account name doesn't match your Ghana Card. Our team will check it."
+    },
+    "failed": {
+      "body": "We couldn't send {amount} to {method}. The money is back in your available balance. We'll try again, or you can check your payout details."
+    },
+    "methods": {
+      "title": "Payout accounts",
+      "empty": "Add a MoMo wallet or bank account to get paid.",
+      "add": "Add payout account",
+      "type": "Where should we send your money?",
+      "network": "Network",
+      "number": "MoMo number",
+      "bank": "Bank",
+      "accountNumber": "Account number",
+      "checking": "Checking the account name…",
+      "confirmTitle": "Is this you?",
+      "confirmBody": "The account is registered to <b>{accountName}</b>.",
+      "confirmYes": "Yes, that's me",
+      "confirmNo": "No, change it",
+      "mismatch": "This name is different from your Ghana Card. You can still add it, but payouts will wait for a quick check by our team.",
+      "default": "Default",
+      "makeDefault": "Make default",
+      "otp": "Enter the code we sent to {phone} to add this account.",
+      "added": "Payout account added. We sent you a confirmation.",
+      "duplicate": "This account is already linked to another GigWura profile. Our team will review it."
+    }
+  },
+  "payments": {
+    "title": "Payments",
+    "empty": "Payments you make through SecurePay will show here.",
+    "receipt": "Receipt",
+    "refunds": "Refunds"
+  },
+  "receipt": {
+    "title": {
+      "payment": "Payment receipt",
+      "payout": "Payout receipt",
+      "refund": "Refund receipt"
+    },
+    "number": "Receipt {number}",
+    "date": "Date",
+    "paidBy": "Paid by",
+    "paidTo": "Paid to",
+    "contract": "Contract",
+    "line": {
+      "milestone": "{title}",
+      "processing": "Payment processing",
+      "gross": "Amount released",
+      "fee": "GigWura fee ({feePercent}%)",
+      "net": "You received",
+      "refund": "Refund"
+    },
+    "total": "Total",
+    "whtNote": "If your business withholds tax on payments for services, that's handled by your business under GRA rules. GigWura doesn't withhold tax.",
+    "download": "Download PDF",
+    "footer": "GigWura · gigwura.com · Questions? Message us on WhatsApp."
+  },
+  "messages": {
+    "title": "Messages",
+    "empty": {
+      "title": "No messages yet",
+      "body": "When you message a freelancer or client, the conversation shows up here."
+    },
+    "input": {
+      "placeholder": "Write a message",
+      "attach": "Attach a file"
+    },
+    "masked": "We hid contact details in this message. Keep payments and calls on GigWura so SecurePay can protect you.",
+    "maskedSender": "Contact details were hidden from your message. Sharing them before a contract starts isn't allowed.",
+    "blocked": "You've blocked this person. They can't message you.",
+    "blockedBy": "You can't reply to this conversation.",
+    "seen": "Seen",
+    "sending": "Sending…",
+    "failed": "Not sent. Tap to retry.",
+    "offlineQueued": "You're offline. We'll send this when you're back.",
+    "contextJob": "About: {title}",
+    "tooFast": "You're sending messages very quickly. Wait a moment and try again."
+  },
+  "notif": {
+    "application_decided": {
+      "title": "Your profile review is done",
+      "body": "{decision, select, approved {You're approved. Your profile is live.} changes_requested {A few changes are needed before we can approve you.} other {See the result of your review.}}"
+    },
+    "verification_result": {
+      "title": "ID check {result, select, verified {complete} other {update}}",
+      "body": "{result, select, verified {Your Ghana Card is verified.} manual_review {Our team is taking a closer look.} other {We couldn't verify your ID. See what to do next.}}"
+    },
+    "proposal_received": {
+      "title": "New proposal",
+      "body": "{name} sent a proposal for \"{job}\"."
+    },
+    "proposal_status": {
+      "title": "Update on your proposal",
+      "body": "{status, select, shortlisted {You've been shortlisted for \"{job}\".} declined {You weren't selected for \"{job}\".} hired {You're hired for \"{job}\".} other {\"{job}\" has closed.}}"
+    },
+    "offer_received": {
+      "title": "You have an offer",
+      "body": "{name} sent you an offer for \"{title}\". It expires on {date}."
+    },
+    "offer_status": {
+      "title": "Offer {status, select, accepted {accepted} declined {declined} expired {expired} other {updated}}",
+      "body": "{name} {status, select, accepted {accepted your offer for \"{title}\".} declined {declined your offer for \"{title}\".} other {didn't respond to \"{title}\" in time.}}"
+    },
+    "contract_started": {
+      "title": "Contract started",
+      "body": "\"{title}\" with {name} has started."
+    },
+    "requirements_needed": {
+      "title": "{name} needs a few details",
+      "body": "Answer the questions for \"{title}\" so work can begin."
+    },
+    "milestone_awaiting_funding": {
+      "title": "Ready for payment",
+      "body": "Pay {amount} for \"{title}\" to keep the work going."
+    },
+    "milestone_funded": {
+      "title": "Payment received",
+      "body": "{amount} for \"{title}\" is in SecurePay."
+    },
+    "delivery_submitted": {
+      "title": "Work delivered",
+      "body": "{name} delivered \"{title}\". Review it by {date}."
+    },
+    "revision_requested": {
+      "title": "Changes requested",
+      "body": "{name} asked for changes to \"{title}\"."
+    },
+    "auto_approve_reminder": {
+      "title": "{count, plural, one {# day left to review} other {# days left to review}}",
+      "body": "\"{title}\" will be approved automatically on {date} unless you ask for changes."
+    },
+    "milestone_released": {
+      "title": "You've been paid",
+      "body": "{name} approved \"{title}\". {amount} is clearing in your wallet."
+    },
+    "funds_available": {
+      "title": "Money available",
+      "body": "{amount} is available to withdraw."
+    },
+    "payout_sent": {
+      "title": "Payout sent",
+      "body": "{amount} was sent to {method}."
+    },
+    "payout_failed": {
+      "title": "Payout didn't go through",
+      "body": "We couldn't send {amount} to {method}. Check your payout account."
+    },
+    "cycle_opened": {
+      "title": "New month ready",
+      "body": "Month {number} of \"{title}\" starts on {date}. Pay {amount} to continue."
+    },
+    "request_received": {
+      "title": "{type, select, cancel_contract {Cancellation request} other {Refund request}}",
+      "body": "{name} sent a request on \"{title}\". Reply by {date}."
+    },
+    "request_status": {
+      "title": "Request {status, select, accepted {accepted} declined {declined} escalated {passed to our team} other {updated}}",
+      "body": "Your request on \"{title}\" was {status, select, accepted {accepted.} declined {declined. You can ask our team to step in.} escalated {passed to the GigWura team.} other {updated.}}"
+    },
+    "dispute_update": {
+      "title": "Dispute update",
+      "body": "{state, select, awaiting_response {{name} opened a dispute on \"{title}\". Respond by {date}.} under_review {Our team is reviewing the dispute on \"{title}\".} decided {The dispute on \"{title}\" has been decided.} other {There's an update on \"{title}\".}}"
+    },
+    "review_received": {
+      "title": "New review",
+      "body": "{name} reviewed your work on \"{title}\"."
+    },
+    "message_received": {
+      "title": "New message",
+      "body": "{name}: {preview}"
+    },
+    "concierge_shortlist": {
+      "title": "Your shortlist is ready",
+      "body": "We picked {count} freelancers for your request."
+    },
+    "account_status": {
+      "title": "Account update",
+      "body": "{status, select, suspended {Your account has been suspended. See why and how to appeal.} active {Your account is active again.} other {There's an update on your account.}}"
+    },
+    "list": {
+      "title": "Notifications",
+      "empty": "You're all caught up.",
+      "markAllRead": "Mark all as read"
+    }
+  },
+  "reviews": {
+    "prompt": {
+      "client": "How did {name} do on \"{title}\"?",
+      "freelancer": "How was working with {name}?"
+    },
+    "sealed": "Reviews stay hidden until you both submit, or {days} days pass. Then they're published together, so nobody can reply to a review before writing their own.",
+    "dim": {
+      "quality": "Quality of work",
+      "communication": "Communication",
+      "timeliness": "On time",
+      "value": "Value for money",
+      "clarity": "Clear instructions",
+      "payment_promptness": "Paid promptly"
+    },
+    "text": "Write a few words",
+    "textHint": "What went well, and what could be better? 10 to 1,000 characters.",
+    "submit": "Submit review",
+    "submitted": "Thanks. Your review will be published when {name} submits theirs, or on {date}.",
+    "reply": "Reply publicly",
+    "replyHint": "You can reply once. Keep it calm and factual.",
+    "report": "Report review",
+    "hidden": "This review was removed for breaking our guidelines.",
+    "empty": "No reviews yet."
+  },
+  "requests": {
+    "refund": {
+      "title": "Request a refund",
+      "body": "{name} will be asked to reply within {days} days. If they don't, our team will step in. Nothing is decided automatically.",
+      "amount": "Amount",
+      "full": "Full refund ({amount})",
+      "partial": "Part refund",
+      "processingNote": "Payment processing isn't refunded. Refunds can take up to 10 working days to reach you."
+    },
+    "cancel": {
+      "title": "Ask to cancel this contract",
+      "body": "{name} will be asked to agree. Anything already paid into SecurePay will be refunded or decided first."
+    },
+    "reason": {
+      "label": "Reason",
+      "not_delivered": "Work wasn't delivered",
+      "not_as_agreed": "Work doesn't match what we agreed",
+      "no_response": "The other person stopped responding",
+      "changed_plans": "My plans changed",
+      "mutual": "We agreed to stop",
+      "other": "Something else"
+    },
+    "note": "Explain what happened",
+    "send": "Send request",
+    "respond": {
+      "title": "{name} sent a {type, select, cancel_contract {cancellation} other {refund}} request",
+      "accept": "Accept",
+      "decline": "Decline",
+      "declineNote": "Explain why. If you decline, {name} can ask our team to decide.",
+      "deadline": "Reply by {date}."
+    },
+    "escalate": "Ask the GigWura team to decide"
+  },
+  "disputes": {
+    "open": {
+      "title": "Ask our team to decide",
+      "body": "A real person from GigWura will look at the contract, messages and deliveries in the Workroom. We aim to decide within {days} days. The money stays in SecurePay until then.",
+      "statement": "Tell us what happened",
+      "evidence": "Add evidence",
+      "evidenceHint": "Screenshots, files or anything else that helps. Everything in the Workroom is already included.",
+      "cta": "Open dispute"
+    },
+    "respond": {
+      "title": "{name} opened a dispute",
+      "body": "Give your side by {date}. If you don't respond, our team will decide using what's in the Workroom.",
+      "cta": "Send my response"
+    },
+    "review": {
+      "body": "Our team is reviewing this dispute. We'll message you both if we need anything."
+    },
+    "decision": {
+      "title": "Decision on \"{title}\"",
+      "release_full": "The full amount is released to {freelancer}.",
+      "refund_full": "The full amount is refunded to {client}.",
+      "split": "{freelancerAmount} is released to {freelancer} and {clientAmount} is refunded to {client}.",
+      "rationale": "Why we decided this",
+      "final": "This decision is final for this milestone."
+    }
+  },
+  "safety": {
+    "report": {
+      "title": "Report this {target, select, user {person} service {service} job {job} message {message} review {review} other {content}}",
+      "reason": {
+        "label": "What's wrong?",
+        "scam": "It looks like a scam",
+        "off_platform": "They asked to pay or talk outside GigWura",
+        "harassment": "Rude, abusive or threatening",
+        "fake": "Fake profile or fake work",
+        "prohibited": "Not allowed on GigWura",
+        "spam": "Spam",
+        "other": "Something else"
+      },
+      "details": "Tell us more",
+      "sent": "Thanks. Our team will look into it. We won't tell them who reported."
+    },
+    "block": {
+      "title": "Block {name}?",
+      "body": "They won't be able to message you. Any active contract stays open so it can be finished or ended properly."
+    },
+    "scam": {
+      "banner": "GigWura will never ask for your MoMo PIN, a \"release fee\" or payment outside SecurePay. If someone does, report them."
+    },
+    "offPlatform": {
+      "warning": "Paying outside GigWura means SecurePay can't protect you, and it's against our rules."
+    },
+    "suspended": {
+      "title": "Your account is suspended",
+      "body": "{message}",
+      "funds": "Money you've already earned is safe. Our team will review it and help you withdraw it.",
+      "appeal": "To appeal, contact {appealContact}. Tell us your account email or phone number."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "account": "Account",
+    "name": "Name",
+    "phone": "Phone number",
+    "email": "Email",
+    "password": "Password",
+    "modes": {
+      "label": "Hiring and working",
+      "addFreelancer": "Start working on GigWura",
+      "addClient": "Start hiring on GigWura"
+    },
+    "notifications": {
+      "label": "Notifications",
+      "email": "Email me about",
+      "sms": "Text me about payments and payouts",
+      "smsHint": "We only send SMS for codes and money updates."
+    },
+    "privacy": "Privacy and data",
+    "export": {
+      "title": "Download my data",
+      "body": "We'll prepare a file with your profile, contracts and messages and email you a link within 48 hours.",
+      "cta": "Request download"
+    },
+    "delete": {
+      "title": "Delete my account",
+      "body": "We'll close your account and remove your personal details. Records of payments and contracts are kept as the law requires. You can't delete your account while a contract is active or money is waiting in your wallet.",
+      "cta": "Request deletion",
+      "confirm": "Type DELETE to confirm",
+      "blocked": "Finish your active contracts and withdraw your balance first."
+    },
+    "saved": "Settings saved"
+  },
+  "errors": {
+    "generic": "Something went wrong on our side. Try again in a moment.",
+    "offline": "You're offline. Check your data or Wi-Fi.",
+    "notFound": {
+      "title": "We can't find that page",
+      "body": "It may have moved, or the link is wrong."
+    },
+    "forbidden": "You don't have access to this.",
+    "sessionExpired": "You've been signed out. Sign in again to continue.",
+    "rateLimited": "That's a lot of requests in a short time. Wait a minute and try again.",
+    "validation": "Check the highlighted fields.",
+    "illegalTransition": "This has already changed. Refresh to see the latest.",
+    "suspended": "Your account is suspended, so this action isn't available.",
+    "upload": {
+      "tooLarge": "That file is too big. The limit is {maxMb} MB.",
+      "wrongType": "That file type isn't supported. Use JPG, PNG, WebP, PDF, Word, Excel or CSV.",
+      "failed": "Upload failed. Check your connection and try again."
+    },
+    "milestone": {
+      "notFundable": "This milestone can't be paid right now. Refresh to see its latest status.",
+      "notSubmittable": "This milestone isn't ready for delivery yet.",
+      "noRevisionsLeft": "There are no revisions left on this delivery.",
+      "amountTooSmall": "Each milestone needs to be at least {amount}.",
+      "amountTooLarge": "Each milestone can be up to {amount}."
+    },
+    "payment": {
+      "initFailed": "We couldn't start the payment. Nothing was charged. Try again.",
+      "failed": "The payment didn't go through. No money was taken.",
+      "abandoned": "The payment wasn't completed. You can try again any time.",
+      "mismatch": "We received a payment that doesn't match this milestone. Our team is checking it and will contact you.",
+      "duplicate": "This milestone was already paid. Any extra payment will be refunded to you."
+    },
+    "payout": {
+      "minimum": "You need at least {amount} available to withdraw.",
+      "noMethod": "Add a payout account first.",
+      "onHold": "Payouts are on hold for your account. See the reason in your wallet.",
+      "lowBalance": "Your payout is queued and will be sent shortly."
+    },
+    "payoutMethod": {
+      "resolveFailed": "We couldn't check that account. Check the number and network, then try again."
+    },
+    "kyc": {
+      "invalidNumber": "That Ghana Card number doesn't look right.",
+      "tooManyAttempts": "You've used today's tries. Our team will review your check.",
+      "duplicate": "This Ghana Card is already linked to another GigWura account. Our team will review it."
+    },
+    "proposal": {
+      "allowanceUsed": "You've used this month's proposals. They reset on {date}.",
+      "capReached": "This job isn't taking more proposals.",
+      "duplicate": "You've already sent a proposal for this job.",
+      "notApproved": "Your profile needs to be approved before you can send proposals."
+    },
+    "service": {
+      "limit": "You've reached the limit of {max} live services.",
+      "restricted": "This subcategory needs a verified credential."
+    },
+    "offer": {
+      "expired": "This offer has expired."
+    },
+    "handle": {
+      "taken": "That profile link is taken."
+    },
+    "otp": {
+      "required": "Enter the code we sent you to continue."
+    }
+  },
+  "email": {
+    "welcome": "Welcome to GigWura",
+    "applicationApproved": "You're approved on GigWura",
+    "applicationChanges": "A few changes to your GigWura profile",
+    "verificationResult": "Your ID check: {resultLabel}",
+    "proposalReceived": "New proposal for \"{job}\"",
+    "offerReceived": "{name} sent you an offer",
+    "milestoneFunded": "Payment received for \"{title}\"",
+    "deliverySubmitted": "\"{title}\" has been delivered",
+    "approvalReminder": "{days} days left to review \"{title}\"",
+    "payoutSent": "{amount} is on its way",
+    "payoutFailed": "Your payout didn't go through",
+    "cycleOpened": "Month {number} of \"{title}\" is ready",
+    "requestReceived": "Request on \"{title}\"",
+    "disputeDecided": "Decision on \"{title}\"",
+    "accountSuspended": "Your GigWura account is suspended",
+    "dataExport": "Your GigWura data is ready",
+    "footer": "n/a"
+  },
+  "sms": {
+    "otp": "Your GigWura code is {code}. It expires in 10 minutes. Never share it. GigWura will never call to ask for it.",
+    "paymentReceived": "GigWura: Payment of GHS {amount} for \"{title}\" is in SecurePay. Work can start.",
+    "payoutSent": "GigWura: GHS {amount} sent to your {network} {masked}. Check your wallet for details.",
+    "disputeDecided": "GigWura: A decision has been made on \"{title}\". Open the Workroom to see it.",
+    "applicationApproved": "GigWura: You're approved. Your profile is live. Publish a service to start getting hired."
+  },
+  "admin": {
+    "nav": {
+      "overview": "Overview",
+      "applications": "Applications",
+      "verification": "Verification",
+      "moderation": "Moderation",
+      "reports": "Reports",
+      "disputes": "Disputes",
+      "payments": "Payments",
+      "payouts": "Payouts",
+      "concierge": "Concierge",
+      "users": "Users",
+      "taxonomy": "Categories",
+      "config": "Config",
+      "audit": "Audit log"
+    },
+    "action": {
+      "approve": "Approve",
+      "requestChanges": "Request changes",
+      "reject": "Reject",
+      "override": "Override",
+      "verify": "Mark verified",
+      "suspend": "Suspend",
+      "reinstate": "Reinstate",
+      "releaseHold": "Release hold",
+      "retry": "Retry",
+      "decide": "Record decision",
+      "hide": "Hide",
+      "dismiss": "Dismiss",
+      "assign": "Assign to me",
+      "sendShortlist": "Send shortlist"
+    },
+    "field": {
+      "reason": "Reason (required)",
+      "note": "Note to user",
+      "internalNote": "Internal note",
+      "expiresAt": "Expires on"
+    },
+    "queue": {
+      "empty": "Queue is clear",
+      "overdue": "Overdue",
+      "dueIn": "Due in {duration}"
+    },
+    "health": {
+      "title": "Payments health",
+      "mismatches": "Reconcile mismatches",
+      "pendingPayouts": "Payouts waiting",
+      "balance": "Paystack balance vs ledger"
+    },
+    "config": {
+      "warning": "Changes apply to new contracts only. Existing contracts keep their snapshot."
+    },
+    "audit": {
+      "actor": "Who",
+      "action": "What",
+      "when": "When"
+    }
+  },
+  "legal": {
+    "terms": {
+      "title": "Terms of service",
+      "intro": "These terms explain how GigWura works for clients and freelancers, including SecurePay, fees, cancellations and disputes. Please read them before you use GigWura."
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "intro": "This policy explains what personal data we collect, why, how long we keep it and your rights under Ghana's Data Protection Act, 2012 (Act 843). We never keep images of your Ghana Card."
+    },
+    "refunds": {
+      "title": "Refund and cancellation policy",
+      "intro": "How refunds, part refunds and cancellations work for milestones and monthly retainers, and how long refunds take to reach you."
+    },
+    "guidelines": {
+      "title": "Community guidelines",
+      "intro": "The rules that keep GigWura fair and safe: honest profiles, original work, respectful messages, and every payment inside SecurePay."
+    },
+    "lastUpdated": "Last updated {date}",
+    "draftNotice": "Draft for the GigWura pilot. Final text will be reviewed by our lawyers before launch."
+  },
+  "pwa": {
+    "install": {
+      "title": "Add GigWura to your home screen",
+      "body": "Open it like an app. It uses less data than you'd expect.",
+      "cta": "Add to home screen",
+      "later": "Not now"
+    },
+    "offline": {
+      "title": "You're offline",
+      "body": "Your drafts are saved on this phone. We'll send them when you're back online."
+    },
+    "update": "A new version of GigWura is ready.",
+    "updateCta": "Refresh",
+    "dataSaver": "Data saver is on. Images load when you tap them.",
+    "manifest": {
+      "name": "GigWura",
+      "shortName": "GigWura",
+      "description": "Find freelance talent. Get hired."
+    }
+  }
+}

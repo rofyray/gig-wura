@@ -1,0 +1,16 @@
+{
+  "name": "GigWura",
+  "short_name": "GigWura",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F1EEE7",
+  "theme_color": "#23211E",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
