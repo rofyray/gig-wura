@@ -33,7 +33,10 @@
     "env:local": "node --import tsx scripts/env-local.ts",
     "seed:demo": "node --import tsx scripts/seed-demo.ts",
     "create-admin": "node --env-file-if-exists=.env.local --import tsx scripts/create-admin.ts",
-    "webhook:sim": "node --env-file-if-exists=.env.local --import tsx scripts/webhook-simulator.ts"
+    "webhook:sim": "node --env-file-if-exists=.env.local --import tsx scripts/webhook-simulator.ts",
+    "mock:paystack": "node --env-file-if-exists=.env.local --import tsx e2e/mocks/paystack.ts",
+    "reconcile:dry-run": "node --conditions=react-server --env-file-if-exists=.env.local --import tsx scripts/reconcile-dry-run.ts",
+    "test:payments": "vitest run packages/server/src/paystack packages/server/src/ledger packages/server/src/securepay packages/server/src/payouts packages/server/src/receipts"
   },
   "devDependencies": {
     "@eslint/js": "9.39.1",
