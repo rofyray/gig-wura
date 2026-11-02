@@ -59,6 +59,21 @@ export async function submitRequirements(
 ) {
   const value = submitRequirementsSchema.parse({ contractId, answers });
   return db.transaction(async (tx) => {
+    const [reference] = await tx
+      .select({ milestoneId: contracts.currentMilestoneId })
+      .from(contracts)
+      .where(
+        and(
+          eq(contracts.id, value.contractId),
+          eq(contracts.clientId, clientId),
+        ),
+      );
+    if (!reference?.milestoneId) throw new DomainError("FORBIDDEN");
+    await tx
+      .select()
+      .from(milestones)
+      .where(eq(milestones.id, reference.milestoneId))
+      .for("update");
     const [contract] = await tx
       .select()
       .from(contracts)
@@ -80,6 +95,7 @@ export async function submitRequirements(
     )
       throw new DomainError("FORBIDDEN");
     if (
+      contract.currentMilestoneId !== reference.milestoneId ||
       contract.state !== "awaiting_requirements" ||
       !contract.currentMilestoneId
     )
@@ -168,6 +184,16 @@ export async function submitRequirements(
 }
 /** L-CON adopts this handler together with the order service. seq2/5 remind; seq0 expires. */
 export async function serviceRequirementsDeadline(task: Task, tx: Transaction) {
+  const [reference] = await tx
+    .select({ milestoneId: contracts.currentMilestoneId })
+    .from(contracts)
+    .where(eq(contracts.id, task.refId));
+  if (!reference?.milestoneId) return;
+  await tx
+    .select()
+    .from(milestones)
+    .where(eq(milestones.id, reference.milestoneId))
+    .for("update");
   const [contract] = await tx
     .select()
     .from(contracts)
@@ -176,6 +202,7 @@ export async function serviceRequirementsDeadline(task: Task, tx: Transaction) {
   if (
     !contract ||
     contract.source !== "service" ||
+    contract.currentMilestoneId !== reference.milestoneId ||
     contract.state !== "awaiting_requirements" ||
     !contract.currentMilestoneId
   )

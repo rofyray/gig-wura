@@ -850,6 +850,12 @@ it("requirements submission does not deadlock against a worker that already owns
       );
       submissionPid = pid!.pid;
       await taskLocked.promise;
+      // Match the public mutation order: milestone before contract, as in P3 funding.
+      await tx
+        .select()
+        .from(milestones)
+        .where(eq(milestones.id, setup.milestone.id))
+        .for("update");
       await tx
         .select()
         .from(contracts)
