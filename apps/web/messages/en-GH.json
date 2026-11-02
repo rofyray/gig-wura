@@ -506,7 +506,7 @@
       "photo": "Profile photo",
       "photoHint": "A clear photo of your face, in good light. Clients hire people, so please no logos or cartoons.",
       "handle": "Profile link",
-      "handleHint": "gigwura.com/@{handle}. Letters, numbers and hyphens. You can't change it after approval.",
+      "handleHint": "gigwura.com/f/{handle}. Letters, numbers and hyphens. You can't change it after approval.",
       "handleTaken": "That link is taken. Try adding your town or a number.",
       "headline": "Headline",
       "headlineHint": "One line that says what you do and for whom. Up to 70 characters.",
@@ -846,6 +846,11 @@
       "body": "Delivery starts when you send these answers.",
       "dueBy": "Please answer by {date}, or the order will be cancelled and refunded.",
       "send": "Send answers"
+    },
+    "extra": {
+      "orderCount": "{count, plural, one {# order} other {# orders}}",
+      "loadGallery": "View gallery",
+      "reviews": "Client reviews"
     }
   },
   "securepay": {
@@ -1670,7 +1675,12 @@
       "body": "We'll close your account and remove your personal details. Records of payments and contracts are kept as the law requires. You can't delete your account while a contract is active or money is waiting in your wallet.",
       "cta": "Request deletion",
       "confirm": "Type DELETE to confirm",
-      "blocked": "Finish your active contracts and withdraw your balance first."
+      "blocked": "Finish your active contracts and withdraw your balance first.",
+      "reasons": {
+        "contracts": "Finish or close your active contracts first.",
+        "funds": "Resolve the funds held in your contracts first.",
+        "wallet": "Withdraw the money in your wallet first."
+      }
     },
     "saved": "Settings saved",
     "notificationTypes": {
