@@ -88,6 +88,10 @@ export const serviceDraftSchema = z
         message: "Duplicate requirement ID",
       });
   });
+/** Drafts may exist before their first owned media upload; publication uses serviceDraftSchema. */
+export const serviceSaveDraftSchema = serviceDraftSchema.safeExtend({
+  gallery: z.array(serviceDraftSchema.shape.gallery.element).max(4),
+});
 export const jobDraftSchema = z
   .strictObject({
     title: z.string().trim().min(10).max(100),

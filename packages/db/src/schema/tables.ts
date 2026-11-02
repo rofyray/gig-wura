@@ -480,7 +480,7 @@ export const services = pgTable(
     ),
     check(
       "services_gallery_count",
-      sql`jsonb_typeof(gallery)='array' and jsonb_array_length(gallery) between 1 and 4`,
+      sql`jsonb_typeof(gallery)='array' and jsonb_array_length(gallery)<=4 and (status='draft' or jsonb_array_length(gallery)>=1)`,
     ),
     check("services_tiers_valid", sql`private.valid_service_tiers(tiers)`),
     check(
