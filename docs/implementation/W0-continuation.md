@@ -38,6 +38,8 @@ Hosted [Verify](https://github.com/rofyray/gig-wura/actions/runs/41415286154) an
 
 Vercel's first CLI upload was automatically assigned a production target despite omitting `--prod`; it failed during dependency installation and did not become a working release. Its build exposed `lefthook install` assuming Git metadata exists in an archive. The prepare hook now runs only for local Git checkouts; subsequent attempts explicitly select the preview environment.
 
+The protected [foundation preview](https://gigwura-ftquplfzm-lynxsphynxco.vercel.app) is ready on `49a30af`: authenticated HTTP checks returned `/` 200, `/dev/ui` 404 and `/api/health` 503 with `status: unconfigured`, as expected without a staging database. It is an archive upload, not an automatic Git preview. Vercel CLI created its project-scoped verification bypass credential automatically; it remains in ignored local tooling state and was not committed or printed. GitHub’s installation page requires the user’s passkey re-authentication before the Vercel app can be granted access to this one repository. The page is left open for handoff; no other repository permissions were changed.
+
 ## Contract decisions and remaining freeze work
 
 - Driver §3.5 signatures take precedence over older P0 examples: `enqueueTask(tx, type, refId, runAt, seq?)` and `registerTaskHandler`. Handlers receive the claim transaction; passing it into the outbox avoids nested pool exhaustion. The lock remains held through completion, so a process crash rolls back the claim. Live provider handlers still need idempotency and bounded request timeouts.
@@ -48,3 +50,7 @@ Vercel's first CLI upload was automatically assigned a production target despite
 - Complete local phone test OTP/hook and Google configuration where credentials permit, image compression/upload helpers, PWA installability/offline caching and performance budgets. Provider implementations belong to W1.
 - Provision staging after the pending Supabase organization selection, configure Vercel/preview secrets, record Accra-origin latency evidence for D-016, and verify cron/keepalive and cost controls. The Hobby Vercel project `gigwura` now exists with Node 24 and `apps/web` as its root. The connector denied creation, so the mapped CLI fallback was used with the same verified team. Git linking failed because the integration could not access the private repository. No staging database, paid plan or live provider is enabled.
 - Obtain required acceptance evidence, tag `shared@1.0` only after the backend freeze audit, then launch the prepared PAY/AUTH/KYC batch followed by MSG/ADM-A as slots free.
+
+Local review: `pnpm dev` serves [the gallery](http://127.0.0.1:3000/dev/ui) and five screens; it was left running at handoff. This local URL is not the hosted preview.
+
+Final hosted verification on `49a30af`: [Verify](https://github.com/rofyray/gig-wura/actions/runs/41416024540) and [E2E](https://github.com/rofyray/gig-wura/actions/runs/41416024620) both passed, including the development UI step.

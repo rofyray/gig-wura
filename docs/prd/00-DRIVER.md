@@ -244,6 +244,8 @@ Status values: ⬜ Not started · 🟦 In progress · 🟨 In review / merging �
 
 | 2026-11-02 | Lead | Hosted [Verify](https://github.com/rofyray/gig-wura/actions/runs/41415286154) and [E2E](https://github.com/rofyray/gig-wura/actions/runs/41415286116) passed on `ac18a2f`. Closed T01/T03/T05/T06/T14/T15/T21/T22 against their acceptance evidence; P0 is 8/24, freeze still open. Created Hobby Vercel project `gigwura` via CLI fallback; Git linking needs repository access and Supabase organization selection remains pending. |
 
+| 2026-11-02 | Lead | Packaging fix `49a30af` passed hosted [Verify](https://github.com/rofyray/gig-wura/actions/runs/41416024540) and [E2E](https://github.com/rofyray/gig-wura/actions/runs/41416024620). Protected [foundation preview](https://gigwura-ftquplfzm-lynxsphynxco.vercel.app) ready: root 200, dev UI 404, health honestly unconfigured pending Supabase. Local gallery running for design review. GitHub app configuration is awaiting the user’s passkey re-authentication; no extra repository permissions changed. |
+
 ---
 
 ## 9. Closing V1

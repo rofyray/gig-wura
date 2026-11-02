@@ -42,7 +42,7 @@ The root and offline routes remain foundation placeholders. Run `pnpm dev` and o
 
 `pnpm seed:demo` creates six local personas and three sample services; the SQL seed includes 26 subcategories and 104 templates. Demo accounts use `<persona>@gigwura.example.test` (adjoa, kojo, efua, yaw, akosua, ops) and the public local-only password `GigWura-local-demo-2026!`. These fixtures are restricted to the local stack. [Developer tooling](docs/implementation/W0-tooling.md) covers admin access and authenticated browser fixtures.
 
-No application auth flow, provider payment/KYC flow or admin console is complete. No staging deployment, live payment key, hosted cron or external notification provider is enabled by this scaffold.
+No application auth flow, provider payment/KYC flow or admin console is complete. A protected [foundation preview](https://gigwura-ftquplfzm-lynxsphynxco.vercel.app) serves the placeholder. It has no staging database yet, so health reports unconfigured. GitHub app access is pending for automatic previews. No live payment key, hosted cron or external notification provider is enabled.
 
 ## Schema ownership
 
