@@ -29,7 +29,7 @@
     "db:check": "drizzle-kit check --config packages/db/drizzle.config.ts",
     "db:types": "node --import tsx scripts/db-types.ts",
     "format": "prettier --write apps packages scripts *.json *.ts *.mjs *.yaml",
-    "prepare": "lefthook install",
+    "prepare": "node scripts/install-hooks.mjs",
     "env:local": "node --import tsx scripts/env-local.ts",
     "seed:demo": "node --import tsx scripts/seed-demo.ts",
     "create-admin": "node --env-file-if-exists=.env.local --import tsx scripts/create-admin.ts",

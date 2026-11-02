@@ -31,7 +31,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
 
 ### 3.1 Group A: repo and tooling (sequential, do first)
 
-- [~] **V1-P0-T01 · Monorepo scaffold** · lane: Lead · features: n/a
+- [x] **V1-P0-T01 · Monorepo scaffold** · lane: Lead · features: n/a
   - **Do:**
     - Create a `pnpm` workspace with Turborepo containing `apps/web`, `packages/{shared,db,server}`, `supabase/`, `e2e/`, `scripts/` and `.github/workflows/`, following [02 §4](../02-architecture.md#4-repository-layout).
     - Add `.nvmrc` (Node 24), root `tsconfig.base.json` (strict, `noUncheckedIndexedAccess`), ESLint flat config (typescript-eslint, `no-floating-promises`, an `import/no-restricted-paths` rule so client code cannot import `packages/server`), Prettier, and the commit hooks lefthook or husky.
@@ -55,7 +55,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
   - **Test:** `e2e/smoke.spec.ts` loads `/` and checks the CSP header.
   - **Refs:** 01 §7.
 
-- [~] **V1-P0-T03 · i18n and message catalogue** · lane: Lead · features: PLT-03
+- [x] **V1-P0-T03 · i18n and message catalogue** · lane: Lead · features: PLT-03
   - **Do:**
     - Install `next-intl` with the single locale `en-GH`.
     - Create `apps/web/messages/en-GH.json`, generated from [07-copy-deck.md](../07-copy-deck.md) by `scripts/copy-sync.ts`, which parses the copy deck tables (`key | text`) into the JSON.
@@ -85,7 +85,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
 
 ### 3.2 Group B: contracts (parallel inside the Lead's work; all merge before the freeze)
 
-- [~] **V1-P0-T05 · `packages/shared`: money, fees, enums** · lane: Lead · features: n/a
+- [x] **V1-P0-T05 · `packages/shared`: money, fees, enums** · lane: Lead · features: n/a
   - **Do:**
     - `money.ts`: branded `Pesewas`, `toPesewas(string|number)` (rejects more than 2 decimals and negatives), `fromPesewas`, `sumPesewas`.
     - `fees.ts`: `bpsOf`, `fundingBreakdown` and `releaseBreakdown`, exactly as in [04 §3](../04-securepay-payments.md#3-fee-maths).
@@ -97,7 +97,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
   - **Test:** `packages/shared/src/money.test.ts`, `fees.test.ts` (including a fast-check property that `toFreelancer + platformFee === gross`), `packages/db/enum-parity.test.ts`.
   - **Refs:** 04 §3, 03 §6.
 
-- [~] **V1-P0-T06 · `packages/shared`: state machines** · lane: Lead · features: n/a
+- [x] **V1-P0-T06 · `packages/shared`: state machines** · lane: Lead · features: n/a
   - **Do:**
     - In `state/`, add one module per machine in [03 §3](../03-data-model.md#3-state-machines): application, service, job, proposal, offer, contract, milestone, payment, payout, request, dispute, review and kyc.
     - Each module exports `transitions: Record<From, To[]>`, `canTransition` and `assertTransition`. `assertTransition` throws `DomainError('ILLEGAL_TRANSITION', {machine, from, to})`.
@@ -210,7 +210,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
   - **Test:** `packages/server/src/action.test.ts`.
   - **Refs:** 02 §7, §4.3 below.
 
-- [~] **V1-P0-T14 · Scheduler and task queue** · lane: Lead · features: n/a
+- [x] **V1-P0-T14 · Scheduler and task queue** · lane: Lead · features: n/a
   - **Do:**
     - Write `packages/server/src/scheduler/`:
       - `enqueueTask(tx, type, refTable, refId, runAt, seq=0)`, idempotent on `dedupe_key`.
@@ -225,7 +225,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
   - **Test:** `packages/server/src/scheduler/queue.test.ts` (concurrency test with 2 parallel runners), `e2e/api-cron-auth.spec.ts`.
   - **Refs:** 02 §3 principle 4, §4.4 below.
 
-- [~] **V1-P0-T15 · Notify outbox skeleton and adapters** · lane: Lead · features: n/a
+- [x] **V1-P0-T15 · Notify outbox skeleton and adapters** · lane: Lead · features: n/a
   - **Do:**
     - Write `packages/server/src/notify/`:
       - `notify(tx, userId, type, params, { email?, sms? })` inserts an in-app `notifications` row and, per the user's prefs, `notification_outbox` rows.
@@ -298,7 +298,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
   - **Test:** self.
   - **Refs:** 08 (testing).
 
-- [~] **V1-P0-T21 · Test tooling and mocks scaffold** · lane: Lead · features: n/a
+- [x] **V1-P0-T21 · Test tooling and mocks scaffold** · lane: Lead · features: n/a
   - **Do:**
     - Vitest workspace with the projects `unit`, `rls` and `integration`.
     - Playwright config and fixtures in `e2e/fixtures/`: `asUser(persona)`, which signs in through admin-created sessions; and `db`, which runs service-role queries for assertions.
@@ -311,7 +311,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
   - **Test:** `e2e/smoke.spec.ts`.
   - **Refs:** 04 §10, 05 §4.2.
 
-- [~] **V1-P0-T22 · Cost guardrails and dashboards** · lane: Lead · features: n/a
+- [x] **V1-P0-T22 · Cost guardrails and dashboards** · lane: Lead · features: n/a
   - **Do:**
     - Add an `/api/health` route (DB ping, cron last-run age).
     - Add a `prune` task, registered daily, that deletes `webhook_events` and `rate_limits` older than 30 days and `sms_log` older than 90 days.

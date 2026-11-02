@@ -34,6 +34,10 @@ Storage regression detail: the installed local Storage server performs the uploa
 
 Session validation and cookie refresh follow the [Supabase SSR guide](https://supabase.com/docs/guides/auth/server-side/creating-a-client?queryGroups=framework&framework=nextjs) and its [caching guidance](https://supabase.com/docs/guides/auth/server-side/advanced-guide).
 
+Hosted [Verify](https://github.com/rofyray/gig-wura/actions/runs/41415286154) and [E2E](https://github.com/rofyray/gig-wura/actions/runs/41415286116) both passed on `ac18a2f`. The Lead closed P0 T01/T03/T05/T06/T14/T15/T21/T22 (8/24). UI/design acceptance, complete seed-copy review and the remaining foundation tasks stay open.
+
+Vercel's first CLI upload was automatically assigned a production target despite omitting `--prod`; it failed during dependency installation and did not become a working release. Its build exposed `lefthook install` assuming Git metadata exists in an archive. The prepare hook now runs only for local Git checkouts; subsequent attempts explicitly select the preview environment.
+
 ## Contract decisions and remaining freeze work
 
 - Driver §3.5 signatures take precedence over older P0 examples: `enqueueTask(tx, type, refId, runAt, seq?)` and `registerTaskHandler`. Handlers receive the claim transaction; passing it into the outbox avoids nested pool exhaustion. The lock remains held through completion, so a process crash rolls back the claim. Live provider handlers still need idempotency and bounded request timeouts.
@@ -42,5 +46,5 @@ Session validation and cookie refresh follow the [Supabase SSR guide](https://su
 - Finish the full PRD schema/constraint and table/column RLS matrix audit, including all allow/deny cases and handle/portfolio/config-history trigger regressions. The metadata manifest proves only declared inventory parity.
 - Complete shared error/service contracts, crypto/masking utilities and Sentry redaction integration; verify transactional action behavior beyond the current wrapper fixtures.
 - Complete local phone test OTP/hook and Google configuration where credentials permit, image compression/upload helpers, PWA installability/offline caching and performance budgets. Provider implementations belong to W1.
-- Provision staging after the pending Supabase organization selection, configure Vercel/preview secrets, record Accra-origin latency evidence for D-016, and verify cron/keepalive and cost controls. No staging database, paid plan or live provider is enabled.
+- Provision staging after the pending Supabase organization selection, configure Vercel/preview secrets, record Accra-origin latency evidence for D-016, and verify cron/keepalive and cost controls. The Hobby Vercel project `gigwura` now exists with Node 24 and `apps/web` as its root. The connector denied creation, so the mapped CLI fallback was used with the same verified team. Git linking failed because the integration could not access the private repository. No staging database, paid plan or live provider is enabled.
 - Obtain required acceptance evidence, tag `shared@1.0` only after the backend freeze audit, then launch the prepared PAY/AUTH/KYC batch followed by MSG/ADM-A as slots free.

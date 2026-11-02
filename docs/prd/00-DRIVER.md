@@ -216,7 +216,7 @@ Task IDs are stable and never reused. Use a `[~]` prefix in the status column wh
 
 | Phase | Status | Lanes | Tasks done / total | Gate / blockers |
 |---|---|---|---|---|
-| P0 Foundation | 🟦 In progress | Lead + CI/UI helpers | 0 / 24 | Contracts Freeze open; [current evidence](../implementation/W0-continuation.md) |
+| P0 Foundation | 🟦 In progress | Lead + CI/UI helpers | 8 / 24 | Contracts Freeze open; [current evidence](../implementation/W0-continuation.md) |
 | P1 Auth, onboarding, profiles | ⬜ Not started | L-AUTH, L-ONB | 0 / 18 | Design Gate (UI) |
 | P2 Identity verification | ⬜ Not started | L-KYC, L-ONB | 0 / 15 | Provider sandbox keys |
 | P3 Payments and SecurePay | ⬜ Not started | L-PAY | 0 / 31 | Paystack test keys |
@@ -241,6 +241,8 @@ Status values: ⬜ Not started · 🟦 In progress · 🟨 In review / merging �
 | 2026-11-01 | Lead | Foundation commit `f95748d` pushed to private `rofyray/gig-wura`. Hosted Verify and E2E passed; local checks: 608 unit, 12 RLS, 9 DB and 27 browser smoke checks. W0 still open; complete remaining acceptance work before W1 dispatch. |
 
 | 2026-11-02 | Lead | Integrated queue/outbox, session/action plumbing, Storage policies, shared input schemas, full taxonomy/templates/local personas, local admin/auth fixtures and direction-E development screens. Targeted review corrected queue pool exhaustion, dispute SMS params, media limits and service JSON/derived-price gaps. [Continuation evidence and remaining freeze work](../implementation/W0-continuation.md). W1 remains gated; no shared@1.0 tag or Design Gate signoff. |
+
+| 2026-11-02 | Lead | Hosted [Verify](https://github.com/rofyray/gig-wura/actions/runs/41415286154) and [E2E](https://github.com/rofyray/gig-wura/actions/runs/41415286116) passed on `ac18a2f`. Closed T01/T03/T05/T06/T14/T15/T21/T22 against their acceptance evidence; P0 is 8/24, freeze still open. Created Hobby Vercel project `gigwura` via CLI fallback; Git linking needs repository access and Supabase organization selection remains pending. |
 
 ---
 
