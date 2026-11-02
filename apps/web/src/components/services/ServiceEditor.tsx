@@ -19,7 +19,7 @@ import {
 import { createClient } from "../../lib/supabase/browser";
 import { type EditorActions, serviceLinks } from "./types";
 import "./services.css";
-import { serviceMirrorSchema } from "./draftMirror";
+import { restoreServiceMirror, encodeServiceMirror } from "./draftMirror";
 const steps = [
   "overview",
   "pricing",
@@ -32,6 +32,7 @@ export function ServiceEditor({
   id,
   userId,
   initial,
+  initialUpdatedAt = null,
   status = "draft",
   taxonomy,
   feeBps,
@@ -42,6 +43,7 @@ export function ServiceEditor({
   id: string;
   userId: string;
   initial?: ServiceDraft;
+  initialUpdatedAt?: string | null;
   status?: string;
   taxonomy: {
     categories: { id: string; nameKey: string }[];
@@ -90,27 +92,47 @@ export function ServiceEditor({
     [restored, setRestored] = useState(false),
     [confirmReview, setConfirmReview] = useState(false),
     [tagsText, setTagsText] = useState(initial?.tags.join(", ") ?? "");
-  const latest = useRef(draft),
+  const acknowledged = useRef({ draft, version: initialUpdatedAt }),
+    autosaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null),
+    latest = useRef(draft),
     queue = useRef<Promise<unknown>>(Promise.resolve()),
     heading = useRef<HTMLHeadingElement>(null);
   latest.current = draft;
   useEffect(() => {
+    if (initial) {
+      acknowledged.current = { draft: initial, version: initialUpdatedAt };
+      setDraft(initial);
+      setTagsText(initial.tags.join(", "));
+    }
     try {
       const local = localStorage.getItem(storageKey);
       if (local) {
-        const parsed = JSON.parse(local) as { draft?: unknown };
-        const value = serviceMirrorSchema.safeParse(parsed.draft);
-        if (value.success) {
-          setDraft(value.data);
-          setTagsText(value.data.tags.join(", "));
-        }
+        const value = restoreServiceMirror(local, initialUpdatedAt);
+        if (value) {
+          setDraft(value);
+          setTagsText(value.tags.join(", "));
+        } else localStorage.removeItem(storageKey);
       }
     } catch {
       /* A denied storage permission must not prevent server-backed editing. */
     }
     setRestored(true);
-  }, [storageKey]);
+  }, [storageKey, initialUpdatedAt]);
+  function mirror(value: ServiceDraft) {
+    try {
+      const encoded = encodeServiceMirror(
+        value,
+        acknowledged.current.draft,
+        acknowledged.current.version,
+      );
+      if (encoded) localStorage.setItem(storageKey, encoded);
+      else localStorage.removeItem(storageKey);
+    } catch {
+      /* Server autosave remains available. */
+    }
+  }
   async function save(value: ServiceDraft, manual = false) {
+    if (manual && autosaveTimer.current) clearTimeout(autosaveTimer.current);
     const parsed = serviceSaveDraftSchema.safeParse(value);
     if (!parsed.success) {
       if (manual) {
@@ -160,6 +182,11 @@ export function ServiceEditor({
             confirmReview,
           });
           if (result.ok) {
+            acknowledged.current = {
+              draft: value,
+              version: result.data.updatedAt.toISOString(),
+            };
+            mirror(latest.current);
             setExists(true);
             setSaved(true);
             setFields({});
@@ -190,15 +217,16 @@ export function ServiceEditor({
   }
   useEffect(() => {
     if (!restored) return;
-    try {
-      localStorage.setItem(storageKey, JSON.stringify({ draft }));
-    } catch {
-      /* Server autosave remains available. */
-    }
-    const timer = setTimeout(() => {
-      void save(draft);
+    mirror(draft);
+    if (JSON.stringify(draft) === JSON.stringify(acknowledged.current.draft))
+      return;
+    autosaveTimer.current = setTimeout(() => {
+      autosaveTimer.current = null;
+      void save(latest.current);
     }, 800);
-    return () => clearTimeout(timer);
+    return () => {
+      if (autosaveTimer.current) clearTimeout(autosaveTimer.current);
+    };
   }, [draft, restored, confirmReview]);
   function update(value: Partial<ServiceDraft>) {
     setSaved(false);
@@ -283,7 +311,7 @@ export function ServiceEditor({
       };
       if (await save(next, true)) {
         attached = true;
-        setDraft(next);
+        setDraft((current) => ({ ...current, gallery: next.gallery }));
       }
     } catch (e) {
       setError(

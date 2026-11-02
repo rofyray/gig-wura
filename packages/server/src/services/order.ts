@@ -77,6 +77,10 @@ export async function prepareServiceCheckout(
     if (!contract) throw new DomainError("FORBIDDEN");
     return {
       ...order,
+      fundedDestination: orderRequirementsSchema.parse(contract.requirements)
+        .questions.length
+        ? `/orders/${contract.id}/requirements`
+        : `/workroom/${contract.id}`,
       processingFeeBps: contract.processingFeeBps,
       total: fundingBreakdown(contract.valuePesewas, contract.processingFeeBps),
     };

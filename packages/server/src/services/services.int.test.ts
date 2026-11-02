@@ -635,3 +635,269 @@ it("publication caps include pending review and snapshot refresh updates every o
       changeServiceStatus(f.freelancerId, f.id, "published", tx),
     ).rejects.toMatchObject({ code: "VALIDATION" });
   }));
+
+it("paused edits and resume cannot publish contact details", () =>
+  withMedia(async (tx, f) => {
+    await publish(tx, f);
+    await changeServiceStatus(f.freelancerId, f.id, "paused", tx);
+    await expect(
+      saveServiceDraft(
+        f.freelancerId,
+        {
+          id: f.id,
+          draft: {
+            ...f.draft,
+            description: "Contact me at seller@example.com",
+          },
+        },
+        tx,
+      ),
+    ).rejects.toMatchObject({ code: "VALIDATION" });
+    // Defense against a legacy paused row already carrying contact information.
+    await tx
+      .update(services)
+      .set({ description: "Contact me at seller@example.com" })
+      .where(eq(services.id, f.id));
+    await expect(
+      changeServiceStatus(f.freelancerId, f.id, "published", tx),
+    ).rejects.toMatchObject({ code: "VALIDATION" });
+    const [row] = await tx.select().from(services).where(eq(services.id, f.id));
+    expect(row?.status).toBe("paused");
+  }));
+it("checkout destination follows immutable order questions when the live listing changes", () =>
+  withMedia(
+    async (tx, f) => {
+      await publish(tx, f);
+      const prepared = await prepareServiceCheckout(
+        f.clientId,
+        f.id,
+        "basic",
+        tx,
+      );
+      expect(prepared.fundedDestination).toBe(
+        `/orders/${prepared.contractId}/requirements`,
+      );
+      await tx
+        .update(services)
+        .set({ requirements: [] })
+        .where(eq(services.id, f.id));
+      expect(
+        await prepareServiceCheckout(f.clientId, f.id, "basic", tx),
+      ).toEqual(prepared);
+      await tx
+        .update(milestones)
+        .set({ state: "funded", fundedAt: new Date() })
+        .where(eq(milestones.id, prepared.milestoneId));
+      await activateFundedServiceOrder(tx, prepared.contractId);
+      const [contract] = await tx
+        .select()
+        .from(contracts)
+        .where(eq(contracts.id, prepared.contractId));
+      expect(contract?.state).toBe("awaiting_requirements");
+    },
+    { questions: true },
+  ));
+
+it("a claimed requirements reminder is harmless after answers have activated the contract", () =>
+  withMedia(
+    async (tx, f) => {
+      await publish(tx, f);
+      const order = await createServiceOrder(f.clientId, f.id, "basic", tx);
+      await tx
+        .update(milestones)
+        .set({ state: "funded", fundedAt: new Date() })
+        .where(eq(milestones.id, order.milestoneId));
+      await activateFundedServiceOrder(tx, order.contractId);
+      const [task] = await tx
+        .select()
+        .from(scheduledTasks)
+        .where(
+          and(
+            eq(scheduledTasks.refId, order.contractId),
+            eq(scheduledTasks.type, "requirements_deadline"),
+          ),
+        )
+        .limit(1);
+      await submitRequirements(
+        f.clientId,
+        order.contractId,
+        [
+          { id: "brief", value: "November" },
+          { id: "format", value: "PDF" },
+        ],
+        tx,
+      );
+      const before = await tx.execute(
+        sql`select count(*)::integer as total from public.notifications where user_id=${f.clientId}::uuid`,
+      );
+      await serviceRequirementsDeadline({ ...task!, status: "running" }, tx);
+      const after = await tx.execute(
+        sql`select count(*)::integer as total from public.notifications where user_id=${f.clientId}::uuid`,
+      );
+      expect(after).toEqual(before);
+      expect(
+        await tx
+          .select()
+          .from(refunds)
+          .where(eq(refunds.milestoneId, order.milestoneId)),
+      ).toHaveLength(0);
+    },
+    { questions: true },
+  ));
+
+it("requirements submission does not deadlock against a worker that already owns its reminder task", async () => {
+  const setup = await db.transaction(async (tx) => {
+    const f = await fixture(tx, { questions: true });
+    const [contract] = await tx
+      .insert(contracts)
+      .values({
+        clientId: f.clientId,
+        freelancerId: f.freelancerId,
+        source: "service",
+        type: "milestones",
+        title: "Disposable concurrency fixture",
+        state: "awaiting_requirements",
+        platformFeeBps: 1000,
+        processingFeeBps: 195,
+        configVersion: 1,
+        clientEntityType: "company",
+        requirements: {
+          questions: f.draft.requirements,
+          answers: [],
+          delivery_days: 7,
+          due_at: new Date(Date.now() + 86400000).toISOString(),
+        },
+      })
+      .returning();
+    const [milestone] = await tx
+      .insert(milestones)
+      .values({
+        contractId: contract!.id,
+        seq: 1,
+        kind: "milestone",
+        title: "Concurrency fixture",
+        amountPesewas: 10000,
+        state: "funded",
+        fundedAt: new Date(),
+      })
+      .returning();
+    await tx
+      .update(contracts)
+      .set({ currentMilestoneId: milestone!.id })
+      .where(eq(contracts.id, contract!.id));
+    const [task] = await tx
+      .insert(scheduledTasks)
+      .values({
+        type: "requirements_deadline",
+        refId: contract!.id,
+        refTable: "contracts",
+        dedupeKey: `requirements_deadline:${contract!.id}:2`,
+        runAt: new Date(),
+      })
+      .returning();
+    return { f, contract: contract!, milestone: milestone!, task: task! };
+  });
+  const barrier = () => {
+    let release!: () => void;
+    const promise = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    return { promise, release };
+  };
+  const taskLocked = barrier(),
+    contractLocked = barrier(),
+    handlerStarted = barrier();
+  const rollback = new Error("Rollback concurrent mutation");
+  const rollbackOnly = async (run: (tx: Transaction) => Promise<void>) => {
+    try {
+      await db.transaction(async (tx) => {
+        await tx.execute(sql`set local statement_timeout = '5s'`);
+        await run(tx);
+        throw rollback;
+      });
+    } catch (error) {
+      if (error !== rollback) throw error;
+    }
+  };
+  let workerPid = 0,
+    submissionPid = 0;
+  try {
+    const worker = rollbackOnly(async (tx) => {
+      const [pid] = await tx.execute<{ pid: number }>(
+        sql`select pg_backend_pid() as pid`,
+      );
+      workerPid = pid!.pid;
+      await tx
+        .select()
+        .from(scheduledTasks)
+        .where(eq(scheduledTasks.id, setup.task.id))
+        .for("update");
+      await tx
+        .update(scheduledTasks)
+        .set({ status: "running" })
+        .where(eq(scheduledTasks.id, setup.task.id));
+      taskLocked.release();
+      await contractLocked.promise;
+      handlerStarted.release();
+      await serviceRequirementsDeadline(
+        { ...setup.task, status: "running" },
+        tx,
+      );
+    });
+    const submission = rollbackOnly(async (tx) => {
+      const [pid] = await tx.execute<{ pid: number }>(
+        sql`select pg_backend_pid() as pid`,
+      );
+      submissionPid = pid!.pid;
+      await taskLocked.promise;
+      await tx
+        .select()
+        .from(contracts)
+        .where(eq(contracts.id, setup.contract.id))
+        .for("update");
+      contractLocked.release();
+      await handlerStarted.promise;
+      await submitRequirements(
+        setup.f.clientId,
+        setup.contract.id,
+        [
+          { id: "brief", value: "November" },
+          { id: "format", value: "PDF" },
+        ],
+        tx,
+      );
+    });
+    const results = await Promise.allSettled([worker, submission]);
+    for (const result of results)
+      if (result.status === "rejected") throw result.reason;
+    expect(workerPid).not.toBe(submissionPid);
+  } finally {
+    taskLocked.release();
+    contractLocked.release();
+    handlerStarted.release();
+    await db.transaction(async (tx) => {
+      await tx
+        .delete(scheduledTasks)
+        .where(eq(scheduledTasks.id, setup.task.id));
+      await tx
+        .update(contracts)
+        .set({ currentMilestoneId: null })
+        .where(eq(contracts.id, setup.contract.id));
+      await tx.delete(milestones).where(eq(milestones.id, setup.milestone.id));
+      await tx.delete(contracts).where(eq(contracts.id, setup.contract.id));
+      await tx
+        .delete(clientProfiles)
+        .where(eq(clientProfiles.userId, setup.f.clientId));
+      await tx
+        .delete(freelancerProfiles)
+        .where(eq(freelancerProfiles.userId, setup.f.freelancerId));
+      for (const uid of [
+        setup.f.clientId,
+        setup.f.freelancerId,
+        setup.f.otherId,
+        setup.f.adminId,
+      ])
+        await tx.execute(sql`delete from auth.users where id=${uid}::uuid`);
+    });
+  }
+});

@@ -12,7 +12,7 @@ export type EditorActions = {
     id: string;
     draft: ServiceDraft;
     confirmReview: boolean;
-  }) => Promise<ActionResult<{ status: string }>>;
+  }) => Promise<ActionResult<{ status: string; updatedAt: Date }>>;
   submit: (input: {
     serviceId: string;
   }) => Promise<ActionResult<{ slug: string }>>;

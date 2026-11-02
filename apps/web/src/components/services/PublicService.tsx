@@ -19,6 +19,7 @@ type PreparedOrder = {
   contractId: string;
   milestoneId: string;
   processingFeeBps: number;
+  fundedDestination: string;
   total: ReturnType<typeof fundingBreakdown>;
 };
 type Actions = CheckoutActions & {
@@ -82,12 +83,8 @@ export function PublicService({
     firstName = owner.name.split(" ")[0] ?? owner.name;
   useEffect(() => {
     if (payment.state === "funded" && order)
-      router.push(
-        draft.requirements.length
-          ? `/orders/${order.contractId}/requirements`
-          : `/workroom/${order.contractId}`,
-      );
-  }, [payment.state, order, router, draft.requirements.length]);
+      router.push(order.fundedDestination);
+  }, [payment.state, order, router]);
   function signIn() {
     router.push(
       `/sign-in?next=${encodeURIComponent(`/s/${slug}?tier=${tier.key}`)}`,

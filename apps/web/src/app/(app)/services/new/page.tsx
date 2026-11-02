@@ -24,6 +24,7 @@ export default async function NewService({
     <ServiceEditor
       id={query.draft!}
       userId={user.id}
+      initialUpdatedAt={row?.updatedAt.toISOString() ?? null}
       {...(draft ? { initial: draft, status: row.status } : {})}
       taxonomy={taxonomy}
       feeBps={config.platformFeeBps}

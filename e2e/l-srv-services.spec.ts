@@ -98,18 +98,107 @@ test("service editor saves, recovers without local storage, uploads and submits 
             ?.title,
       )
       .toBe("Monthly bookkeeping for local shops");
-    await page.evaluate(() => localStorage.clear());
+    const mirrorKey = `gigwura:service:${actor.id}:${id}`;
+    await expect
+      .poll(() => page.evaluate((key) => localStorage.getItem(key), mirrorKey))
+      .toBeNull();
+    const { data: savedRow } = await db
+      .from("services")
+      .select("*")
+      .eq("id", id)
+      .single();
+    const storedTiers = savedRow!.tiers as {
+      key: string;
+      name: string;
+      summary: string;
+      features: string[];
+      revisions: number;
+      price_pesewas: number;
+      delivery_days: number;
+    }[];
+    const staleDraft = {
+      title: savedRow!.title,
+      categoryId: savedRow!.category_id,
+      subcategoryId: savedRow!.subcategory_id,
+      description: savedRow!.description,
+      billing: savedRow!.billing,
+      tags: savedRow!.tags,
+      requirements: savedRow!.requirements,
+      gallery: savedRow!.gallery,
+      tiers: storedTiers.map(({ price_pesewas, delivery_days, ...tier }) => ({
+        ...tier,
+        pricePesewas: price_pesewas,
+        deliveryDays: delivery_days,
+      })),
+    };
+    await page.evaluate(({ key, value }) => localStorage.setItem(key, value), {
+      key: mirrorKey,
+      value: JSON.stringify({
+        baseVersion: new Date(savedRow!.updated_at).toISOString(),
+        draft: staleDraft,
+      }),
+    });
+    expect(
+      (
+        await db
+          .from("services")
+          .update({ title: "Newer title saved on another device" })
+          .eq("id", id)
+      ).error,
+    ).toBeNull();
     await page.reload();
     await expect(page.getByLabel("Service title", { exact: true })).toHaveValue(
-      "Monthly bookkeeping for local shops",
+      "Newer title saved on another device",
     );
+    await expect
+      .poll(() => page.evaluate((key) => localStorage.getItem(key), mirrorKey))
+      .toBeNull();
+    let releaseUploadSave!: () => void;
+    const uploadResponseBarrier = new Promise<void>((resolve) => {
+      releaseUploadSave = resolve;
+    });
+    let uploadSaveSeen!: () => void;
+    const uploadSaveReached = new Promise<void>((resolve) => {
+      uploadSaveSeen = resolve;
+    });
+    let intercepted = false;
+    await page.route("**/services/new?*", async (route) => {
+      if (
+        !intercepted &&
+        route.request().method() === "POST" &&
+        route.request().postData()?.includes('"kind":"pdf"')
+      ) {
+        intercepted = true;
+        const response = await route.fetch();
+        uploadSaveSeen();
+        await uploadResponseBarrier;
+        await route.fulfill({ response });
+      } else await route.continue();
+    });
     await page.getByRole("button", { name: "Gallery", exact: true }).click();
     await page.locator('input[type="file"]').setInputFiles({
       name: "sample.pdf",
       mimeType: "application/pdf",
       buffer: Buffer.from("%PDF-1.7\n%%EOF"),
     });
+    await uploadSaveReached;
+    await page.getByRole("button", { name: "Overview", exact: true }).click();
+    await page
+      .getByLabel("Service title", { exact: true })
+      .fill("Edited while gallery save was pending");
+    releaseUploadSave();
+    await expect(page.getByLabel("Service title", { exact: true })).toHaveValue(
+      "Edited while gallery save was pending",
+    );
+    await page.getByRole("button", { name: "Gallery", exact: true }).click();
     await expect(page.getByRole("link", { name: "PDF 1" })).toBeVisible();
+    await expect
+      .poll(
+        async () =>
+          (await db.from("services").select("title").eq("id", id).single()).data
+            ?.title,
+      )
+      .toBe("Edited while gallery save was pending");
     await page.getByRole("button", { name: "Publish", exact: true }).click();
     await audit(page);
     await page

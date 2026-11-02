@@ -231,7 +231,8 @@ export async function saveServiceDraft(
     if (existing?.status === "paused" && significant)
       throw new DomainError("ILLEGAL_TRANSITION");
     if (
-      existing?.status === "published" &&
+      existing &&
+      ["published", "paused"].includes(existing.status) &&
       maskContactInfo(
         [
           value.title,
@@ -337,6 +338,22 @@ export async function changeServiceStatus(
     assertTransition(service.status, target);
     if (target === "published") {
       const { profile } = await publishable(tx, userId, service.id);
+      const draft = serviceDraftSchema.parse(draftFromRow(service));
+      if (
+        maskContactInfo(
+          [
+            draft.title,
+            draft.description,
+            ...draft.tiers.flatMap((tier) => [
+              tier.name,
+              tier.summary,
+              ...tier.features,
+            ]),
+          ].join(" "),
+          { hasContract: false },
+        ).masked
+      )
+        throw new DomainError("VALIDATION");
       await requireServiceCategory(
         tx,
         service.categoryId,

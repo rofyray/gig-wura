@@ -144,7 +144,9 @@ export async function submitRequirements(
           .slice(0, 10),
       })
       .where(eq(milestones.id, milestone.id));
-    await cancelTasks(tx, "requirements_deadline", contract.id);
+    await cancelTasks(tx, "requirements_deadline", contract.id, {
+      skipLocked: true,
+    });
     await tx.insert(contractActivity).values({
       contractId: contract.id,
       type: "requirements_submitted",
@@ -197,7 +199,9 @@ export async function serviceRequirementsDeadline(task: Task, tx: Transaction) {
         endReason: "requirements_deadline",
       })
       .where(eq(contracts.id, contract.id));
-    await cancelTasks(tx, "requirements_deadline", contract.id);
+    await cancelTasks(tx, "requirements_deadline", contract.id, {
+      skipLocked: true,
+    });
   } else if (Date.parse(requirements.due_at) > clock.now().getTime())
     await notify(tx, contract.clientId, "requirements_needed", {
       contractId: contract.id,

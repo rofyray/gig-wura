@@ -34,3 +34,31 @@ export const serviceMirrorSchema = z.strictObject({
     )
     .max(10),
 });
+
+const mirrorEnvelopeSchema = z.strictObject({
+  baseVersion: z.string().nullable(),
+  draft: serviceMirrorSchema,
+});
+/** A mirror is a recovery buffer for unsaved changes against this exact server version. */
+export function restoreServiceMirror(
+  raw: string,
+  serverVersion: string | null,
+) {
+  try {
+    const value = mirrorEnvelopeSchema.safeParse(JSON.parse(raw));
+    return value.success && value.data.baseVersion === serverVersion
+      ? value.data.draft
+      : null;
+  } catch {
+    return null;
+  }
+}
+export function encodeServiceMirror(
+  draft: z.infer<typeof serviceMirrorSchema>,
+  acknowledged: z.infer<typeof serviceMirrorSchema>,
+  baseVersion: string | null,
+) {
+  return JSON.stringify(draft) === JSON.stringify(acknowledged)
+    ? null
+    : JSON.stringify({ baseVersion, draft });
+}

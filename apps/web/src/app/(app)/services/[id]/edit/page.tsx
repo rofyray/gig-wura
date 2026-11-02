@@ -19,6 +19,7 @@ export default async function EditService({
     <ServiceEditor
       id={id}
       userId={user.id}
+      initialUpdatedAt={row?.updatedAt.toISOString() ?? null}
       initial={draft!}
       status={row!.status}
       taxonomy={taxonomy}
