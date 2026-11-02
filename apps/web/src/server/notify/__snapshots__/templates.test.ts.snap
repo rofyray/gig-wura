@@ -388,6 +388,18 @@ Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;
 
+exports[`renders review_prompt with plain text, escaped HTML and preferences link 1`] = `
+{
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Share how the work went</h1><p>Your contract &quot;Monthly books&quot; is finished. You have 2 days to leave a review.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
+  "subject": "Share how the work went",
+  "text": "Your contract "Monthly books" is finished. You have 2 days to leave a review.
+
+Open GigWura: https://gigwura.test/workroom/contract-id
+
+Manage email preferences: https://gigwura.test/settings#notifications",
+}
+`;
+
 exports[`renders review_received with plain text, escaped HTML and preferences link 1`] = `
 {
   "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">New review</h1><p>Ama reviewed your work on &quot;Monthly books&quot;.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",

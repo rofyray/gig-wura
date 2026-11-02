@@ -1661,6 +1661,10 @@
     "retainer_cancelled": {
       "title": "Retainer cancelled",
       "body": "{title} ends after month {cycle}."
+    },
+    "review_prompt": {
+      "title": "Share how the work went",
+      "body": "Your contract \"{title}\" is finished. You have {days} days to leave a review."
     }
   },
   "reviews": {
@@ -1777,6 +1781,14 @@
       "body": "{message}",
       "funds": "Money you've already earned is safe. Our team will review it and help you withdraw it.",
       "appeal": "To appeal, contact {appealContact}. Tell us your account email or phone number."
+    },
+    "notes": {
+      "checkout": "GigWura will never ask for your MoMo PIN.",
+      "payout": "We'll only pay you to an account in your verified name.",
+      "message": "Keep payments on GigWura to stay protected.",
+      "offer": "Agree on the work here and pay through SecurePay.",
+      "job": "Applicants must never be asked to pay to apply.",
+      "dismiss": "Dismiss safety note"
     }
   },
   "settings": {
@@ -1851,7 +1863,8 @@
       "contract_ended": "Contract ended",
       "retainer_paused": "Retainer paused",
       "retainer_resumed": "Retainer resumed",
-      "retainer_cancelled": "Retainer cancelled"
+      "retainer_cancelled": "Retainer cancelled",
+      "review_prompt": "Review reminders"
     }
   },
   "errors": {
@@ -1930,6 +1943,10 @@
     "contract": {
       "fundedWorkOutstanding": "Finish or resolve the funded work before ending this contract.",
       "revisionsExhausted": "All included revisions have been used."
+    },
+    "review": {
+      "exists": "You've already reviewed this contract.",
+      "replyExists": "You've already replied to this review."
     }
   },
   "email": {
@@ -2915,5 +2932,83 @@
   "support": {
     "whatsappPrefill": "Hi GigWura, I need help.",
     "whatsappReference": "Reference: {reference}"
+  },
+  "trust": {
+    "title": "Requests and reviews",
+    "review": {
+      "title": "Review this contract",
+      "rating": "{score} out of 5",
+      "count": "{count} characters",
+      "saved": "Your review is saved. It stays hidden until you both submit or the review window closes.",
+      "published": "Published reviews",
+      "replySaved": "Your reply is published."
+    },
+    "request": {
+      "withdraw": "Withdraw request",
+      "withdrawn": "Request withdrawn",
+      "open": "Waiting for a response",
+      "accepted": "Request accepted",
+      "declined": "Request declined",
+      "escalated": "Our team will review this request",
+      "resolved": "Request resolved",
+      "saved": "Request sent. The other person has been notified.",
+      "milestone": "Milestone",
+      "note": "Response note"
+    },
+    "dispute": {
+      "view": "View dispute",
+      "expected": "Decision expected by {date}",
+      "opened": "Opening statement",
+      "response": "Other person's response",
+      "noResponse": "No response was received before the deadline.",
+      "extra": "Add one more evidence note",
+      "initialEvidence": "Add your opening evidence",
+      "note": "Evidence note",
+      "saveEvidence": "Save evidence",
+      "awaiting_response": "Waiting for a response",
+      "under_review": "Under review",
+      "closed": "Decision recorded",
+      "decided": "Decision recorded",
+      "open": "Dispute opened",
+      "saved": "Your response is saved.",
+      "fileCount": "{count} files selected"
+    },
+    "moneyStatus": {
+      "held": "The money stays in SecurePay while this request is reviewed.",
+      "decision": "The decision sets how the held money is released or refunded."
+    },
+    "report": {
+      "send": "Send report",
+      "reason": {
+        "scam": "Scam",
+        "off_platform_payment": "Asked to pay outside GigWura",
+        "harassment": "Harassment",
+        "fake_profile": "Fake profile",
+        "inappropriate_content": "Inappropriate content",
+        "copyright": "Copyright concern",
+        "other": "Something else"
+      }
+    },
+    "block": {
+      "confirm": "Block this person",
+      "done": "Person blocked. Existing contracts stay open.",
+      "notice": "A block is in place. This contract stays open so the work and payment can be resolved. Contact support if you need help.",
+      "list": "Blocked people",
+      "unblock": "Unblock",
+      "empty": "You haven't blocked anyone."
+    },
+    "support": "Contact support",
+    "guidelines": {
+      "title": "Community guidelines",
+      "intro": "Keep work honest, communicate respectfully and use SecurePay for payments.",
+      "prohibited": "Work we don't allow",
+      "body": "Academic cheating, fake reviews or followers, account selling, adult content, MLM schemes, pay-to-apply jobs and illegal work are not allowed on GigWura.",
+      "reporting": "Report a profile, service, job, message or review if something looks wrong. Our team reviews reports and keeps the reporter's identity private.",
+      "payments": "Never share your MoMo PIN or pay a release fee. Use SecurePay so your payment stays linked to the contract."
+    },
+    "party": {
+      "freelancer": "the freelancer",
+      "client": "the client"
+    }
   }
 }
