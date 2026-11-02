@@ -124,7 +124,7 @@ it("uses the canonical dispute state and tolerates malformed preference JSON", a
         userId,
         "dispute_update",
         { state: "decided" },
-        { sms: true },
+        { sms: true, email: false },
       );
       expect(
         await tx
@@ -136,7 +136,13 @@ it("uses the canonical dispute state and tolerates malformed preference JSON", a
         .update(users)
         .set({ notificationPrefs: "invalid preferences" })
         .where(eq(users.id, userId));
-      await notify(tx, userId, "milestone_funded", {}, { sms: true });
+      await notify(
+        tx,
+        userId,
+        "milestone_funded",
+        {},
+        { sms: true, email: false },
+      );
       expect(
         await tx
           .select()
@@ -164,17 +170,15 @@ it("concurrent drainers send a test email once and redact its recipient", async 
 
 it("enforces the global SMS cap across concurrent workers and stores only a phone hash", async () => {
   // Seed 299 reservations; platform defaults permit 300 per UTC day.
-  await db
-    .insert(smsLog)
-    .values(
-      Array.from({ length: 299 }, () => ({
-        toHash: marker,
-        template: "test",
-        provider: "console",
-        status: "sent",
-        createdAt: now,
-      })),
-    );
+  await db.insert(smsLog).values(
+    Array.from({ length: 299 }, () => ({
+      toHash: marker,
+      template: "test",
+      provider: "console",
+      status: "sent",
+      createdAt: now,
+    })),
+  );
   const rows = await db
     .insert(notificationOutbox)
     .values(
@@ -197,7 +201,7 @@ it("enforces the global SMS cap across concurrent workers and stores only a phon
     drainOutbox(smsOptions),
   ]);
   expect(results.reduce((total, r) => total + r.sent, 0)).toBe(1);
-  expect(results.reduce((total, r) => total + r.deferred, 0)).toBe(1);
+  expect(results.reduce((total, r) => total + r.skipped, 0)).toBe(1);
   const sent = await db
     .select()
     .from(smsLog)
@@ -214,9 +218,7 @@ it("enforces the global SMS cap across concurrent workers and stores only a phon
         rows.map((r) => r.id),
       ),
     );
-  expect(
-    pending.find((r) => r.status === "pending")?.sendAfter.toISOString(),
-  ).toBe("2001-01-02T00:00:00.000Z");
+  expect(pending.filter((r) => r.status === "skipped")).toHaveLength(1);
 });
 
 it("rechecks preferences immediately before delivery", async () => {
@@ -230,4 +232,102 @@ it("rechecks preferences immediately before delivery", async () => {
     .where(eq(users.id, userId));
   expect((await drainOutbox(options)).skipped).toBe(1);
   expect(lines.some((line) => line.includes(row!.id))).toBe(false);
+});
+
+it("mandatory email preferences cannot disable account and payout-failure notices", async () => {
+  const rollback = new Error("rollback");
+  await expect(
+    db.transaction(async (tx) => {
+      await tx
+        .update(users)
+        .set({
+          notificationPrefs: {
+            email: { account_status: false, payout_failed: false },
+            sms: { money_events: true },
+          },
+        })
+        .where(eq(users.id, userId));
+      await notify(tx, userId, "account_status", {
+        state: "export_ready",
+        requestId: marker,
+      });
+      await notify(tx, userId, "payout_failed", {}, { sms: true });
+      const rows = await tx
+        .select()
+        .from(notificationOutbox)
+        .where(eq(notificationOutbox.userId, userId));
+      expect(
+        rows
+          .filter((r) => r.status === "pending")
+          .map((r) => [r.template, r.channel]),
+      ).toEqual(
+        expect.arrayContaining([
+          ["account_status", "email"],
+          ["payout_failed", "email"],
+          ["payout_failed", "sms"],
+        ]),
+      );
+      const [notice] = await tx
+        .select()
+        .from(notifications)
+        .where(eq(notifications.href, `/settings/privacy?requestId=${marker}`));
+      expect(notice?.params).toMatchObject({
+        status: "export_ready",
+        requestId: marker,
+      });
+      throw rollback;
+    }),
+  ).rejects.toBe(rollback);
+});
+it("recovers abandoned claims and retries failures at 5m, 30m, 2h before terminal failure", async () => {
+  const [row] = await db
+    .insert(notificationOutbox)
+    .values({
+      userId,
+      channel: "email",
+      template: "recover",
+      status: "sending",
+      lockedAt: new Date(now.getTime() - 660000),
+      sendAfter: now,
+    })
+    .returning();
+  const retryClock = { value: new Date(now) };
+  const failures = {
+    ...options,
+    clock: { now: () => retryClock.value },
+    adapters: {
+      ...options.adapters,
+      email: {
+        name: "console" as const,
+        send() {
+          return Promise.reject(new Error("provider failed"));
+        },
+      },
+    },
+    templates: new Map([
+      ["recover", () => ({ subject: "Recover", text: "Retry" })],
+    ]),
+  };
+  for (const [index, delay] of [300000, 1800000, 7200000].entries()) {
+    expect((await drainOutbox(failures)).retried).toBe(1);
+    const [pending] = await db
+      .select()
+      .from(notificationOutbox)
+      .where(eq(notificationOutbox.id, row!.id));
+    expect(pending?.attempts).toBe(index + 1);
+    expect(pending?.sendAfter.getTime()).toBe(
+      retryClock.value.getTime() + delay,
+    );
+    retryClock.value = pending!.sendAfter;
+  }
+  expect((await drainOutbox(failures)).failed).toBe(1);
+  const [failed] = await db
+    .select()
+    .from(notificationOutbox)
+    .where(eq(notificationOutbox.id, row!.id));
+  expect(failed).toMatchObject({
+    status: "failed",
+    attempts: 4,
+    lastError: "delivery_failed",
+  });
 });
