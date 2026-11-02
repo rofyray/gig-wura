@@ -36,6 +36,13 @@
       "when": 1793643572678,
       "tag": "20261102181936_lead_w1_contract_extensions",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793643917420,
+      "tag": "20261102182519_lead_data_rights_and_credentials",
+      "breakpoints": true
     }
   ]
 }
