@@ -3,7 +3,7 @@ import { z } from "zod";
 import { cookies } from "next/headers";
 import {
   AUTH_CONTINUATION_COOKIE,
-  safeServiceContinuation,
+  safeAuthContinuation,
 } from "@/components/auth/continuation";
 import { containsContactInfo } from "@gigwura/server/users/validation";
 import { action, serviceAction } from "@/lib/action";
@@ -64,7 +64,7 @@ export async function checkProfileText(input: unknown) {
 
 /** Pre-auth bounded return intent. No account or application state is changed. */
 export async function rememberAuthContinuation(input: unknown) {
-  const next = safeServiceContinuation(input);
+  const next = safeAuthContinuation(input);
   if (!next) return { ok: false as const, errorKey: "errors.validation" };
   (await cookies()).set(AUTH_CONTINUATION_COOKIE, next, {
     httpOnly: true,

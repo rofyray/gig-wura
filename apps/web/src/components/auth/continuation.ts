@@ -1,10 +1,15 @@
 export const AUTH_CONTINUATION_COOKIE = "gw-auth-next";
-/** Only service detail URLs may survive authentication; never accept an origin or arbitrary path. */
-export function safeServiceContinuation(input: unknown): string | null {
+/** Preserve only known checkout and concierge destinations across authentication. */
+export function safeAuthContinuation(input: unknown): string | null {
   if (typeof input !== "string" || input.length > 240) return null;
   const match =
     /^\/s\/([a-z0-9]+(?:-[a-z0-9]+)*)(?:\?tier=(basic|standard|premium))?$/.exec(
       input,
     );
-  return match ? input : null;
+  if (match?.[0] === input) return input;
+  const concierge =
+    /^\/concierge\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.exec(
+      input,
+    );
+  return concierge?.[0] === input ? input : null;
 }

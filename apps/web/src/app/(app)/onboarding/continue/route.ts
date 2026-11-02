@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { loadOnboarding } from "@/components/onboarding/load";
 import {
   AUTH_CONTINUATION_COOKIE,
-  safeServiceContinuation,
+  safeAuthContinuation,
 } from "@/components/auth/continuation";
 /** Re-check persisted completion after authentication, including OAuth, before using a return destination. */
 export async function GET(request: NextRequest) {
@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
       freelancer.applicationStatus === "changes_requested"
         ? "/onboarding/freelancer"
         : "/onboarding/status";
-  const next = safeServiceContinuation(
+  const next = safeAuthContinuation(
     request.cookies.get(AUTH_CONTINUATION_COOKIE)?.value,
   );
   const response = new NextResponse(null, {
