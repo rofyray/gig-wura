@@ -1674,7 +1674,8 @@
       "failed": "The payment didn't go through. No money was taken.",
       "abandoned": "The payment wasn't completed. You can try again any time.",
       "mismatch": "We received a payment that doesn't match this milestone. Our team is checking it and will contact you.",
-      "duplicate": "This milestone was already paid. Any extra payment will be refunded to you."
+      "duplicate": "This milestone was already paid. Any extra payment will be refunded to you.",
+      "providerDown": "The payment service is unavailable right now. Try again in a little while."
     },
     "payout": {
       "minimum": "You need at least {amount} available to withdraw.",
@@ -1688,7 +1689,8 @@
     "kyc": {
       "invalidNumber": "That Ghana Card number doesn't look right.",
       "tooManyAttempts": "You've used today's tries. Our team will review your check.",
-      "duplicate": "This Ghana Card is already linked to another GigWura account. Our team will review it."
+      "duplicate": "This Ghana Card is already linked to another GigWura account. Our team will review it.",
+      "providerDown": "The ID service is unavailable right now. Try again in a little while."
     },
     "proposal": {
       "allowanceUsed": "You've used this month's proposals. They reset on {date}.",
@@ -1708,6 +1710,9 @@
     },
     "otp": {
       "required": "Enter the code we sent you to continue."
+    },
+    "application": {
+      "verifyFirst": "Verify your identity before submitting your application."
     }
   },
   "email": {

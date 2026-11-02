@@ -31,7 +31,10 @@ const experience = z
     message: "End date precedes start",
   });
 export const freelancerProfileDraftSchema = z.strictObject({
-  handle: z.string().regex(/^[a-z0-9-]{3,30}$/),
+  handle: z
+    .string()
+    .regex(/^[a-z0-9-]{3,30}$/)
+    .refine((value) => !value.startsWith("draft-")),
   headline: z.string().max(70),
   bio: z.string().max(1200),
   region: z.enum(ghana_region).optional(),
