@@ -14,6 +14,7 @@ export type { KycProvider, KycResult } from "./types";
 const service = createKycService();
 export const {
   startVerification,
+  abandonVerification,
   markSubmitted,
   applyKycResult,
   getMyVerificationStatus,

@@ -11,6 +11,7 @@ import {
   safetyEvents,
   scheduledTasks,
   auditLogs,
+  credentials,
   type Transaction,
 } from "@gigwura/db";
 import { localClients } from "../../../../supabase/tests/rls/harness";
@@ -302,8 +303,13 @@ it("polls late results and moves an unresolved 24-hour check to manual review", 
     const [task] = await tx
       .select()
       .from(scheduledTasks)
-      .where(eq(scheduledTasks.refId, session.verificationId));
-    await api.retryPoll(task, tx);
+      .where(
+        and(
+          eq(scheduledTasks.refId, session.verificationId),
+          eq(scheduledTasks.status, "pending"),
+        ),
+      );
+    await api.retryPoll(task!, tx);
     expect((await api.getMyVerificationStatus(actor.id)).status).toBe(
       "verified",
     );
@@ -316,18 +322,28 @@ it("polls late results and moves an unresolved 24-hour check to manual review", 
     const [pending] = await tx
       .select()
       .from(scheduledTasks)
-      .where(eq(scheduledTasks.refId, late.session.verificationId));
-    await late.api.retryPoll(pending, tx);
+      .where(
+        and(
+          eq(scheduledTasks.refId, late.session.verificationId),
+          eq(scheduledTasks.status, "pending"),
+        ),
+      );
+    await late.api.retryPoll(pending!, tx);
     expect(
       (
         await tx
           .select()
           .from(scheduledTasks)
-          .where(eq(scheduledTasks.refId, late.session.verificationId))
+          .where(
+            and(
+              eq(scheduledTasks.refId, late.session.verificationId),
+              eq(scheduledTasks.status, "pending"),
+            ),
+          )
       ).length,
     ).toBe(2);
     now = new Date(now.getTime() + 86_400_001);
-    await late.api.retryPoll(pending, tx);
+    await late.api.retryPoll(pending!, tx);
     expect((await late.api.getMyVerificationStatus(late.actor.id)).status).toBe(
       "manual_review",
     );
@@ -613,3 +629,296 @@ it("records a bounded operational outage without provider payloads and deduplica
     expect(rows).toHaveLength(1);
     expect(rows[0]?.detail).toEqual({ provider: "smileid", reason: "wallet" });
   }));
+it("makes abandoned capture retryable without charging a failed attempt and ignores late callbacks", () =>
+  inTest(async (tx) => {
+    const { api, session, result, actor } = await begin(tx);
+    await expect(
+      api.abandonVerification(actors[1]!.id, session.verificationId),
+    ).rejects.toThrow("FORBIDDEN");
+    expect(
+      await api.abandonVerification(actor.id, session.verificationId),
+    ).toEqual({ status: "expired" });
+    const next = await api.startVerification(actor.id, input());
+    expect(next.verificationId).not.toBe(session.verificationId);
+    expect(await api.applyKycResult(result)).toEqual({ status: "expired" });
+    expect((await api.getMyVerificationStatus(actor.id)).status).toBe(
+      "initiated",
+    );
+    expect(
+      (await api.getMyVerificationStatus(actor.id)).attemptsRemaining,
+    ).toBe(3);
+    await api.markSubmitted(
+      actor.id,
+      next.verificationId,
+      `mock_${next.verificationId}`,
+    );
+    expect(
+      await api.abandonVerification(actor.id, next.verificationId),
+    ).toEqual({ status: "pending" });
+  }));
+it("durably expires an initiated capture at token TTL and rejects its late submission", () =>
+  inTest(async (tx) => {
+    const { api, session, actor, result } = await begin(tx);
+    const [task] = await tx
+      .select()
+      .from(scheduledTasks)
+      .where(
+        eq(
+          scheduledTasks.dedupeKey,
+          `kyc_retry_poll:${session.verificationId}:0`,
+        ),
+      );
+    expect(task?.runAt.getTime()).toBe(now.getTime() + 900000);
+    now = new Date(now.getTime() + 900001);
+    await api.retryPoll(task!, tx);
+    expect(
+      await api.markSubmitted(
+        actor.id,
+        session.verificationId,
+        result.providerJobId,
+      ),
+    ).toEqual({ status: "expired" });
+    expect(await api.applyKycResult(result)).toEqual({ status: "expired" });
+    expect(
+      (await api.getMyVerificationStatus(actor.id)).attemptsRemaining,
+    ).toBe(3);
+    expect(await api.startVerification(actor.id, input())).toHaveProperty(
+      "token",
+    );
+  }));
+it("recovers stale capture even before a late worker runs, including admin reset", () =>
+  inTest(async (tx) => {
+    const first = await begin(tx);
+    now = new Date(now.getTime() + 25 * 3600000);
+    const resumed = await first.api.startVerification(first.actor.id, input());
+    const [old] = await tx
+      .select()
+      .from(kycVerifications)
+      .where(eq(kycVerifications.id, first.session.verificationId));
+    expect(old?.status).toBe("expired");
+    now = new Date(now.getTime() + 25 * 3600000);
+    await first.api.resetAttempts(
+      actors[3]!.id,
+      first.actor.id,
+      "Capture expired before submission",
+    );
+    const [second] = await tx
+      .select()
+      .from(kycVerifications)
+      .where(eq(kycVerifications.id, resumed.verificationId));
+    expect(second?.status).toBe("expired");
+    expect(
+      await first.api.startVerification(first.actor.id, input()),
+    ).toHaveProperty("token");
+  }));
+it("continues signed result, timeout and credential expiry for suspended users without restoring access", () =>
+  inTest(async (tx) => {
+    const first = await begin(tx),
+      second = await begin(tx, 6, actors[1]);
+    await first.api.markSubmitted(
+      first.actor.id,
+      first.session.verificationId,
+      first.result.providerJobId,
+    );
+    await second.api.markSubmitted(
+      second.actor.id,
+      second.session.verificationId,
+      second.result.providerJobId,
+    );
+    const credentialApi = createCredentialService({
+      db: tx,
+      clock: time,
+      requireModerator: () => Promise.resolve(["moderation"]),
+    });
+    const credential = await credentialApi.submitCredential(first.actor.id, {
+      body: "ICAG",
+      memberNumber: "fixture-member",
+      claimsPractisingLicence: true,
+    });
+    await credentialApi.reviewCredential(actors[3]!.id, credential.id, {
+      status: "verified",
+      expiresAt: new Date(now.getTime() + 60000),
+      practisingConfirmed: true,
+      note: "Local regression",
+    });
+    await tx
+      .update(users)
+      .set({ status: "suspended" })
+      .where(inArray(users.id, [first.actor.id, second.actor.id]));
+    await tx
+      .update(freelancerProfiles)
+      .set({ published: false })
+      .where(
+        inArray(freelancerProfiles.userId, [first.actor.id, second.actor.id]),
+      );
+    const raw = Buffer.from(JSON.stringify(first.result));
+    await first.api.processWebhook(
+      new Headers({ "x-mock-signature": signMockResult(raw, secret) }),
+      raw,
+    );
+    expect(await first.api.hasBadge(first.actor.id, "verified_id")).toBe(false);
+    await expect(
+      first.api.assertVerifiedForPayout(first.actor.id),
+    ).rejects.toThrow("PAYOUT_ON_HOLD");
+    await expect(
+      first.api.getMyVerificationStatus(first.actor.id),
+    ).rejects.toThrow("SUSPENDED");
+    now = new Date(now.getTime() + 25 * 3600000);
+    const [poll] = await tx
+      .select()
+      .from(scheduledTasks)
+      .where(
+        eq(
+          scheduledTasks.dedupeKey,
+          `kyc_retry_poll:${second.session.verificationId}:1`,
+        ),
+      );
+    const [expiry] = await tx
+      .select()
+      .from(scheduledTasks)
+      .where(
+        eq(scheduledTasks.dedupeKey, `expire_credentials:${credential.id}:1`),
+      );
+    await second.api.retryPoll(poll!, tx);
+    await credentialApi.expireCredential(expiry!, tx);
+    const [profile] = await tx
+      .select()
+      .from(freelancerProfiles)
+      .where(eq(freelancerProfiles.userId, first.actor.id));
+    expect(profile?.published).toBe(false);
+    expect(profile?.kycStatus).toBe("verified");
+    const [pendingProfile] = await tx
+      .select()
+      .from(freelancerProfiles)
+      .where(eq(freelancerProfiles.userId, second.actor.id));
+    expect(pendingProfile?.kycStatus).toBe("manual_review");
+    expect(pendingProfile?.published).toBe(false);
+    const [stored] = await tx
+      .select()
+      .from(credentials)
+      .where(eq(credentials.id, credential.id));
+    expect(stored?.status).toBe("expired");
+    await tx
+      .update(users)
+      .set({ status: "active" })
+      .where(eq(users.id, first.actor.id));
+    expect(await first.api.hasBadge(first.actor.id, "icag_practising")).toBe(
+      false,
+    );
+  }));
+it("writes webhook_signature_failed for malformed Unicode Smile signature over the HTTP handler", () =>
+  inTest(async (tx) => {
+    const { createKycWebhookHandler } = await import("./http"),
+      { createSmileIdProvider } = await import("./providers");
+    const driver = createSmileIdProvider({ partnerId: "123", apiKey: secret });
+    const api = service(tx, driver);
+    const handler = createKycWebhookHandler({
+      process: api.processWebhook,
+      signatureFailure: async () => {
+        await tx.insert(safetyEvents).values({
+          type: "webhook_signature_failed",
+          userId: actors[0]!.id,
+          detail: { provider: "smileid" },
+        });
+      },
+    });
+    const response = await handler(
+      new Request("https://example.test/api/webhooks/smileid", {
+        method: "POST",
+        headers: {
+          "Response-Timestamp": new Date().toISOString(),
+          "Response-Signature": "é".repeat(44),
+        },
+        body: "{}",
+      }),
+    );
+    expect(response.status).toBe(401);
+    expect(
+      await tx
+        .select()
+        .from(safetyEvents)
+        .where(
+          and(
+            eq(safetyEvents.userId, actors[0]!.id),
+            eq(safetyEvents.type, "webhook_signature_failed"),
+          ),
+        ),
+    ).toHaveLength(1);
+  }));
+it("serializes capture abandonment against submission so late results cannot resurrect an abandoned session", async () => {
+  now = new Date();
+  const actor = actors[2]!,
+    verificationIds: string[] = [];
+  await db
+    .update(users)
+    .set({
+      displayName: "Amina Fatou Clearwater",
+      isFreelancer: true,
+      activeMode: "freelancer",
+    })
+    .where(eq(users.id, actor.id));
+  await db
+    .insert(freelancerProfiles)
+    .values({ userId: actor.id, handle: `race-${actor.id.slice(0, 12)}` });
+  const driver = createMockProvider(secret);
+  const runtime = <T>(
+    run: (api: ReturnType<typeof createKycService>) => Promise<T>,
+  ) =>
+    db.transaction(async (tx) => {
+      await tx.execute(sql`set local role service_role`);
+      return run(service(tx, driver));
+    });
+  try {
+    const session = await runtime((api) =>
+      api.startVerification(actor.id, input()),
+    );
+    verificationIds.push(session.verificationId);
+    const result = mockResult({
+      ...input(),
+      verificationId: session.verificationId,
+    });
+    await Promise.all([
+      runtime((api) =>
+        api.abandonVerification(actor.id, session.verificationId),
+      ),
+      runtime((api) =>
+        api.markSubmitted(
+          actor.id,
+          session.verificationId,
+          result.providerJobId,
+        ),
+      ),
+    ]);
+    const [row] = await db
+      .select()
+      .from(kycVerifications)
+      .where(eq(kycVerifications.id, session.verificationId));
+    expect(["expired", "pending"]).toContain(row?.status);
+    const after = await runtime((api) => api.applyKycResult(result));
+    expect(after.status).toBe(
+      row?.status === "expired" ? "expired" : "verified",
+    );
+    if (row?.status === "expired") {
+      const retry = await runtime((api) =>
+        api.startVerification(actor.id, input()),
+      );
+      verificationIds.push(retry.verificationId);
+      await runtime((api) => api.applyKycResult(result));
+      expect(
+        (await runtime((api) => api.getMyVerificationStatus(actor.id))).status,
+      ).toBe("initiated");
+    }
+  } finally {
+    await db.delete(notifications).where(eq(notifications.userId, actor.id));
+    if (verificationIds.length)
+      await db
+        .delete(scheduledTasks)
+        .where(inArray(scheduledTasks.refId, verificationIds));
+    await db
+      .delete(kycVerifications)
+      .where(eq(kycVerifications.userId, actor.id));
+    await db
+      .delete(freelancerProfiles)
+      .where(eq(freelancerProfiles.userId, actor.id));
+  }
+});

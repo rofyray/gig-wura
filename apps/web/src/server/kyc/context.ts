@@ -6,7 +6,7 @@ import {
   createKycService,
   createCredentialService,
 } from "@gigwura/server/kyc/index";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createAdminClient } from "../../lib/supabase/admin";
 import { moderationScopes } from "@gigwura/server/kyc/access";
 
 async function requireModerator(adminId: string) {

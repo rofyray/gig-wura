@@ -6,13 +6,15 @@ import { createLogger } from "../log";
 import { KycSignatureError } from "./providers";
 import { createKycService } from "./service";
 
+class KycBodyTooLargeError extends Error {}
+
 export async function readBoundedBody(
   request: Request,
   limit = 262144,
 ): Promise<Buffer> {
   const declared = Number(request.headers.get("content-length"));
   if (Number.isFinite(declared) && declared > limit)
-    throw new RangeError("Request too large");
+    throw new KycBodyTooLargeError("Request too large");
   const reader = request.body?.getReader();
   if (!reader) return Buffer.alloc(0);
   const parts: Uint8Array[] = [];
@@ -24,7 +26,7 @@ export async function readBoundedBody(
       length += value.byteLength;
       if (length > limit) {
         await reader.cancel();
-        throw new RangeError("Request too large");
+        throw new KycBodyTooLargeError("Request too large");
       }
       parts.push(value);
     }
@@ -56,7 +58,7 @@ export function createKycWebhookHandler(deps: {
         }
         return Response.json({ errorKey: "errors.forbidden" }, { status: 401 });
       }
-      if (error instanceof RangeError)
+      if (error instanceof KycBodyTooLargeError)
         return Response.json(
           { errorKey: "errors.validation" },
           { status: 413 },

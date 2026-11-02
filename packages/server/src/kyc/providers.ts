@@ -114,12 +114,15 @@ export function verifySmileSignature(
     Math.abs(now - parsed) > 300_000
   )
     return false;
+  if (!/^[A-Za-z0-9+/]{43}=$/.test(supplied)) return false;
+  const received = Buffer.from(supplied, "base64");
   const expected = createHmac("sha256", apiKey)
     .update(timestamp + partnerId + "sid_request")
-    .digest("base64");
+    .digest();
   return (
-    supplied.length === expected.length &&
-    timingSafeEqual(Buffer.from(supplied), Buffer.from(expected))
+    received.length === expected.length &&
+    received.toString("base64") === supplied &&
+    timingSafeEqual(received, expected)
   );
 }
 export function createSmileIdProvider(config: {

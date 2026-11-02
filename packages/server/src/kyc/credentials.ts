@@ -17,7 +17,12 @@ import { DomainError } from "@gigwura/shared/errors";
 import { clock } from "../clock";
 import { notify } from "../notify/outbox";
 import { enqueueTask, type Task } from "../scheduler/queue";
-import { readBadges, requireFreelancer, denyModerator } from "./access";
+import {
+  readBadges,
+  requireFreelancer,
+  lockFreelancer,
+  denyModerator,
+} from "./access";
 import type { KycDependencies } from "./service";
 
 export const submitCredentialSchema = z
@@ -81,7 +86,7 @@ export function createCredentialService(options: KycDependencies = {}) {
     time = options.clock ?? clock,
     moderator = options.requireModerator ?? denyModerator;
   async function refreshBadges(tx: Transaction, userId: string) {
-    const { profile } = await requireFreelancer(tx, userId);
+    const { profile } = await lockFreelancer(tx, userId);
     const rows = await tx
       .select()
       .from(credentials)
@@ -156,7 +161,7 @@ export function createCredentialService(options: KycDependencies = {}) {
         .from(credentials)
         .where(eq(credentials.id, id));
       if (!found) throw new DomainError("FORBIDDEN");
-      await requireFreelancer(tx, found.userId);
+      const { user } = await lockFreelancer(tx, found.userId);
       const [row] = await tx
         .select()
         .from(credentials)
@@ -196,11 +201,12 @@ export function createCredentialService(options: KycDependencies = {}) {
         after: { status: decision.status },
         reason: decision.note,
       });
-      await notify(tx, row.userId, "credential_result", {
-        result: decision.status,
-        body: row.body,
-        credentialId: row.id,
-      });
+      if (user.status !== "deleted")
+        await notify(tx, row.userId, "credential_result", {
+          result: decision.status,
+          body: row.body,
+          credentialId: row.id,
+        });
       if (decision.status === "verified") {
         await enqueueTask(
           tx,
@@ -225,7 +231,7 @@ export function createCredentialService(options: KycDependencies = {}) {
       .from(credentials)
       .where(eq(credentials.id, task.refId));
     if (!found || found.status !== "verified" || !found.expiresAt) return;
-    await requireFreelancer(tx, found.userId);
+    const { user } = await lockFreelancer(tx, found.userId);
     const [row] = await tx
       .select()
       .from(credentials)
@@ -238,11 +244,12 @@ export function createCredentialService(options: KycDependencies = {}) {
         .set({ status: "expired" })
         .where(eq(credentials.id, row.id));
       await refreshBadges(tx, row.userId);
-      await notify(tx, row.userId, "credential_result", {
-        result: "expired",
-        body: row.body,
-        credentialId: row.id,
-      });
+      if (user.status !== "deleted")
+        await notify(tx, row.userId, "credential_result", {
+          result: "expired",
+          body: row.body,
+          credentialId: row.id,
+        });
     } else if (
       row.expiresAt.getTime() - time.now().getTime() <=
       30 * 86_400_000
@@ -260,12 +267,13 @@ export function createCredentialService(options: KycDependencies = {}) {
         )
         .limit(1);
       if (alreadyWarned) return;
-      await notify(tx, row.userId, "credential_expiring", {
-        body: row.body,
-        date: row.expiresAt.toISOString().slice(0, 10),
-        credentialId: row.id,
-        expiresAt: row.expiresAt.toISOString(),
-      });
+      if (user.status !== "deleted")
+        await notify(tx, row.userId, "credential_expiring", {
+          body: row.body,
+          date: row.expiresAt.toISOString().slice(0, 10),
+          credentialId: row.id,
+          expiresAt: row.expiresAt.toISOString(),
+        });
     }
   }
   return { submitCredential, reviewCredential, expireCredential };

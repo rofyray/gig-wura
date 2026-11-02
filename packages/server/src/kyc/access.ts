@@ -4,20 +4,14 @@ import { users, freelancerProfiles, type Transaction } from "@gigwura/db";
 import { DomainError } from "@gigwura/shared/errors";
 import { z } from "zod";
 
-export async function requireFreelancer(
-  tx: Transaction,
-  userId: string,
-  mode = false,
-) {
+/** Serialize internal reconciliation without treating suspension as a worker failure. */
+export async function lockFreelancer(tx: Transaction, userId: string) {
   const [user] = await tx
     .select()
     .from(users)
     .where(eq(users.id, userId))
     .for("update");
   if (!user) throw new DomainError("UNAUTHENTICATED");
-  if (user.status !== "active") throw new DomainError("SUSPENDED");
-  if (!user.isFreelancer || (mode && user.activeMode !== "freelancer"))
-    throw new DomainError("FORBIDDEN");
   const [profile] = await tx
     .select()
     .from(freelancerProfiles)
@@ -26,6 +20,21 @@ export async function requireFreelancer(
   if (!profile) throw new DomainError("FORBIDDEN");
   return { user, profile };
 }
+export async function requireFreelancer(
+  tx: Transaction,
+  userId: string,
+  mode = false,
+) {
+  const identity = await lockFreelancer(tx, userId);
+  if (identity.user.status !== "active") throw new DomainError("SUSPENDED");
+  if (
+    !identity.user.isFreelancer ||
+    (mode && identity.user.activeMode !== "freelancer")
+  )
+    throw new DomainError("FORBIDDEN");
+  return identity;
+}
+
 export const badgeSchema = z.object({
   type: z.string(),
   granted_at: z.string(),

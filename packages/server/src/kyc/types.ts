@@ -44,7 +44,13 @@ export interface KycChecks {
   liveness_passed?: boolean;
   name_match?: "exact" | "partial" | "none";
   attempt_counted: boolean;
-  reason?: KycReason | "duplicate_id" | "timeout" | "provider_session_failed";
+  reason?:
+    | KycReason
+    | "duplicate_id"
+    | "timeout"
+    | "provider_session_failed"
+    | "capture_abandoned"
+    | "capture_expired";
 }
 export interface MappedResult {
   status: KycStatus;

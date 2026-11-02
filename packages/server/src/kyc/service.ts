@@ -24,12 +24,15 @@ import { resultSchema, mapKycResult } from "./results";
 import { getKycProvider } from "./providers";
 import {
   requireFreelancer,
+  lockFreelancer,
   readBadges,
   denyModerator,
   type ModeratorGuard,
 } from "./access";
 import type { KycProvider, KycResult, MappedResult } from "./types";
 import { writeBadgeSnapshots } from "./credentials";
+
+const captureTtlMs = 15 * 60_000;
 
 const name = z
   .string()
@@ -85,6 +88,70 @@ export function createKycService(options: KycDependencies = {}) {
       );
     return row?.count ?? 0;
   }
+  async function expireCapture(
+    tx: Transaction,
+    row: typeof kycVerifications.$inferSelect,
+    reason: "capture_abandoned" | "capture_expired",
+  ) {
+    if (row.status !== "initiated") return { status: row.status };
+    await tx
+      .update(kycVerifications)
+      .set({
+        status: "expired",
+        completedAt: time.now(),
+        resultCode: reason,
+        checks: { attempt_counted: false, reason },
+      })
+      .where(eq(kycVerifications.id, row.id));
+    await tx
+      .update(freelancerProfiles)
+      .set({ kycStatus: "expired", kycVerifiedAt: null })
+      .where(eq(freelancerProfiles.userId, row.userId));
+    await cancelTasks(tx, "kyc_retry_poll", row.id);
+    return { status: "expired" as const };
+  }
+  async function expireStaleCapture(
+    tx: Transaction,
+    userId: string,
+    status: string,
+  ) {
+    if (status !== "initiated") return status;
+    const [row] = await tx
+      .select()
+      .from(kycVerifications)
+      .where(
+        and(
+          eq(kycVerifications.userId, userId),
+          eq(kycVerifications.status, "initiated"),
+        ),
+      )
+      .orderBy(desc(kycVerifications.createdAt), desc(kycVerifications.id))
+      .limit(1)
+      .for("update");
+    if (row && time.now().getTime() - row.createdAt.getTime() >= captureTtlMs)
+      return (await expireCapture(tx, row, "capture_expired")).status;
+    return status;
+  }
+  async function abandonVerification(userId: string, verificationId: string) {
+    if (!z.uuid().safeParse(verificationId).success)
+      throw new DomainError("VALIDATION");
+    return db().transaction(async (tx) => {
+      await requireFreelancer(tx, userId);
+      const [row] = await tx
+        .select()
+        .from(kycVerifications)
+        .where(
+          and(
+            eq(kycVerifications.id, verificationId),
+            eq(kycVerifications.userId, userId),
+          ),
+        )
+        .for("update");
+      if (!row) throw new DomainError("FORBIDDEN");
+      // onClose after submission must not cancel a real provider reconciliation.
+      return expireCapture(tx, row, "capture_abandoned");
+    });
+  }
   async function startVerification(userId: string, rawInput: unknown) {
     const parsed = startVerificationSchema.safeParse(rawInput);
     if (!parsed.success) throw new DomainError("VALIDATION");
@@ -97,9 +164,14 @@ export function createKycService(options: KycDependencies = {}) {
       id = randomUUID();
     const prepared = await db().transaction(async (tx) => {
       const { user, profile } = await requireFreelancer(tx, userId, true);
+      const currentStatus = await expireStaleCapture(
+        tx,
+        userId,
+        profile.kycStatus,
+      );
       if (
         ["verified", "manual_review", "pending", "initiated"].includes(
-          profile.kycStatus,
+          currentStatus,
         )
       )
         throw new DomainError("ILLEGAL_TRANSITION");
@@ -154,6 +226,13 @@ export function createKycService(options: KycDependencies = {}) {
         .update(freelancerProfiles)
         .set({ kycStatus: "initiated", kycVerifiedAt: null })
         .where(eq(freelancerProfiles.userId, userId));
+      await enqueueTask(
+        tx,
+        "kyc_retry_poll",
+        id,
+        new Date(now.getTime() + captureTtlMs),
+        0,
+      );
       return { blocked: false as const, user };
     });
     if (prepared.blocked) throw new DomainError("KYC_ATTEMPTS_EXCEEDED");
@@ -174,7 +253,8 @@ export function createKycService(options: KycDependencies = {}) {
       return { verificationId: id, ...session };
     } catch (error) {
       await db().transaction(async (tx) => {
-        await requireFreelancer(tx, userId);
+        await lockFreelancer(tx, userId);
+        await cancelTasks(tx, "kyc_retry_poll", id);
         const changed = await tx
           .update(kycVerifications)
           .set({
@@ -236,6 +316,9 @@ export function createKycService(options: KycDependencies = {}) {
       )
         throw new DomainError("VALIDATION");
       if (row.status !== "initiated") return { status: row.status };
+      if (time.now().getTime() - row.createdAt.getTime() >= captureTtlMs)
+        return expireCapture(tx, row, "capture_expired");
+      await cancelTasks(tx, "kyc_retry_poll", row.id);
       await tx
         .update(kycVerifications)
         .set({ providerJobId, status: "pending" })
@@ -249,6 +332,7 @@ export function createKycService(options: KycDependencies = {}) {
         "kyc_retry_poll",
         row.id,
         new Date(time.now().getTime() + 600_000),
+        1,
       );
       return { status: "pending" as const };
     });
@@ -259,7 +343,7 @@ export function createKycService(options: KycDependencies = {}) {
     mapped: MappedResult,
     result?: KycResult,
   ) {
-    const { profile } = await requireFreelancer(tx, row.userId);
+    const { user, profile } = await lockFreelancer(tx, row.userId);
     if (mapped.status === "verified") {
       if (!row.idNumberHash) throw new DomainError("VALIDATION");
       await tx.execute(
@@ -342,17 +426,22 @@ export function createKycService(options: KycDependencies = {}) {
         detail: { reason: "spoof" },
       });
     if (terminal) await cancelTasks(tx, "kyc_retry_poll", row.id);
-    else
+    else {
+      if (row.status === "initiated")
+        await cancelTasks(tx, "kyc_retry_poll", row.id);
       await enqueueTask(
         tx,
         "kyc_retry_poll",
         row.id,
         new Date(time.now().getTime() + 600_000),
+        1,
       );
-    await notify(tx, row.userId, "verification_result", {
-      result: mapped.status,
-      messageKey: mapped.messageKey,
-    });
+    }
+    if (user.status !== "deleted")
+      await notify(tx, row.userId, "verification_result", {
+        result: mapped.status,
+        messageKey: mapped.messageKey,
+      });
     return { status: mapped.status };
   }
   async function applyInTransaction(tx: Transaction, raw: KycResult) {
@@ -363,7 +452,7 @@ export function createKycService(options: KycDependencies = {}) {
       .where(eq(kycVerifications.id, result.verificationRef));
     if (!found || found.provider !== provider().name)
       throw new DomainError("FORBIDDEN");
-    const { user } = await requireFreelancer(tx, found.userId);
+    const { user } = await lockFreelancer(tx, found.userId);
     const [row] = await tx
       .select()
       .from(kycVerifications)
@@ -374,6 +463,11 @@ export function createKycService(options: KycDependencies = {}) {
       throw new DomainError("FORBIDDEN");
     if (!["initiated", "pending"].includes(row.status))
       return { status: row.status };
+    if (
+      row.status === "initiated" &&
+      time.now().getTime() - row.createdAt.getTime() >= captureTtlMs
+    )
+      return expireCapture(tx, row, "capture_expired");
     return updateResult(
       tx,
       row,
@@ -501,7 +595,7 @@ export function createKycService(options: KycDependencies = {}) {
         .from(kycVerifications)
         .where(eq(kycVerifications.id, verificationId));
       if (!found) throw new DomainError("FORBIDDEN");
-      await requireFreelancer(tx, found.userId);
+      await lockFreelancer(tx, found.userId);
       const [row] = await tx
         .select()
         .from(kycVerifications)
@@ -553,10 +647,15 @@ export function createKycService(options: KycDependencies = {}) {
     const scopes = await moderator(adminId);
     if (!note.trim() || note.length > 1000) throw new DomainError("VALIDATION");
     await db().transaction(async (tx) => {
-      const { profile } = await requireFreelancer(tx, userId);
+      const { profile } = await lockFreelancer(tx, userId);
+      const currentStatus = await expireStaleCapture(
+        tx,
+        userId,
+        profile.kycStatus,
+      );
       if (
-        profile.kycStatus === "verified" ||
-        ["pending", "initiated"].includes(profile.kycStatus)
+        currentStatus === "verified" ||
+        ["pending", "initiated"].includes(currentStatus)
       )
         throw new DomainError("ILLEGAL_TRANSITION");
       await tx
@@ -591,14 +690,20 @@ export function createKycService(options: KycDependencies = {}) {
       .select()
       .from(kycVerifications)
       .where(eq(kycVerifications.id, task.refId));
-    if (!found || found.status !== "pending") return;
-    await requireFreelancer(tx, found.userId);
+    if (!found || !["initiated", "pending"].includes(found.status)) return;
+    await lockFreelancer(tx, found.userId);
     const [row] = await tx
       .select()
       .from(kycVerifications)
       .where(eq(kycVerifications.id, found.id))
       .for("update");
-    if (!row || row.status !== "pending") return;
+    if (!row) return;
+    if (row.status === "initiated") {
+      if (time.now().getTime() - row.createdAt.getTime() >= captureTtlMs)
+        await expireCapture(tx, row, "capture_expired");
+      return;
+    }
+    if (row.status !== "pending") return;
     if (time.now().getTime() - row.createdAt.getTime() >= 86_400_000) {
       await updateResult(tx, row, {
         status: "manual_review",
@@ -619,7 +724,7 @@ export function createKycService(options: KycDependencies = {}) {
       return;
     }
     const previousSeq = Number(task.dedupeKey.split(":").at(-1));
-    const delay = previousSeq === 0 ? 1_800_000 : 7_200_000;
+    const delay = previousSeq <= 1 ? 1_800_000 : 7_200_000;
     await enqueueTask(
       tx,
       "kyc_retry_poll",
@@ -635,6 +740,7 @@ export function createKycService(options: KycDependencies = {}) {
   }
   return {
     startVerification,
+    abandonVerification,
     markSubmitted,
     applyKycResult,
     processWebhook,
