@@ -1,21 +1,77 @@
-@import "tailwindcss";
+@import "../ui/tokens.css";
+@import "../ui/ui.css";
 :root {
   color-scheme: light;
 }
+* {
+  box-sizing: border-box;
+}
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  color: var(--gw-ink);
+  background: var(--gw-ground);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
 }
-main {
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+button,
+a,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 3px solid var(--gw-ink);
+  outline-offset: 3px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 26px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+h2 {
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+h3 {
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+a {
+  color: inherit;
+}
+svg {
+  flex-shrink: 0;
+}
+main:not(.gw-main) {
   max-width: 48rem;
   padding: 1.5rem;
   margin-inline: auto;
   overflow-wrap: anywhere;
 }
-h1 {
-  font-size: 2rem;
-  line-height: 1.2;
-}
-p {
-  margin-block: 1rem;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
