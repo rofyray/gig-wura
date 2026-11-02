@@ -221,3 +221,123 @@ it("plans media cleanup by actual owner paths and retains contract evidence", ()
     );
     expect(archived?.status).toBe("archived");
   }));
+
+it.each(["deleted", "counterparty"] as const)(
+  "purges deleted chat excerpts while preserving a %s latest preview correctly",
+  (sender) =>
+    rolledBack(async (tx) => {
+      const conversation = crypto.randomUUID(),
+        [a, b] = [uid, other].sort();
+      const latest = sender === "deleted" ? uid : other;
+      const preview =
+        sender === "deleted"
+          ? "Private deleted detail"
+          : "Counterparty keeps this text";
+      await tx.execute(
+        sql`insert into public.conversations(id,kind,user_a,user_b,last_message) values(${conversation}::uuid,'pair',${a}::uuid,${b}::uuid,jsonb_build_object('preview',${preview}::text,'sender_id',${latest}::text,'at',now()))`,
+      );
+      await tx.execute(
+        sql`insert into public.messages(conversation_id,sender_id,body) values(${conversation}::uuid,${uid}::uuid,'Private deleted detail'),(${conversation}::uuid,${other}::uuid,'Counterparty keeps this text')`,
+      );
+      const f = fixture(tx),
+        deletion = await f.service.requestAccountDeletion(uid);
+      if (!deletion.ok) throw new Error("Deletion blocked");
+      f.advance(31);
+      await f.service.purgeAccount(tx, deletion.id);
+      await tx.execute(
+        sql`select set_config('request.jwt.claims',${JSON.stringify({ sub: other, role: "authenticated" })},true)`,
+      );
+      await tx.execute(sql`set local role authenticated`);
+      const [row] = await tx.execute<{
+        last_message: { preview: string } | null;
+      }>(
+        sql`select last_message from public.conversations where id=${conversation}::uuid`,
+      );
+      expect(row?.last_message).toEqual(
+        sender === "deleted"
+          ? null
+          : expect.objectContaining({
+              preview: "Counterparty keeps this text",
+            }),
+      );
+      const messages = await tx.execute<{ sender_id: string; body: string }>(
+        sql`select sender_id,body from public.messages where conversation_id=${conversation}::uuid`,
+      );
+      expect(messages.find((m) => m.sender_id === uid)?.body).toBe("");
+      expect(messages.find((m) => m.sender_id === other)?.body).toBe(
+        "Counterparty keeps this text",
+      );
+      await tx.execute(sql`set local role service_role`);
+    }),
+);
+
+it("anonymizes marketplace projections immediately and removes public listings before delayed purge", () =>
+  rolledBack(async (tx) => {
+    const serviceId = crypto.randomUUID(),
+      jobId = crypto.randomUUID(),
+      otherJob = crypto.randomUUID(),
+      proposalId = crypto.randomUUID(),
+      receiptId = crypto.randomUUID();
+    const snapshot = JSON.stringify({
+      display_name: "Private original name",
+      avatar_path: "private/avatar.webp",
+      handle: "private-person",
+    });
+    await tx.execute(
+      sql`insert into public.services(id,freelancer_id,status,title,category_id,subcategory_id,gallery,tiers,freelancer_snapshot) values(${serviceId}::uuid,${uid}::uuid,'published','Public bookkeeping service','accounting-finance','bookkeeping','[{"path":"fixture/media.webp"}]','[{"key":"basic","name":"Basic","summary":"A scoped package","price_pesewas":5000,"delivery_days":7,"revisions":1,"features":["A report"]}]',${snapshot}::jsonb)`,
+    );
+    await tx.execute(
+      sql`insert into public.jobs(id,client_id,status,title,category_id,subcategory_id,client_snapshot) values(${jobId}::uuid,${uid}::uuid,'open','Public bookkeeping job','accounting-finance','bookkeeping',${snapshot}::jsonb),(${otherJob}::uuid,${other}::uuid,'open','Counterparty job','accounting-finance','bookkeeping','{}')`,
+    );
+    await tx.execute(
+      sql`insert into public.proposals(id,job_id,client_id,freelancer_id,cover_letter,pricing,fee_preview,freelancer_snapshot) values(${proposalId}::uuid,${otherJob}::uuid,${other}::uuid,${uid}::uuid,'A proposal covering bookkeeping requirements for this business.','{}','{}',${snapshot}::jsonb)`,
+    );
+    await tx.execute(
+      sql`insert into public.receipts(id,number,kind,user_id,counterparty_name,lines,total_pesewas) values(${receiptId}::uuid,${`TEST-${receiptId}`},'payment',${uid}::uuid,'Retained counterparty','[]',1234)`,
+    );
+    const f = fixture(tx);
+    expect((await f.service.requestAccountDeletion(uid)).ok).toBe(true);
+    const [service] = await tx.execute<{
+      status: string;
+      freelancer_snapshot: unknown;
+    }>(
+      sql`select status,freelancer_snapshot from public.services where id=${serviceId}::uuid`,
+    );
+    const [job] = await tx.execute<{
+      status: string;
+      client_snapshot: unknown;
+    }>(
+      sql`select status,client_snapshot from public.jobs where id=${jobId}::uuid`,
+    );
+    const [proposal] = await tx.execute<{
+      status: string;
+      freelancer_snapshot: unknown;
+    }>(
+      sql`select status,freelancer_snapshot from public.proposals where id=${proposalId}::uuid`,
+    );
+    const anonymous = { display_name: `Deleted member ${uid.slice(0, 8)}` };
+    expect(service).toEqual({
+      status: "archived",
+      freelancer_snapshot: anonymous,
+    });
+    expect(job).toEqual({ status: "cancelled", client_snapshot: anonymous });
+    expect(proposal).toEqual({
+      status: "withdrawn",
+      freelancer_snapshot: anonymous,
+    });
+    expect(
+      await tx.execute(
+        sql`select 1 from public.receipts where id=${receiptId}::uuid and total_pesewas=1234`,
+      ),
+    ).toHaveLength(1);
+    await tx.execute(sql`set local role anon`);
+    expect(
+      await tx.execute(
+        sql`select id from public.services where id=${serviceId}::uuid`,
+      ),
+    ).toHaveLength(0);
+    expect(
+      await tx.execute(sql`select id from public.jobs where id=${jobId}::uuid`),
+    ).toHaveLength(0);
+    await tx.execute(sql`set local role service_role`);
+  }));

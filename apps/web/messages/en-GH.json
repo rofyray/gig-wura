@@ -395,7 +395,7 @@
       "withEmail": "Use email instead",
       "emailLabel": "Email",
       "passwordLabel": "Password",
-      "passwordHint": "At least 8 characters. A short sentence works well.",
+      "passwordHint": "At least 12 characters. A short sentence works well.",
       "nameLabel": "Your name",
       "terms": "By joining, you agree to our <terms>Terms</terms> and <privacy>Privacy policy</privacy>.",
       "haveAccount": "Already on GigWura? <link>Sign in</link>"
@@ -441,7 +441,7 @@
       "tooManyCodes": "You've asked for a lot of codes. Wait {minutes} minutes and try again.",
       "wrongPassword": "That email and password don't match.",
       "emailInUse": "There's already an account with this email. <link>Sign in instead</link>",
-      "weakPassword": "Use at least 8 characters.",
+      "weakPassword": "Use at least 12 characters.",
       "captcha": "Please confirm you're a person and try again.",
       "googleCancelled": "Google sign-in was cancelled.",
       "suspended": "This account is suspended. See the email we sent you, or <link>contact support</link>."

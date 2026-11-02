@@ -61,6 +61,67 @@ function handleConflict(error: unknown): never {
     throw new DomainError("HANDLE_TAKEN");
   throw error;
 }
+async function assertProfilePublishable(
+  tx: Transaction,
+  user: Pick<typeof users.$inferSelect, "avatarPath">,
+  profile: typeof freelancerProfiles.$inferSelect,
+) {
+  const items = await tx
+    .select({ id: portfolioItems.id })
+    .from(portfolioItems)
+    .where(eq(portfolioItems.userId, profile.userId))
+    .for("share");
+  const completeness = profileCompleteness(
+    { ...profile, avatarPath: user.avatarPath },
+    items.length,
+  );
+  if (!completeness.complete)
+    throw new DomainError("VALIDATION", {
+      missing: completeness.missing.join(","),
+    });
+  if (containsContactInfo(`${profile.headline} ${profile.bio}`))
+    throw new DomainError("VALIDATION");
+}
+/** Restore only a publication hidden by availability, never an unrelated moderation hold. */
+async function applyAvailability(
+  tx: Transaction,
+  userId: string,
+  value: {
+    status: string;
+    return_date?: string | undefined;
+    message?: string | undefined;
+  },
+) {
+  const [profile] = await tx
+    .select()
+    .from(freelancerProfiles)
+    .where(eq(freelancerProfiles.userId, userId))
+    .for("update");
+  const [user] = await tx.select().from(users).where(eq(users.id, userId));
+  if (!profile || !user) throw new DomainError("FORBIDDEN");
+  const application = z
+    .record(z.string(), z.unknown())
+    .parse(profile.application ?? {});
+  const eligible =
+    profile.applicationStatus === "approved" &&
+    user.status === "active" &&
+    application.publication_hold !== true;
+  const availabilityHidden = application.availability_hidden === true;
+  const mayRestore = eligible && (profile.published || availabilityHidden);
+  const published = mayRestore && value.status !== "away";
+  if (published) await assertProfilePublishable(tx, user, profile);
+  await tx
+    .update(freelancerProfiles)
+    .set({
+      availability: value,
+      published,
+      application: {
+        ...application,
+        availability_hidden: value.status === "away" && mayRestore,
+      },
+    })
+    .where(eq(freelancerProfiles.userId, userId));
+}
 export function createUserServices(
   db: Connection = getDatabase(),
   dependencies: { listApplicationAdmins?: () => Promise<string[]> } = {},
@@ -193,7 +254,7 @@ export function createUserServices(
         throw new DomainError("VALIDATION");
       try {
         return await db.transaction(async (tx) => {
-          await owner(tx, userId, "freelancer");
+          const user = await owner(tx, userId, "freelancer");
           const [profile] = await tx
             .select()
             .from(freelancerProfiles)
@@ -206,13 +267,6 @@ export function createUserServices(
             !["draft", "changes_requested"].includes(profile.applicationStatus)
           )
             throw new DomainError("FORBIDDEN");
-          if (
-            profile.applicationStatus === "approved" &&
-            containsContactInfo(
-              `${values.headline ?? profile.headline} ${values.bio ?? profile.bio}`,
-            )
-          )
-            throw new DomainError("VALIDATION");
           const { availability, ...rest } = values;
           await tx
             .update(freelancerProfiles)
@@ -229,6 +283,21 @@ export function createUserServices(
                 : {}),
             })
             .where(eq(freelancerProfiles.userId, userId));
+          const [updated] = await tx
+            .select()
+            .from(freelancerProfiles)
+            .where(eq(freelancerProfiles.userId, userId));
+          if (
+            updated &&
+            ["submitted", "approved"].includes(updated.applicationStatus)
+          )
+            await assertProfilePublishable(tx, user, updated);
+          if (availability)
+            await applyAvailability(tx, userId, {
+              status: availability.status,
+              return_date: availability.returnDate,
+              message: availability.message,
+            });
           await refreshProfileSnapshots(tx, userId);
           return { saved: true };
         });
@@ -306,20 +375,7 @@ export function createUserServices(
           .for("update");
         if (!profile) throw new DomainError("FORBIDDEN");
         assertTransition(profile.applicationStatus, "submitted");
-        const [portfolioCount] = await tx
-          .select({ count: sql<number>`count(*)::int` })
-          .from(portfolioItems)
-          .where(eq(portfolioItems.userId, userId));
-        const completeness = profileCompleteness(
-          { ...profile, avatarPath: user.avatarPath },
-          portfolioCount?.count ?? 0,
-        );
-        if (!completeness.complete)
-          throw new DomainError("VALIDATION", {
-            missing: completeness.missing.join(","),
-          });
-        if (containsContactInfo(`${profile.headline} ${profile.bio}`))
-          throw new DomainError("VALIDATION");
+        await assertProfilePublishable(tx, user, profile);
         const [config] = await tx
           .select({ flags: platformConfig.flags })
           .from(platformConfig)
@@ -336,7 +392,13 @@ export function createUserServices(
           .update(freelancerProfiles)
           .set({
             applicationStatus: "submitted",
-            application: { submitted_at: new Date().toISOString() },
+            application: {
+              submitted_at: new Date().toISOString(),
+              publication_hold:
+                z
+                  .record(z.string(), z.unknown())
+                  .parse(profile.application ?? {}).publication_hold === true,
+            },
           })
           .where(eq(freelancerProfiles.userId, userId));
         if (!dependencies.listApplicationAdmins)
@@ -395,10 +457,18 @@ export function createUserServices(
           !scopes.includes("super")
         )
           throw new DomainError("FORBIDDEN");
+        if (decision.decision === "approved")
+          await assertProfilePublishable(tx, user, profile);
         const at = new Date().toISOString();
         const availability = z
           .object({ status: z.string() })
           .parse(profile.availability);
+        const previousApplication = z
+          .record(z.string(), z.unknown())
+          .parse(profile.application ?? {});
+        const mayPublish =
+          decision.decision === "approved" &&
+          previousApplication.publication_hold !== true;
         const badges = z
           .array(z.object({ type: z.string() }).passthrough())
           .parse(profile.badges);
@@ -412,11 +482,10 @@ export function createUserServices(
           .update(freelancerProfiles)
           .set({
             applicationStatus: decision.decision,
-            published:
-              decision.decision === "approved" &&
-              availability.status !== "away",
+            published: mayPublish && availability.status !== "away",
             badges,
             application: {
+              ...previousApplication,
               submitted_at: z
                 .object({ submitted_at: z.string().optional() })
                 .parse(profile.application).submitted_at,
@@ -424,6 +493,7 @@ export function createUserServices(
               decided_by: adminId,
               reasons: decision.reasons,
               note: decision.note,
+              availability_hidden: mayPublish && availability.status === "away",
             },
           })
           .where(eq(freelancerProfiles.userId, userId));
@@ -463,20 +533,56 @@ export function createUserServices(
       const value = availabilitySchema.parse(input);
       return db.transaction(async (tx) => {
         await owner(tx, userId, "freelancer");
-        await tx
-          .update(freelancerProfiles)
-          .set({
-            availability: {
-              status: value.status,
-              return_date: value.returnDate,
-              message: value.message,
-            },
-          })
-          .where(eq(freelancerProfiles.userId, userId));
+        await applyAvailability(tx, userId, {
+          status: value.status,
+          return_date: value.returnDate,
+          message: value.message,
+        });
         await refreshProfileSnapshots(tx, userId);
       });
     },
   };
+}
+/** Trusted moderation integration: authenticate the operator before calling this helper. */
+export async function setProfilePublication(
+  tx: Transaction,
+  userId: string,
+  publish: boolean,
+) {
+  const [user] = await tx
+    .select()
+    .from(users)
+    .where(eq(users.id, userId))
+    .for("update");
+  const [profile] = await tx
+    .select()
+    .from(freelancerProfiles)
+    .where(eq(freelancerProfiles.userId, userId))
+    .for("update");
+  if (!profile || !user) throw new DomainError("FORBIDDEN");
+  const application = z
+    .record(z.string(), z.unknown())
+    .parse(profile.application ?? {});
+  const away =
+    z.object({ status: z.string() }).parse(profile.availability).status ===
+    "away";
+  if (publish) {
+    if (user.status !== "active" || profile.applicationStatus !== "approved")
+      throw new DomainError("FORBIDDEN");
+    await assertProfilePublishable(tx, user, profile);
+  }
+  await tx
+    .update(freelancerProfiles)
+    .set({
+      published: publish && !away,
+      application: {
+        ...application,
+        publication_hold: !publish,
+        availability_hidden: publish && away,
+      },
+    })
+    .where(eq(freelancerProfiles.userId, userId));
+  await refreshProfileSnapshots(tx, userId);
 }
 /** Keeps the existing public listing projection current; P4 may extend its ranking fields. */
 export async function refreshProfileSnapshots(tx: Transaction, userId: string) {
@@ -497,10 +603,7 @@ export async function resetExpiredAvailability(
     )
     .for("update", { skipLocked: true });
   for (const row of rows) {
-    await tx
-      .update(freelancerProfiles)
-      .set({ availability: { status: "available" } })
-      .where(eq(freelancerProfiles.userId, row.id));
+    await applyAvailability(tx, row.id, { status: "available" });
     await refreshProfileSnapshots(tx, row.id);
     await notify(tx, row.id, "account_status", {
       state: "availability_restored",
