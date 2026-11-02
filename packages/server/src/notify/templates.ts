@@ -84,10 +84,20 @@ export function renderNotification(
 ) {
   const origin = new URL(appUrl);
   if (
-    origin.protocol !== "https:" &&
-    !["localhost", "127.0.0.1"].includes(origin.hostname)
+    (origin.protocol !== "https:" &&
+      !(
+        origin.protocol === "http:" &&
+        ["localhost", "127.0.0.1"].includes(origin.hostname)
+      )) ||
+    origin.username ||
+    origin.password ||
+    origin.pathname !== "/" ||
+    origin.search ||
+    origin.hash
   )
-    throw new Error("Notification URL must use HTTPS");
+    throw new Error(
+      "Notification URL must be an HTTPS origin (HTTP only on localhost)",
+    );
   const values = {
     name: "",
     title: "",

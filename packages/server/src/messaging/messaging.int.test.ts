@@ -406,3 +406,25 @@ it("pages 25 conversations without losing equal or sub-millisecond timestamps", 
   ).toBe(27);
   expect(second.nextCursor).toBeNull();
 });
+it("orders system messages by insertion time inside an older caller transaction", async () => {
+  const conversation = await pair();
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`select now()`);
+    const [later] = await db
+      .insert(messages)
+      .values({
+        conversationId: conversation.id,
+        senderId: a.id,
+        body: "arrived after transaction start",
+        createdAt: sql`clock_timestamp()`,
+      })
+      .returning({ id: messages.id });
+    await postSystemMessage(tx, conversation.id, "offer_sent", {
+      title: "New offer",
+    });
+    const [row] = await tx.execute<{ ordered: boolean }>(
+      sql`select newest.created_at > previous.created_at as ordered from public.conversations c join public.messages newest on newest.id=(c.last_message->>'id')::uuid join public.messages previous on previous.id=${later!.id} where c.id=${conversation.id}`,
+    );
+    expect(row?.ordered).toBe(true);
+  });
+});

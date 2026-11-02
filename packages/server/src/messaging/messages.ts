@@ -104,6 +104,7 @@ export async function sendMessage(
         body: masked.text,
         masked: masked.masked,
         attachments: input.data.attachments,
+        createdAt: sql`clock_timestamp()`,
       })
       .returning();
     await tx
@@ -115,7 +116,7 @@ export async function sendMessage(
           body: masked.text.slice(0, 160),
           createdAt: message!.createdAt.toISOString(),
         },
-        updatedAt: message!.createdAt,
+        updatedAt: sql`(select created_at from public.messages where id=${message!.id})`,
         unread: sql`jsonb_set(${conversations.unread},ARRAY[${recipientId}]::text[],to_jsonb(coalesce((${conversations.unread}->>${recipientId})::int,0)+1))`,
       })
       .where(eq(conversations.id, conversationId));
@@ -157,7 +158,11 @@ export async function postSystemMessage(
   if (!conversation) throw new DomainError("FORBIDDEN");
   const [message] = await tx
     .insert(messages)
-    .values({ conversationId, system: { type, params } })
+    .values({
+      conversationId,
+      system: { type, params },
+      createdAt: sql`clock_timestamp()`,
+    })
     .returning();
   await tx
     .update(conversations)
@@ -167,7 +172,7 @@ export async function postSystemMessage(
         system: { type, params },
         createdAt: message!.createdAt.toISOString(),
       },
-      updatedAt: message!.createdAt,
+      updatedAt: sql`(select created_at from public.messages where id=${message!.id})`,
       unread: sql`jsonb_build_object(${conversation.userA}::text,coalesce((${conversations.unread}->>${conversation.userA})::int,0)+1,${conversation.userB}::text,coalesce((${conversations.unread}->>${conversation.userB})::int,0)+1)`,
     })
     .where(eq(conversations.id, conversationId));

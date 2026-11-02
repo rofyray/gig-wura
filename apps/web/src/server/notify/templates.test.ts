@@ -120,3 +120,19 @@ it("falls back to an actionable update when legacy event details are absent", ()
   expect(result.text).toContain("Open GigWura to see this update.");
   expect(result.text).not.toContain("was sent to .");
 });
+it.each([
+  "https://user:password@gigwura.test",
+  "https://gigwura.test/path",
+  "https://gigwura.test?next=evil",
+  "http://gigwura.test",
+  "file://localhost/",
+])("rejects unsafe configured origins: %s", (origin) => {
+  expect(() =>
+    renderNotification(
+      "message_received",
+      params,
+      (key, values) => t(key as Parameters<typeof t>[0], values),
+      origin,
+    ),
+  ).toThrow();
+});
