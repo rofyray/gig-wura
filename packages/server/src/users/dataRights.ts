@@ -268,7 +268,7 @@ export function createDataRights(deps: {
         sql`update public.messages set body='',attachments='[]' where sender_id=${user.id}::uuid`,
       );
       await tx.execute(
-        sql`update public.services set status='archived',description=null,gallery='[]',freelancer_snapshot=jsonb_build_object('display_name',${user.displayName}::text) where freelancer_id=${user.id}::uuid`,
+        sql`update public.services set status='archived',description=null,freelancer_snapshot=jsonb_build_object('display_name',${user.displayName}::text) where freelancer_id=${user.id}::uuid`,
       );
       await tx.execute(
         sql`update public.jobs set client_snapshot=jsonb_build_object('display_name',${user.displayName}::text) where client_id=${user.id}::uuid`,
