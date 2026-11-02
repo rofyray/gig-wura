@@ -1,0 +1,10 @@
+{
+  "services": {
+    "extra": {
+      "orderCount": "{count, plural, one {# order} other {# orders}}",
+      "loadGallery": "View gallery",
+      "reviews": "Client reviews",
+      "responseTime": "Usually replies within {hours, plural, one {# hour} other {# hours}}"
+    }
+  }
+}
