@@ -6,7 +6,6 @@ import {
   getDatabase,
   webhookEvents,
   safetyEvents,
-  refunds,
   type Database,
   type Transaction,
 } from "@gigwura/db";
@@ -14,9 +13,10 @@ import { verifyHmacHex } from "../crypto";
 import { applyVerifiedCharge } from "../securepay/funding";
 import {
   applyTransferResultInTx,
+  isTerminalTransferStatus,
   validateTransferResult,
 } from "../payouts/service";
-import { applyRefundResultInTx } from "../securepay/refunds";
+import { applyRefundNotification } from "../securepay/refunds";
 import { paymentAlert } from "../securepay/records";
 import { configuredPaystack, type PaystackClient } from "./client";
 const eventSchema = z.object({
@@ -37,7 +37,7 @@ const ips = new Set(["52.31.139.75", "52.49.173.169", "52.214.14.220"]);
 export async function processPaystackWebhook(
   request: Request,
   options: {
-    db?: Database;
+    db?: Database | Transaction;
     provider?: PaystackClient;
     secret?: string;
     dispatch?: (
@@ -82,7 +82,9 @@ export async function processPaystackWebhook(
   const event = eventSchema.safeParse(parsed);
   if (!event.success) return new Response("invalid", { status: 400 });
   const { event: type, data } = event.data;
-  const id = ids.safeParse(data.reference ?? data.transfer_code ?? data.id);
+  const id = ids.safeParse(
+    data.reference ?? data.transfer_code ?? data.refund_reference ?? data.id,
+  );
   const hash = createHash("sha256").update(raw).digest("hex");
   const key = `paystack:${type}:${id.success ? id.data : hash}:${typeof data.status === "string" ? data.status.slice(0, 64) : ""}`;
   await db
@@ -130,12 +132,8 @@ export async function processPaystackWebhook(
         )
           throw new Error("Transfer mismatch");
         await validateTransferResult(tx, reference, result);
-        if (["success", "failed", "reversed"].includes(result.status))
-          await applyTransferResultInTx(
-            tx,
-            reference,
-            result.status as "success" | "failed" | "reversed",
-          );
+        if (isTerminalTransferStatus(result.status))
+          await applyTransferResultInTx(tx, reference, result.status);
       } else if (
         [
           "refund.processed",
@@ -145,22 +143,10 @@ export async function processPaystackWebhook(
           "refund.needs-attention",
         ].includes(type)
       ) {
-        const providerId = ids.parse(data.id);
-        const [refund] = await tx
-          .select({ id: refunds.id })
-          .from(refunds)
-          .where(eq(refunds.paystackRefundId, providerId));
-        if (!refund) throw new Error("Refund association not recorded yet");
-        await applyRefundResultInTx(
+        await applyRefundNotification(
           tx,
-          refund.id,
-          type.slice(7) as
-            | "processed"
-            | "failed"
-            | "pending"
-            | "processing"
-            | "needs-attention",
-          providerId,
+          ids.parse(data.transaction_reference),
+          options.provider ?? configuredPaystack(),
         );
       } else if (type.startsWith("charge.dispute."))
         await paymentAlert(tx, "chargeback", {

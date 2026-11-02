@@ -73,7 +73,9 @@ it("lists providers, resolves names, creates recipients and sends GHS transfers/
       })
     ).status,
   ).toBe("processed");
-  expect(await client.listRefunds("test-charge")).toHaveLength(1);
+  expect(
+    await client.listRefunds((await client.verify("test-charge")).id),
+  ).toHaveLength(1);
   expect(await client.listTransactions(new Date().toISOString())).toHaveLength(
     1,
   );
@@ -150,6 +152,12 @@ it("mock preserves same-reference transfers and exposes refund recovery markers"
   mock.scenarios.set(reference, "success");
   expect(await client.transfer(args)).toEqual(first);
   expect(first.status).toBe("failed");
+  await client.initialize({
+    email: "test@example.invalid",
+    amountPesewas: 2000,
+    reference: "selftest-refund",
+    metadata: {},
+  });
   mock.scenarios.set("selftest-refund", "refund_needs_attention");
   const refund = await client.refund({
     transaction: "selftest-refund",
@@ -157,9 +165,9 @@ it("mock preserves same-reference transfers and exposes refund recovery markers"
     merchantNote: "gw-refund:selftest",
   });
   expect(refund.status).toBe("needs-attention");
-  expect(await client.listRefunds("selftest-refund")).toMatchObject([
-    { id: refund.id, merchant_note: "gw-refund:selftest" },
-  ]);
+  expect(
+    await client.listRefunds((await client.verify("selftest-refund")).id),
+  ).toMatchObject([{ id: refund.id, merchant_note: "gw-refund:selftest" }]);
 });
 it("mock emits exact raw-byte SHA512 signatures to local callbacks", async () => {
   let received: { raw: string; signature: string | undefined } | undefined;

@@ -20,6 +20,7 @@ export type WebhookOptions = {
   event: Event;
   reference: string;
   providerId?: number;
+  refundReference?: string;
   amount: number;
   url: string;
   duplicate: boolean;
@@ -33,6 +34,7 @@ export function parseWebhookArgs(args: string[]): WebhookOptions {
     options: {
       ref: { type: "string" },
       "provider-id": { type: "string" },
+      "refund-reference": { type: "string" },
       status: { type: "string" },
       amount: { type: "string", default: "152925" },
       url: {
@@ -68,10 +70,6 @@ export function parseWebhookArgs(args: string[]): WebhookOptions {
       providerId <= 0)
   )
     throw new LocalToolError("--provider-id must be a positive integer");
-  if (event.startsWith("refund.") && providerId === undefined)
-    throw new LocalToolError(
-      "Refund events require --provider-id from the created refund",
-    );
   const url = localHttpUrl(values.url);
   if (url.pathname !== "/api/webhooks/paystack")
     throw new LocalToolError(
@@ -81,6 +79,9 @@ export function parseWebhookArgs(args: string[]): WebhookOptions {
     event,
     reference: values.ref,
     ...(providerId === undefined ? {} : { providerId }),
+    ...(values["refund-reference"]
+      ? { refundReference: values["refund-reference"] }
+      : {}),
     amount,
     url: url.href,
     duplicate: values.dup,
@@ -98,10 +99,16 @@ export function signedWebhook(options: WebhookOptions, secret: string) {
   const body = JSON.stringify({
     event: options.event,
     data: {
-      id: options.providerId ?? randomInt(1, 2 ** 47),
+      ...(options.event.startsWith("refund.")
+        ? {}
+        : {
+            id: options.providerId ?? randomInt(1, 2 ** 47),
+            reference: options.reference,
+          }),
       domain: "test",
-      reference: options.reference,
-      amount: options.amount,
+      amount: options.event.startsWith("refund.")
+        ? String(options.amount)
+        : options.amount,
       currency: "GHS",
       status,
       ...(options.event.startsWith("charge.")
@@ -118,7 +125,10 @@ export function signedWebhook(options: WebhookOptions, secret: string) {
           }
         : {}),
       ...(options.event.startsWith("refund.")
-        ? { transaction_reference: options.reference }
+        ? {
+            transaction_reference: options.reference,
+            refund_reference: options.refundReference ?? null,
+          }
         : {}),
     },
   });
@@ -147,6 +157,9 @@ export async function simulateWebhook(
     ...(options.providerId === undefined
       ? []
       : ["--provider-id", String(options.providerId)]),
+    ...(options.refundReference
+      ? ["--refund-reference", options.refundReference]
+      : []),
     ...(options.duplicate ? ["--dup"] : []),
     ...(options.badSignature ? ["--bad-signature"] : []),
   ]);

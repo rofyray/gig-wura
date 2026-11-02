@@ -28,21 +28,31 @@ import {
   submitTransfer,
   payoutAttemptExpired,
   approveTransfer,
+  applyTransferResult,
 } from "./service";
+import { verifyPayoutTask } from "../scheduler/payments";
+import { allocationSchema } from "./allocation";
 import { clock } from "../clock";
 const url = process.env.DATABASE_URL!;
 if (!["localhost", "127.0.0.1"].includes(new URL(url).hostname))
   throw new Error("Local database required");
 const { db, close } = createDatabase(url);
 afterAll(close);
-async function available(tx: Parameters<Parameters<typeof rolledBack>[1]>[0]) {
-  const f = await paymentFixture(tx),
-    init = await startFundingInTx(
-      tx,
-      f.clientId,
-      f.milestone.id,
-      providerFixture(),
-    );
+async function available(
+  tx: Parameters<Parameters<typeof rolledBack>[1]>[0],
+  amount = 150000,
+) {
+  const f = await paymentFixture(tx);
+  await tx
+    .update(milestones)
+    .set({ amountPesewas: amount })
+    .where(eq(milestones.id, f.milestone.id));
+  const init = await startFundingInTx(
+    tx,
+    f.clientId,
+    f.milestone.id,
+    providerFixture(),
+  );
   const [p] = await tx
     .select()
     .from(payments)
@@ -202,3 +212,122 @@ it("expires inconclusive attempts from their immutable journal and preserves res
       spy.mockRestore();
     }
   }));
+
+it("reallocates a reversed middle payout slice with the exact original fee rounding", async () =>
+  rolledBack(db, async (tx) => {
+    const f = await available(tx, 750001);
+    const ids = await createPayoutsInTx(tx, f.freelancerId, "auto");
+    expect(ids).toHaveLength(3);
+    for (const id of ids) {
+      await preparePayout(tx, id, providerFixture());
+      const [p] = await tx.select().from(payouts).where(eq(payouts.id, id));
+      await applyTransferResultInTx(tx, p!.reference, "success");
+    }
+    const [middle] = await tx
+      .select()
+      .from(payouts)
+      .where(eq(payouts.id, ids[1]!));
+    await applyTransferResultInTx(tx, middle!.reference, "reversed");
+    const [replacement] = await createPayoutsInTx(tx, f.freelancerId, "auto");
+    await preparePayout(tx, replacement!, providerFixture());
+    const [p] = await tx
+      .select()
+      .from(payouts)
+      .where(eq(payouts.id, replacement!));
+    await applyTransferResultInTx(tx, p!.reference, "success");
+    const successful = (
+      await tx.select().from(payouts).where(eq(payouts.userId, f.freelancerId))
+    ).filter((item) => item.status === "success");
+    let net = 0,
+      fee = 0,
+      gross = 0;
+    for (const payout of successful) {
+      const [journal] = await tx
+        .select()
+        .from(ledgerTransactions)
+        .where(
+          eq(
+            ledgerTransactions.idempotencyKey,
+            `payout_init:${payout.id}:${payout.attempt}`,
+          ),
+        );
+      for (const slice of allocationSchema.parse(
+        JSON.parse((journal!.refs as { allocations: string }).allocations),
+      )) {
+        net += slice.netPesewas;
+        fee += slice.feePesewas;
+        gross += slice.grossPesewas;
+      }
+    }
+    expect({ net, fee, gross }).toEqual({
+      net: 675001,
+      fee: 75000,
+      gross: 750001,
+    });
+  }));
+it.each(["blocked", "rejected", "abandoned"] as const)(
+  "verified %s releases transit once and holds automatic retry in both result paths",
+  async (status) => {
+    for (const path of ["verify-task", "direct-result"] as const)
+      await rolledBack(db, async (tx) => {
+        const f = await available(tx);
+        const [id] = await createPayoutsInTx(tx, f.freelancerId, "auto");
+        await preparePayout(tx, id!, providerFixture());
+        const [p] = await tx.select().from(payouts).where(eq(payouts.id, id!));
+        const provider = providerFixture({
+          verifyTransfer: () =>
+            Promise.resolve({
+              reference: p!.reference,
+              amount: p!.amountPesewas,
+              currency: "GHS",
+              status,
+            }),
+        });
+        if (path === "verify-task")
+          await verifyPayoutTask(tx, id!, 1000, provider);
+        else await applyTransferResult(p!.reference, status, provider, tx);
+        await applyTransferResult(p!.reference, status, provider, tx);
+        const [updated] = await tx
+          .select()
+          .from(payouts)
+          .where(eq(payouts.id, id!));
+        expect(updated).toMatchObject({
+          status: "failed",
+          failureReason: `provider_${status}`,
+          holdReason: `provider_${status}`,
+        });
+        expect(
+          (
+            await tx
+              .select()
+              .from(ledgerAccounts)
+              .where(
+                eq(ledgerAccounts.id, `wallet:${f.freelancerId}:in_transit`),
+              )
+          )[0]?.balancePesewas,
+        ).toBe(0);
+        expect(
+          (
+            await tx
+              .select()
+              .from(ledgerAccounts)
+              .where(
+                eq(ledgerAccounts.id, `wallet:${f.freelancerId}:available`),
+              )
+          )[0]?.balancePesewas,
+        ).toBe(p!.amountPesewas);
+        await expect(
+          createPayoutsInTx(tx, f.freelancerId, "auto"),
+        ).rejects.toMatchObject({ code: "PAYOUT_ON_HOLD" });
+        await retryPayoutInTx(tx, id!);
+        expect(
+          (await tx.select().from(payouts).where(eq(payouts.id, id!)))[0]
+            ?.reference,
+        ).toBe(p!.reference);
+        await retryPayoutInTx(tx, id!, true);
+        expect(
+          (await tx.select().from(payouts).where(eq(payouts.id, id!)))[0],
+        ).toMatchObject({ status: "queued", attempt: 2, holdReason: null });
+      });
+  },
+);

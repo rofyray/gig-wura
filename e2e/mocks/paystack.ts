@@ -238,10 +238,16 @@ export function createPaystackMock(
         );
       if (url.pathname === "/refund" && req.method === "POST") {
         if (p.currency !== "GHS") return send(null, 400);
-        const choice = scenarios.get(String(p.transaction));
+        const charge =
+          charges.get(String(p.transaction)) ??
+          [...charges.values()].find(
+            (item) => String(item.id) === String(p.transaction),
+          );
+        if (!charge) return send(null, 404);
+        const choice = scenarios.get(charge.reference);
         const r = {
           id: nextId++,
-          transaction: String(p.transaction),
+          transaction: String(charge.id),
           merchant_note: String(p.merchant_note),
           status:
             choice === "refund_failed"
@@ -251,15 +257,25 @@ export function createPaystackMock(
                 : "processed",
         };
         refunds.set(r.id, r);
-        schedule(`refund.${r.status}`, r);
+        schedule(`refund.${r.status}`, {
+          status: r.status,
+          transaction_reference: charge.reference,
+          refund_reference: r.status === "pending" ? null : `processor-${r.id}`,
+          amount: String(p.amount),
+          currency: "GHS",
+        });
         return send(r);
       }
-      if (url.pathname === "/refund")
+      if (url.pathname === "/refund") {
+        const transactionId = url.searchParams.get("transaction") ?? "";
+        if (!/^\d+$/.test(transactionId)) return send(null, 400);
+        const page = Number(url.searchParams.get("page") ?? 1);
         return send(
-          [...refunds.values()].filter(
-            (r) => r.transaction === url.searchParams.get("transaction"),
-          ),
+          [...refunds.values()]
+            .filter((r) => r.transaction === transactionId)
+            .slice((page - 1) * 100, page * 100),
         );
+      }
       return send(null, 404);
     })().catch(() => {
       res.writeHead(400);

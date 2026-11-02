@@ -4,6 +4,7 @@ import { payouts, type Transaction } from "@gigwura/db";
 import { configuredPaystack, PaystackError } from "../paystack/client";
 import {
   applyTransferResultInTx,
+  isTerminalTransferStatus,
   validateTransferResult,
   preparePayout,
   payoutAttemptExpired,
@@ -21,7 +22,8 @@ import { enqueueTask, registerTaskHandler, type TaskHandler } from "./queue";
 const seq = (key: string) => Number(key.split(":").at(-1));
 const verifyPayment: TaskHandler = (task, tx) =>
   verifyPaymentTask(tx, task.refId, seq(task.dedupeKey));
-const refund: TaskHandler = (task, tx) => prepareRefund(tx, task.refId);
+const refund: TaskHandler = (task, tx) =>
+  prepareRefund(tx, task.refId, seq(task.dedupeKey));
 const runPayout: TaskHandler = async (task, tx) => {
   const [p] = await tx.select().from(payouts).where(eq(payouts.id, task.refId));
   if (p && ["failed", "reversed"].includes(p.status) && p.attempt <= 3)
@@ -44,6 +46,7 @@ export async function verifyPayoutTask(
   tx: Transaction,
   payoutId: string,
   sequence: number,
+  provider?: ReturnType<typeof configuredPaystack>,
 ) {
   const [p] = await tx.select().from(payouts).where(eq(payouts.id, payoutId));
   if (!p || p.status !== "processing") return;
@@ -51,16 +54,13 @@ export async function verifyPayoutTask(
     await paymentAlert(tx, "payout_inconclusive_24h", { payoutId: p.id });
     return;
   }
-  const provider = configuredPaystack();
   try {
-    const result = await provider.verifyTransfer(p.reference);
+    const result = await (provider ?? configuredPaystack()).verifyTransfer(
+      p.reference,
+    );
     await validateTransferResult(tx, p.reference, result);
-    if (["success", "failed", "reversed"].includes(result.status))
-      return applyTransferResultInTx(
-        tx,
-        p.reference,
-        result.status as "success" | "failed" | "reversed",
-      );
+    if (isTerminalTransferStatus(result.status))
+      return applyTransferResultInTx(tx, p.reference, result.status);
   } catch (error) {
     if (error instanceof PaystackError && error.http === 404) {
       await enqueueTask(
