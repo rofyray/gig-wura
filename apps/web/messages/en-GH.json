@@ -998,7 +998,8 @@
       "newest": "Newest",
       "budget": "Highest budget",
       "sort": "Sort by",
-      "apply": "Apply filters"
+      "apply": "Apply filters",
+      "filters": "Filters"
     }
   },
   "proposals": {
