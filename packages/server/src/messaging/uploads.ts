@@ -94,9 +94,13 @@ export function createContractUploads(
       input: z.infer<typeof contractUploadSchema>,
     ) {
       const value = contractUploadSchema.parse(input);
-      await requireContractParticipant(db, userId, value.contractId);
+      const contract = await requireContractParticipant(
+        db,
+        userId,
+        value.contractId,
+      );
       const [count] = await db.execute<{ count: number }>(
-        sql`select count(*)::int as count from storage.objects where bucket_id='contract-files' and split_part(name,'/',1)=${value.contractId}`,
+        sql`select count(*)::int as count from storage.objects where bucket_id='contract-files' and lower(split_part(name,'/',1))=${contract.id}`,
       );
       if ((count?.count ?? 0) >= 200) throw new DomainError("VALIDATION");
       const safeName =
@@ -104,7 +108,7 @@ export function createContractUploads(
           .replace(/[^a-zA-Z0-9._-]/g, "_")
           .replace(/^\.+/, "")
           .slice(-120) || "file";
-      const path = `${value.contractId}/${userId}/${randomUUID()}-${safeName}`;
+      const path = `${contract.id}/${userId}/${randomUUID()}-${safeName}`;
       return { path, ...(await storage.signUpload(path)) };
     },
     async signContractDownload(userId: string, input: string) {
