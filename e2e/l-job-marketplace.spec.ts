@@ -259,6 +259,119 @@ test("L-JOB unfinished local draft survives reload and a saved server draft can 
   }
 });
 
+for (const unrelatedDraft of [false, true]) {
+  test(`L-JOB posting a resumed draft ${unrelatedDraft ? "preserves an unrelated new-draft alias" : "clears its new-draft alias"}`, async ({
+    page,
+    asUser,
+    db,
+  }) => {
+    const client = await asUser("adjoa");
+    const newKey = `gigwura:job-draft:v1:${client.id}:new`;
+    const description =
+      "Organize our shop records and prepare a clear summary of monthly sales, costs, and outstanding customer payments.";
+    try {
+      await page.goto("/jobs/new");
+      const title = page.getByLabel("Job title", { exact: true });
+      await title.fill("Bookkeeping draft to post after reopening");
+      await page
+        .getByLabel("Describe the work", { exact: true })
+        .fill(description);
+      await page
+        .getByRole("button", { name: "Save draft", exact: true })
+        .click();
+      await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+      const source = await db
+        .from("jobs")
+        .select("id")
+        .eq("client_id", client.id)
+        .single();
+      expect(source.error).toBeNull();
+      const id = source.data!.id;
+      await expect
+        .poll(() => page.evaluate((key) => localStorage.getItem(key), newKey))
+        .toContain(id);
+      await page.goto(`/jobs/${id}/edit`);
+      let preservedAlias: string | null = null;
+      if (unrelatedDraft) {
+        // Start a separate draft while keeping the saved job's own mirror.
+        await page.evaluate((key) => localStorage.removeItem(key), newKey);
+        await page.goto("/jobs/new");
+        await title.fill("Another bookkeeping draft still in progress");
+        await page
+          .getByLabel("Describe the work", { exact: true })
+          .fill(description);
+        await page
+          .getByRole("button", { name: "Save draft", exact: true })
+          .click();
+        await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+        preservedAlias = await page.evaluate(
+          (key) => localStorage.getItem(key),
+          newKey,
+        );
+        expect(preservedAlias).toContain(
+          "Another bookkeeping draft still in progress",
+        );
+        await page.goto(`/jobs/${id}/edit`);
+      }
+      await page.getByRole("button", { name: "Review", exact: true }).click();
+      await page.getByRole("button", { name: "Post job", exact: true }).click();
+      await expect(page).toHaveURL(new RegExp(`/jobs/${id}$`));
+      expect(
+        (await db.from("jobs").select("status").eq("id", id).single()).data
+          ?.status,
+      ).toBe("pending_review");
+      expect(
+        await page.evaluate(
+          (key) => localStorage.getItem(key),
+          `gigwura:job-draft:v1:${client.id}:${id}`,
+        ),
+      ).toBeNull();
+      expect(
+        await page.evaluate((key) => localStorage.getItem(key), newKey),
+      ).toBe(preservedAlias);
+      await page.goto("/jobs/new");
+      await expect(title).toHaveValue(
+        unrelatedDraft ? "Another bookkeeping draft still in progress" : "",
+      );
+      await title.fill("A separate bookkeeping draft can be saved");
+      await page
+        .getByLabel("Describe the work", { exact: true })
+        .fill(description);
+      await page
+        .getByRole("button", { name: "Save draft", exact: true })
+        .click();
+      await expect
+        .poll(
+          async () =>
+            (
+              await db
+                .from("jobs")
+                .select("id,title,status")
+                .eq("client_id", client.id)
+                .neq("id", id)
+            ).data,
+        )
+        .toEqual([
+          {
+            id: expect.any(String),
+            title: "A separate bookkeeping draft can be saved",
+            status: "draft",
+          },
+        ]);
+    } finally {
+      const rows = await db
+        .from("jobs")
+        .select("id")
+        .eq("client_id", client.id);
+      await cleanup(
+        db,
+        (rows.data ?? []).map((row) => row.id),
+        [client.id],
+      );
+    }
+  });
+}
+
 test("L-JOB saved drafts recover offline edits from their own mirror without replacing a different job", async ({
   page,
   asUser,

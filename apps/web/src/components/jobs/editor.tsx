@@ -206,8 +206,14 @@ export function JobEditor({
     const result = await postJob({ jobId: id });
     if (result.ok) {
       try {
-        localStorage.removeItem(key);
         localStorage.removeItem(mirrorKey(id));
+        const newKey = mirrorKey(null);
+        const stored = localStorage.getItem(newKey);
+        if (stored) {
+          const parsed = draftMirrorSchema.safeParse(JSON.parse(stored));
+          if (parsed.success && parsed.data.jobId === id)
+            localStorage.removeItem(newKey);
+        }
       } catch {
         /* The server already saved the job. */
       }
