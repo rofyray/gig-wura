@@ -36,6 +36,7 @@ it.each([
   "sms_log",
   "step_up_tokens",
   "admin_notes",
+  "data_rights_requests",
 ])("keeps %s server-only for all browser identities", async (table) => {
   for (const client of [anonymous, user!.client, operator!.client]) {
     const read = await client.from(table).select("*").limit(1);

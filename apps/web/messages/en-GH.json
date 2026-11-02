@@ -1493,6 +1493,14 @@
       "title": "Notifications",
       "empty": "You're all caught up.",
       "markAllRead": "Mark all as read"
+    },
+    "credential_result": {
+      "title": "Credential review update",
+      "body": "{result, select, verified {Your {body} credential is verified.} rejected {We couldn't verify your {body} credential. Open the review to see what to do next.} expired {Your {body} credential has expired. Upload a current document to renew your badge.} other {Open your credential review for details.}}"
+    },
+    "credential_expiring": {
+      "title": "Your credential expires soon",
+      "body": "Your {body} credential expires on {date}. Upload a current document to keep your badge."
     }
   },
   "reviews": {

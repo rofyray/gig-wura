@@ -883,6 +883,60 @@ export type Database = {
           },
         ];
       };
+      data_rights_requests: {
+        Row: {
+          completed_at: string | null;
+          consumed_at: string | null;
+          created_at: string;
+          expires_at: string | null;
+          id: string;
+          kind: string;
+          status: string;
+          storage_path: string | null;
+          token_hash: string | null;
+          user_id: string;
+        };
+        Insert: {
+          completed_at?: string | null;
+          consumed_at?: string | null;
+          created_at?: string;
+          expires_at?: string | null;
+          id?: string;
+          kind: string;
+          status?: string;
+          storage_path?: string | null;
+          token_hash?: string | null;
+          user_id: string;
+        };
+        Update: {
+          completed_at?: string | null;
+          consumed_at?: string | null;
+          created_at?: string;
+          expires_at?: string | null;
+          id?: string;
+          kind?: string;
+          status?: string;
+          storage_path?: string | null;
+          token_hash?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "data_rights_requests_user_id_users_id_fk";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "data_rights_requests_user_id_users_id_fk";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "wallets";
+            referencedColumns: ["user_id"];
+          },
+        ];
+      };
       deliveries: {
         Row: {
           client_feedback: string | null;
@@ -3522,7 +3576,9 @@ export type Database = {
         | "review_received"
         | "message_received"
         | "concierge_shortlist"
-        | "account_status";
+        | "account_status"
+        | "credential_result"
+        | "credential_expiring";
       offer_status: "sent" | "accepted" | "declined" | "withdrawn" | "expired";
       outbox_channel: "email" | "sms";
       outbox_status: "pending" | "sending" | "sent" | "failed" | "skipped";
@@ -3920,6 +3976,8 @@ export const Constants = {
         "message_received",
         "concierge_shortlist",
         "account_status",
+        "credential_result",
+        "credential_expiring",
       ],
       offer_status: ["sent", "accepted", "declined", "withdrawn", "expired"],
       outbox_channel: ["email", "sms"],

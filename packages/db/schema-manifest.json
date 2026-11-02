@@ -87,7 +87,9 @@
     "recipient_code",
     "is_default",
     "verified_at",
-    "created_at"
+    "created_at",
+    "held_for_review",
+    "deleted_at"
   ],
   "blocks": ["blocker_id", "blocked_id", "created_at"],
   "proposal_allowances": ["user_id", "period", "used", "limit", "created_at"],
@@ -635,5 +637,17 @@
     "status",
     "cost_estimate",
     "created_at"
+  ],
+  "data_rights_requests": [
+    "id",
+    "user_id",
+    "kind",
+    "status",
+    "token_hash",
+    "storage_path",
+    "expires_at",
+    "consumed_at",
+    "created_at",
+    "completed_at"
   ]
 }
