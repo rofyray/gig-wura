@@ -6,8 +6,14 @@ export type CheckoutState =
   | "funded"
   | "failed"
   | "cancelled"
-  | "still_confirming";
-export type FundingStatus = { paymentStatus: string; milestoneState: string };
+  | "still_confirming"
+  | "review";
+export type FundingStatus = {
+  paymentStatus: string;
+  milestoneState: string;
+  fundingApplied: boolean;
+  refundStatus: string | null;
+};
 export type CheckoutDependencies = {
   initialize: (
     milestoneId: string,
@@ -59,6 +65,7 @@ export class CheckoutController {
         "confirming",
         "still_confirming",
         "funded",
+        "review",
       ].includes(this.state)
     )
       return;
@@ -76,7 +83,8 @@ export class CheckoutController {
           const result = await this.dependencies.status(initialized.reference);
           if (generation !== this.generation) return;
           if (
-            result?.paymentStatus === "success" &&
+            result?.fundingApplied === true &&
+            result.paymentStatus === "success" &&
             [
               "funded",
               "submitted",
@@ -87,6 +95,12 @@ export class CheckoutController {
           ) {
             this.clear();
             this.transition("funded");
+          } else if (
+            result?.paymentStatus === "success" &&
+            !result.fundingApplied
+          ) {
+            this.clear();
+            this.transition("review");
           } else if (
             result &&
             ["failed", "abandoned", "reversed"].includes(
@@ -117,7 +131,11 @@ export class CheckoutController {
           this.transition("still_confirming");
       }, 180000);
       await poll();
-      if (this.state === "funded" || generation !== this.generation) return;
+      if (
+        ["funded", "failed", "review"].includes(this.state) ||
+        generation !== this.generation
+      )
+        return;
       this.transition("in_popup");
       await this.dependencies.popup(initialized.accessCode, {
         onSuccess: () => {
@@ -144,7 +162,38 @@ export class CheckoutController {
   }
   private async cancel(generation: number) {
     try {
-      if (this.reference) await this.dependencies.cancel(this.reference);
+      if (this.reference) {
+        await this.dependencies.cancel(this.reference);
+        const status = await this.dependencies.status(this.reference);
+        if (generation !== this.generation) return;
+        if (
+          status?.fundingApplied === true &&
+          status.paymentStatus === "success" &&
+          [
+            "funded",
+            "submitted",
+            "revision_requested",
+            "approved",
+            "released",
+          ].includes(status.milestoneState)
+        ) {
+          this.clear();
+          this.transition("funded");
+          return;
+        }
+        if (status?.paymentStatus === "success") {
+          this.clear();
+          this.transition("review");
+          return;
+        }
+        if (
+          !status ||
+          ["pending", "initialized"].includes(status.paymentStatus)
+        ) {
+          this.transition("confirming");
+          return;
+        }
+      }
       if (generation !== this.generation || this.state === "funded") return;
       this.clear();
       this.transition("cancelled");
