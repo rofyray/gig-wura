@@ -87,6 +87,7 @@ it("contains every PRD table with RLS enabled", async () => {
     "contracts",
     "conversations",
     "credentials",
+    "data_rights_requests",
     "deliveries",
     "disputes",
     "freelancer_profiles",

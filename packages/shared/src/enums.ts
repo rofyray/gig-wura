@@ -284,6 +284,8 @@ export const notif_type = [
   "message_received",
   "concierge_shortlist",
   "account_status",
+  "credential_result",
+  "credential_expiring",
 ] as const;
 export type NotifType = (typeof notif_type)[number];
 export const task_type = [

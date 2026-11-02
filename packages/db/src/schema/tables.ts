@@ -1647,3 +1647,38 @@ export const smsLog = pgTable(
   },
   () => [],
 ).enableRLS();
+
+export const dataRightsRequests = pgTable(
+  "data_rights_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+    kind: text("kind").$type<"export" | "deletion">().notNull(),
+    status: text("status")
+      .$type<"pending" | "ready" | "done" | "failed">()
+      .notNull()
+      .default("pending"),
+    tokenHash: text("token_hash"),
+    storagePath: text("storage_path"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    consumedAt: timestamp("consumed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+  },
+  (t) => [
+    check(
+      "data_rights_requests_kind_check",
+      sql`${t.kind} in ('export','deletion')`,
+    ),
+    check(
+      "data_rights_requests_status_check",
+      sql`${t.status} in ('pending','ready','done','failed')`,
+    ),
+    unique("data_rights_requests_token_hash_key").on(t.tokenHash),
+    index("data_rights_requests_user_created_idx").on(t.userId, t.createdAt),
+  ],
+).enableRLS();
