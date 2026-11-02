@@ -3578,7 +3578,10 @@ export type Database = {
         | "concierge_shortlist"
         | "account_status"
         | "credential_result"
-        | "credential_expiring";
+        | "credential_expiring"
+        | "job_invited"
+        | "job_stale_nudge"
+        | "job_status";
       offer_status: "sent" | "accepted" | "declined" | "withdrawn" | "expired";
       outbox_channel: "email" | "sms";
       outbox_status: "pending" | "sending" | "sent" | "failed" | "skipped";
@@ -3979,6 +3982,9 @@ export const Constants = {
         "account_status",
         "credential_result",
         "credential_expiring",
+        "job_invited",
+        "job_stale_nudge",
+        "job_status",
       ],
       offer_status: ["sent", "accepted", "declined", "withdrawn", "expired"],
       outbox_channel: ["email", "sms"],

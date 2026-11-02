@@ -52,6 +52,24 @@ it("routes identity and account notifications to the implemented screens", () =>
   );
   expect(notificationHref("account_status", {})).toBe("/settings");
 });
+it("routes job invitations and owner updates to their separate audiences", () => {
+  expect(notificationHref("job_invited", { jobId: "job-1" })).toBe("/j/job-1");
+  expect(notificationHref("job_stale_nudge", { jobId: "job-1" })).toBe(
+    "/jobs/job-1",
+  );
+  expect(notificationHref("job_status", { jobId: "job-1" })).toBe(
+    "/jobs/job-1",
+  );
+  expect(notificationHref("proposal_received", { jobId: "job-1" })).toBe(
+    "/jobs/job-1",
+  );
+  expect(notificationHref("proposal_status", { jobId: "job-1" })).toBe(
+    "/proposals",
+  );
+  expect(notificationHref("job_invited", { jobId: "//elsewhere.test" })).toBe(
+    "/j/%2F%2Felsewhere.test",
+  );
+});
 it.each(notif_type)(
   "renders %s with plain text, escaped HTML and preferences link",
   (type) => {

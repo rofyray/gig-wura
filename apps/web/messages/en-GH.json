@@ -960,7 +960,8 @@
         "title": "Check your job",
         "body": "Our team checks new jobs quickly. You'll get proposals once it's live."
       },
-      "submit": "Post job"
+      "submit": "Post job",
+      "milestoneHint": "Use half the budget for the first milestone and half for delivery."
     },
     "detail": {
       "proposals": "{count, plural, =0 {No proposals yet} one {# proposal} other {# proposals}}",
@@ -972,7 +973,9 @@
       "markFilled": "Mark as hired",
       "stillHiring": "Still hiring? Let freelancers know this job is active.",
       "stillHiringYes": "Yes, still hiring",
-      "postedBy": "Posted by {name} in {region}"
+      "postedBy": "Posted by {name} in {region}",
+      "cancel": "Cancel job",
+      "inviteSent": "Invitation sent."
     },
     "rejected": {
       "body": "We couldn't approve this job. {note}"
@@ -982,6 +985,20 @@
         "title": "No jobs yet",
         "body": "Post a job and verified freelancers will reply with proposals."
       }
+    },
+    "feed": {
+      "title": "Find work",
+      "empty": "No open jobs match these filters.",
+      "activeClient": "Active client",
+      "signIn": "Sign in to apply",
+      "category": "Category",
+      "region": "Region",
+      "language": "Language",
+      "all": "All",
+      "newest": "Newest",
+      "budget": "Highest budget",
+      "sort": "Sort by",
+      "apply": "Apply filters"
     }
   },
   "proposals": {
@@ -1003,7 +1020,12 @@
       "feePreview": "You'll receive {net} after the GigWura fee ({feePercent}%)",
       "send": "Send proposal",
       "sent": "Proposal sent. We'll let you know when the client replies.",
-      "noneLeft": "You've used all your proposals for this month. They reset on {date}."
+      "noneLeft": "You've used all your proposals for this month. They reset on {date}.",
+      "approvalRequired": "Your freelancer profile must be approved before you can apply.",
+      "existing": "You have already sent a proposal for this job.",
+      "milestoneTitle": "Milestone title",
+      "amount": "Amount",
+      "coverCount": "{count} / 2,000 characters"
     },
     "list": {
       "title": "My proposals",
@@ -1026,7 +1048,20 @@
     },
     "withdraw": "Withdraw proposal",
     "withdrawConfirm": "Withdraw this proposal? It won't be returned to your monthly allowance.",
-    "edit": "Edit proposal"
+    "edit": "Edit proposal",
+    "offer": {
+      "title": "Review your offer",
+      "send": "Send offer",
+      "sent": "Offer sent. The freelancer can review your terms."
+    },
+    "tabs": {
+      "active": "Active",
+      "shortlisted": "Shortlisted",
+      "hired": "Hired",
+      "archived": "Archived",
+      "all": "All",
+      "declined": "Declined"
+    }
   },
   "discover": {
     "browse": {
@@ -1529,6 +1564,18 @@
     "credential_expiring": {
       "title": "Your credential expires soon",
       "body": "Your {body} credential expires on {date}. Upload a current document to keep your badge."
+    },
+    "job_invited": {
+      "title": "You've been invited to a job",
+      "body": "A client invited you to apply for \"{job}\". Open the job to see the details."
+    },
+    "job_stale_nudge": {
+      "title": "Still looking for a freelancer?",
+      "body": "Review the proposals for \"{job}\", or close the job if you no longer need help."
+    },
+    "job_status": {
+      "title": "Job update",
+      "body": "{status, select, open {Your job \"{job}\" is open for proposals.} rejected {Your job \"{job}\" needs changes. Open it to see the review.} closed {Your job \"{job}\" is closed.} cancelled {Your job \"{job}\" has been cancelled.} filled {You hired a freelancer for \"{job}\".} other {There's an update on your job \"{job}\".}}"
     }
   },
   "reviews": {

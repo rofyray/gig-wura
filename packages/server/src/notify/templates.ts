@@ -30,6 +30,12 @@ export function notificationHref(type: NotifType, params: NotificationParams) {
     return `/messages/${encodeURIComponent(params.conversationId)}`;
   if (params.contractId)
     return `/workroom/${encodeURIComponent(params.contractId)}`;
+  if (type === "proposal_status") return "/proposals";
+  if (params.jobId) {
+    if (type === "job_invited") return `/j/${encodeURIComponent(params.jobId)}`;
+    if (["job_stale_nudge", "job_status", "proposal_received"].includes(type))
+      return `/jobs/${encodeURIComponent(params.jobId)}`;
+  }
   if (type.startsWith("payout") || type === "funds_available") return "/wallet";
   if (type === "verification_result") return "/onboarding/verify";
   if (type.startsWith("credential")) return "/profile/edit";
@@ -50,6 +56,9 @@ const subjectKeys: Partial<Record<NotifType, string>> = {
   request_received: "requestReceived",
 };
 const requiredParams: Partial<Record<NotifType, string[]>> = {
+  job_invited: ["job"],
+  job_stale_nudge: ["job"],
+  job_status: ["job"],
   proposal_received: ["name", "job"],
   offer_received: ["name", "title", "date"],
   contract_started: ["name", "title"],
