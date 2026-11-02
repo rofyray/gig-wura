@@ -355,7 +355,9 @@ test("public service tabs, Save Data gallery and metadata are accessible without
     await audit(page);
     if (process.env.SERVICE_VISUAL === "1")
       await page.screenshot({
-        path: `/private/tmp/gigwura-service-${page.viewportSize()!.width}.png`,
+        path: test
+          .info()
+          .outputPath(`gigwura-service-${page.viewportSize()!.width}.png`),
         fullPage: true,
       });
     expect(paymentRequests).toEqual([]);

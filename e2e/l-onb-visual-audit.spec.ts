@@ -28,7 +28,7 @@ test("profile setup remains readable at mobile and desktop widths", async ({
       ),
     ).toBe(true);
     await page.screenshot({
-      path: `/private/tmp/l-onb-freelancer-${label}.png`,
+      path: test.info().outputPath(`l-onb-freelancer-${label}.png`),
       fullPage: true,
     });
     await page.evaluate(axeSource);
