@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, expect, it } from "vitest";
-import { eq, inArray } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { createDatabase } from "@gigwura/db";
 import { rateLimits, scheduledTasks } from "@gigwura/db";
 import {
@@ -27,6 +27,50 @@ const reference = () => {
   return id;
 };
 const now = new Date("2001-01-01T00:00:00Z");
+function barrier() {
+  let resolve!: () => void;
+  let reject!: (error: unknown) => void;
+  const promise = new Promise<void>((yes, no) => {
+    resolve = yes;
+    reject = no;
+  });
+  return { promise, resolve, reject };
+}
+
+it("cancels unclaimed tasks without waiting for a worker's uncommitted claim", async () => {
+  const ref = reference();
+  const [held, pending] = await db.transaction(async (tx) => [
+    await enqueueTask(tx, "noop", ref, now),
+    await enqueueTask(tx, "noop", ref, now, 1),
+  ]);
+  const locked = barrier();
+  const release = barrier();
+  const worker = db.transaction(async (tx) => {
+    await tx
+      .update(scheduledTasks)
+      .set({ status: "running" })
+      .where(eq(scheduledTasks.id, held));
+    locked.resolve();
+    await release.promise;
+  });
+  void worker.catch(locked.reject);
+  try {
+    await locked.promise;
+    const cancelled = await db.transaction(async (tx) => {
+      await tx.execute(sql`set local lock_timeout = '500ms'`);
+      return cancelTasks(tx, "noop", ref, { skipLocked: true });
+    });
+    expect(cancelled).toEqual([{ id: pending }]);
+  } finally {
+    release.resolve();
+    await worker;
+  }
+  expect(
+    (
+      await db.select().from(scheduledTasks).where(eq(scheduledTasks.id, held))
+    )[0]?.status,
+  ).toBe("running");
+});
 
 it("deduplicates enqueues and never processes a cancelled or future task", async () => {
   const ref = reference();

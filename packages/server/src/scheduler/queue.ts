@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, lte, sql } from "drizzle-orm";
+import { and, eq, inArray, lte, sql } from "drizzle-orm";
 import { getDatabase, type Database, type Transaction } from "@gigwura/db";
 import { scheduledTasks, safetyEvents } from "@gigwura/db";
 import type { TaskType } from "@gigwura/shared/enums";
@@ -86,16 +86,34 @@ export async function cancelTasks(
   tx: Transaction,
   type: TaskType,
   refId: string,
+  options: { skipLocked?: boolean } = {},
 ) {
+  const pending = and(
+    eq(scheduledTasks.type, type),
+    eq(scheduledTasks.refId, refId),
+    eq(scheduledTasks.status, "pending"),
+  );
+  // Domain transitions holding a business-row lock must not wait on a worker
+  // that holds the task lock and is waiting for that same business row. Such
+  // callers opt in only when the handler rechecks the resulting domain state.
+  const unclaimed = options.skipLocked
+    ? await tx
+        .select({ id: scheduledTasks.id })
+        .from(scheduledTasks)
+        .where(pending)
+        .for("update", { skipLocked: true })
+    : null;
+  if (unclaimed?.length === 0) return [];
   return tx
     .update(scheduledTasks)
     .set({ status: "cancelled", lockedAt: null })
     .where(
-      and(
-        eq(scheduledTasks.type, type),
-        eq(scheduledTasks.refId, refId),
-        eq(scheduledTasks.status, "pending"),
-      ),
+      unclaimed
+        ? inArray(
+            scheduledTasks.id,
+            unclaimed.map((row) => row.id),
+          )
+        : pending,
     )
     .returning({ id: scheduledTasks.id });
 }
@@ -195,16 +213,14 @@ export async function runDueTasks(
           })
           .where(eq(scheduledTasks.id, task.id));
         if (delay === undefined)
-          await tx
-            .insert(safetyEvents)
-            .values({
-              type: "payment_anomaly",
-              refs: { taskId: task.id },
-              detail: {
-                reason: "scheduler_terminal_failure",
-                taskType: task.type,
-              },
-            });
+          await tx.insert(safetyEvents).values({
+            type: "payment_anomaly",
+            refs: { taskId: task.id },
+            detail: {
+              reason: "scheduler_terminal_failure",
+              taskType: task.type,
+            },
+          });
         return delay === undefined ? ("failed" as const) : ("retried" as const);
       }
     });
