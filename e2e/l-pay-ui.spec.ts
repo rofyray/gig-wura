@@ -608,3 +608,232 @@ test("manual withdrawal verifies OTP, queues split payouts and shows the bank-ac
     await db.from("step_up_tokens").delete().eq("user_id", user.id);
   }
 });
+
+for (const outcome of ["orphan", "duplicate"] as const) {
+  test(`service checkout exposes ${outcome} successful charge review and recovery`, async ({
+    page,
+    asUser,
+    db,
+  }) => {
+    test.setTimeout(60000);
+    const freelancer = await asUser("efua"),
+      client = await asUser("kojo"),
+      service = randomUUID(),
+      contract = randomUUID(),
+      milestone = randomUUID(),
+      slug = `payment-review-${service}`;
+    const must = (result: { error: unknown }) =>
+      expect(result.error).toBeNull();
+    let statusChecks = 0;
+    let statusEvidence: unknown;
+    try {
+      must(
+        await db.from("services").insert({
+          id: service,
+          freelancer_id: freelancer.id,
+          status: "published",
+          slug,
+          title: "Bookkeeping payment review fixture",
+          gallery: [
+            { path: `${service}/${freelancer.id}/sample.pdf`, kind: "pdf" },
+          ],
+          description: "Monthly accounts for a small business.",
+          category_id: "accounting-finance",
+          subcategory_id: "bookkeeping",
+          billing: "one_off",
+          min_price_pesewas: 150000,
+          tiers: [
+            {
+              key: "basic",
+              name: "Basic",
+              summary: "Monthly accounts",
+              price_pesewas: 150000,
+              delivery_days: 7,
+              revisions: 1,
+              features: ["Monthly accounts"],
+            },
+          ],
+        }),
+      );
+      // An existing unpaid service order keeps this test's ownership and cleanup exact.
+      must(
+        await db.from("contracts").insert({
+          id: contract,
+          client_id: client.id,
+          freelancer_id: freelancer.id,
+          source: "service",
+          service_id: service,
+          tier_key: "basic",
+          title: "Bookkeeping payment review fixture",
+          type: "milestones",
+          platform_fee_bps: 1000,
+          processing_fee_bps: 195,
+          config_version: 1,
+          client_entity_type: "company",
+          value_pesewas: 150000,
+          requirements: { questions: [], answers: [], delivery_days: 7 },
+        }),
+      );
+      must(
+        await db.from("milestones").insert({
+          id: milestone,
+          contract_id: contract,
+          seq: 1,
+          kind: "milestone",
+          title: "Basic",
+          amount_pesewas: 150000,
+          state: "awaiting_funding",
+        }),
+      );
+      must(
+        await db
+          .from("contracts")
+          .update({ current_milestone_id: milestone })
+          .eq("id", contract),
+      );
+      await page.route("**/api/securepay/status/*", async (route) => {
+        statusChecks++;
+        const reference = decodeURIComponent(
+          new URL(route.request().url()).pathname.split("/").at(-1)!,
+        );
+        const current = await db
+          .from("payments")
+          .select("id")
+          .eq("reference", reference)
+          .eq("contract_id", contract)
+          .single();
+        must(current);
+        expect(current.data).not.toBeNull();
+        must(
+          await db
+            .from("payments")
+            .update({ status: "success" })
+            .eq("id", current.data!.id),
+        );
+        let appliedPayment: string | null = null;
+        if (outcome === "duplicate") {
+          appliedPayment = randomUUID();
+          must(
+            await db.from("payments").insert({
+              id: appliedPayment,
+              client_id: client.id,
+              freelancer_id: freelancer.id,
+              contract_id: contract,
+              milestone_id: milestone,
+              reference: `gw-ui-${randomUUID()}`,
+              attempt: 2,
+              amount_pesewas: 150000,
+              processing_fee_pesewas: 2925,
+              total_pesewas: 152925,
+              status: "success",
+            }),
+          );
+        }
+        must(
+          await db
+            .from("milestones")
+            .update({
+              state: outcome === "duplicate" ? "funded" : "awaiting_funding",
+              payment_id: appliedPayment,
+            })
+            .eq("id", milestone),
+        );
+        // The real authenticated endpoint, rather than a mocked status response, supplies review evidence.
+        const response = await route.fetch();
+        statusEvidence = await response.json();
+        await route.fulfill({ response });
+      });
+      await page.goto(`/s/${slug}`);
+      await page
+        .getByRole("button", { name: "Pay GH₵ 1,529.25", exact: true })
+        .click();
+      const sheet = page.getByRole("dialog");
+      await sheet
+        .getByRole("button", { name: "Pay GH₵ 1,529.25", exact: true })
+        .click();
+      await expect(
+        sheet.locator('[data-payment-state="review"]'),
+      ).toBeVisible();
+      await expect(
+        sheet.getByText(
+          "This payment needs a refund or review. Check your payments for updates.",
+        ),
+      ).toBeVisible();
+      await expect(
+        sheet.getByRole("button", { name: "Pay GH₵ 1,529.25", exact: true }),
+      ).toBeDisabled();
+      await expect(
+        sheet.getByRole("link", { name: "Payments", exact: true }),
+      ).toHaveAttribute("href", "/wallet");
+      await expect(page).toHaveURL(new RegExp(`/s/${slug}$`));
+      expect(statusChecks).toBe(1);
+      expect(statusEvidence).toMatchObject({
+        paymentStatus: "success",
+        fundingApplied: false,
+      });
+      await expect(
+        page.locator('iframe[src^="https://checkout.paystack.com"]'),
+      ).toHaveCount(0);
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(page.locator('[data-payment-state="review"]')).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Pay GH₵ 1,529.25", exact: true }),
+      ).toBeDisabled();
+      await audit(page);
+      await page
+        .locator('[data-payment-state="review"]')
+        .getByRole("link", { name: "Payments", exact: true })
+        .click();
+      await expect(page).toHaveURL(/\/wallet$/);
+      await expect(
+        page.getByRole("heading", { name: "Basic", exact: true }).first(),
+      ).toBeVisible();
+    } finally {
+      if (!page.isClosed()) await page.unroute("**/api/securepay/status/*");
+      must(
+        await db
+          .from("milestones")
+          .update({ payment_id: null })
+          .eq("id", milestone),
+      );
+      must(
+        await db
+          .from("contracts")
+          .update({ current_milestone_id: null })
+          .eq("id", contract),
+      );
+      const paymentRows = await db
+        .from("payments")
+        .select("id")
+        .eq("contract_id", contract);
+      for (const p of paymentRows.data ?? [])
+        must(await db.from("scheduled_tasks").delete().eq("ref_id", p.id));
+      must(await db.from("payments").delete().eq("contract_id", contract));
+      must(await db.from("milestones").delete().eq("contract_id", contract));
+      const databaseUrl = process.env.DATABASE_URL!;
+      expect(["localhost", "127.0.0.1"]).toContain(
+        new URL(databaseUrl).hostname,
+      );
+      const cleanup = postgres(databaseUrl, { prepare: false });
+      try {
+        await cleanup.begin(async (tx) => {
+          const fixture = await tx.unsafe(
+            "select id from users where id=$1 and email=$2",
+            [client.id, client.email],
+          );
+          expect(fixture).toHaveLength(1);
+          await tx.unsafe("set local session_replication_role = replica");
+          await tx.unsafe(
+            "delete from contract_activity where contract_id=$1",
+            [contract],
+          );
+        });
+      } finally {
+        await cleanup.end();
+      }
+      must(await db.from("contracts").delete().eq("id", contract));
+      must(await db.from("services").delete().eq("id", service));
+    }
+  });
+}
