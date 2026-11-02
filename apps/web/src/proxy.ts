@@ -12,6 +12,7 @@ export async function proxy(request: NextRequest) {
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: ${supabase}`,
     "font-src 'self'",
+    "worker-src 'self'",
     `connect-src 'self' ${supabase} ${supabase.replace(/^http/, "ws")} https://*.usesmileid.com https://*.sentry.io`,
     "frame-src https://checkout.paystack.com https://*.usesmileid.com",
     "object-src 'none'",
@@ -46,6 +47,6 @@ export async function proxy(request: NextRequest) {
 }
 export const config = {
   matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|manifest.webmanifest|icon.svg).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|manifest.webmanifest|icon.svg|icon-192.png|icon-512.png|sw.js|offline-fallback).*)",
   ],
 };

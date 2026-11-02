@@ -27,8 +27,11 @@ jobs:
           set -euo pipefail
           test -n "$SUPABASE_URL" && test -n "$SUPABASE_ANON_KEY"
           [[ "$SUPABASE_URL" == https://* ]]
-          curl --fail --silent --show-error --max-time 30 \
+          response_file="$(mktemp)"
+          trap 'rm -f "$response_file"' EXIT
+          status="$(curl --fail --silent --show-error --max-time 30 \
             --header "apikey: $SUPABASE_ANON_KEY" \
-            --header "Authorization: Bearer $SUPABASE_ANON_KEY" \
-            --output /dev/null \
-            "${SUPABASE_URL%/}/rest/v1/categories?select=id&limit=1"
+            --output "$response_file" --write-out "%{http_code}" \
+            "${SUPABASE_URL%/}/rest/v1/categories?select=id&limit=1")"
+          test "$status" = 200
+          jq -e 'type == "array" and length > 0' "$response_file" > /dev/null

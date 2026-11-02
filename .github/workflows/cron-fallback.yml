@@ -21,13 +21,19 @@ jobs:
     env:
       STAGING_URL: ${{ vars.STAGING_URL }}
       CRON_SECRET: ${{ secrets.CRON_SECRET }}
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
     steps:
       - name: Sweep staging tasks
         shell: bash
         run: |
           set -euo pipefail
-          test -n "$STAGING_URL" && test -n "$CRON_SECRET"
+          test -n "$STAGING_URL" && test -n "$CRON_SECRET" && test -n "$VERCEL_AUTOMATION_BYPASS_SECRET"
           [[ "$STAGING_URL" == https://* ]]
-          curl --fail --silent --show-error --max-time 30 \
+          response_file="$(mktemp)"
+          trap 'rm -f "$response_file"' EXIT
+          status="$(curl --fail --silent --show-error --max-time 30 \
             --request POST --header "Authorization: Bearer $CRON_SECRET" \
-            --output /dev/null "${STAGING_URL%/}/api/cron/sweeper"
+            --header "x-vercel-protection-bypass: $VERCEL_AUTOMATION_BYPASS_SECRET" \
+            --output "$response_file" --write-out "%{http_code}" "${STAGING_URL%/}/api/cron/sweeper")"
+          test "$status" = 200
+          jq -e '.status == "ok"' "$response_file" > /dev/null

@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: "23 3 * * *"
   workflow_dispatch:
+    inputs:
+      trace_probe:
+        description: "Deliberately fail one public-page test to verify failure artifacts"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -66,8 +71,20 @@ jobs:
       - name: Run small Android on each change
         if: github.event_name != 'schedule' && github.event_name != 'workflow_dispatch'
         run: pnpm e2e --project android-small
+      - name: Verify failure-artifact capture on a public page
+        if: github.event_name == 'workflow_dispatch' && inputs.trace_probe
+        shell: bash
+        run: |
+          cat > e2e/trace-probe.spec.ts <<'EOF'
+          import { test, expect } from '@playwright/test';
+          test('controlled public-page trace failure', async ({ page }) => {
+            await page.goto('/');
+            expect(false, 'Intentional failure to verify CI trace delivery').toBe(true);
+          });
+          EOF
+          pnpm e2e e2e/trace-probe.spec.ts --project android-small
       - name: Run all browsers nightly and on demand
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.trace_probe)
         run: pnpm e2e
       - name: Verify development component gallery and reference screens
         run: pnpm e2e:ui

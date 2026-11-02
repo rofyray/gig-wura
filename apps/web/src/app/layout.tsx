@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { SaveDataProvider } from "../hooks/SaveDataProvider";
+import { RegisterServiceWorker } from "../hooks/RegisterServiceWorker";
 import "./globals.css";
 const figtree = localFont({
   src: "../ui/fonts/figtree-latin.woff2",
@@ -32,6 +33,7 @@ export default async function RootLayout({
           messages={await getMessages()}
         >
           <SaveDataProvider enabled={requestHeaders.get("save-data") === "on"}>
+            <RegisterServiceWorker />
             {children}
           </SaveDataProvider>
         </NextIntlClientProvider>
