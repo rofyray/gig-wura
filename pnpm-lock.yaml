@@ -86,6 +86,9 @@ importers:
       '@gigwura/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@paystack/inline-js':
+        specifier: 2.28.0
+        version: 2.28.0
       '@phosphor-icons/react':
         specifier: 2.1.10
         version: 2.1.10(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1158,6 +1161,10 @@ packages:
   '@parcel/watcher@2.6.0':
     resolution: {integrity: sha512-7FNeNl8NCE7aINx7WXiKQrPYZWC/hvrTsmk6zmxbI7LTXE7hVek/n8AfVgpe2y82zl3w0HvCHN0bVKMBoJcC0w==}
     engines: {node: '>= 10.0.0'}
+
+  '@paystack/inline-js@2.28.0':
+    resolution: {integrity: sha512-thCnRAsVcuqzfFJSc+b7i8/7wD0scnUl1yZaJIcr90c6kGpik9nmCa4rcV+6r3S25vfkuVTzqji4bjbK5INjNQ==}
+    engines: {node: '>= 22.0.0'}
 
   '@phosphor-icons/react@2.1.10':
     resolution: {integrity: sha512-vt8Tvq8GLjheAZZYa+YG/pW7HDbov8El/MANW8pOAz4eGxrwhnbfrQZq0Cp4q8zBEu8NIhHdnr+r8thnfRSNYA==}
@@ -4092,6 +4099,8 @@ snapshots:
       '@parcel/watcher-linux-x64-musl': 2.6.0
       '@parcel/watcher-win32-arm64': 2.6.0
       '@parcel/watcher-win32-x64': 2.6.0
+
+  '@paystack/inline-js@2.28.0': {}
 
   '@phosphor-icons/react@2.1.10(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
