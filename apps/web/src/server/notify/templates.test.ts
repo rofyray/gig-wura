@@ -1,3 +1,4 @@
+import { assertSmsText } from "@gigwura/server/notify/adapters";
 import { expect, it } from "vitest";
 import { createTranslator } from "next-intl";
 import catalogue from "../../../messages/en-GH.json";
@@ -135,4 +136,31 @@ it.each([
       origin,
     ),
   ).toThrow();
+});
+it("normalizes backticks and non-GSM characters in SMS without changing email content", () => {
+  const title = "Fix `SUM` café 👋";
+  const result = renderNotification(
+    "milestone_funded",
+    { ...params, title },
+    (key, values) => t(key as Parameters<typeof t>[0], values),
+    "https://gigwura.test",
+  );
+  expect(result.text).toContain(title);
+  expect(result.smsText).toContain("Fix 'SUM' cafe");
+  expect(result.smsText).not.toContain("`");
+  expect(() => assertSmsText(result.smsText!)).not.toThrow();
+});
+it("email rendering never loads or validates the SMS template", () => {
+  const result = renderNotification(
+    "milestone_funded",
+    { ...params, title: "Fix `SUM`" },
+    (key, values) => {
+      if (key.startsWith("sms.")) throw new Error("SMS unavailable");
+      return t(key as Parameters<typeof t>[0], values);
+    },
+    "https://gigwura.test",
+    "email",
+  );
+  expect(result.text).toContain("Fix `SUM`");
+  expect(result.smsText).toBeUndefined();
 });

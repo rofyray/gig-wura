@@ -16,13 +16,14 @@ import {
   type Transaction,
 } from "@gigwura/db";
 import { formatGHS, fromPesewas } from "@gigwura/shared/money";
-import type { NotifType } from "@gigwura/shared/enums";
+import type { NotifType, OutboxChannel } from "@gigwura/shared/enums";
 import { NOTIF_TEMPLATES, notificationHref } from "./templates";
 import { clock, type Clock } from "../clock";
 import { createLogger } from "../log";
 const retryDelaysMs = [300_000, 1_800_000, 7_200_000] as const;
 import {
   configuredAdapters,
+  assertSmsText,
   type EmailAdapter,
   type SmsAdapter,
 } from "./adapters";
@@ -41,7 +42,10 @@ function preferences(value: unknown) {
     ? result.data
     : { email: {}, sms: { money_events: false } };
 }
-export type NotificationTemplate = (params: NotificationParams) => {
+export type NotificationTemplate = (
+  params: NotificationParams,
+  channel?: OutboxChannel,
+) => {
   subject: string;
   text: string;
   html?: string;
@@ -293,8 +297,9 @@ export async function drainOutbox(
       try {
         const render = registry.get(row.template);
         if (!render) throw new Error("Notification template not registered");
-        const message = render(params);
+        const message = render(params, row.channel);
         if (row.channel === "sms") {
+          assertSmsText(message.smsText ?? message.text);
           const pepper = options.hashPepper ?? process.env.HASH_PEPPER;
           if (!pepper || pepper.length < 32)
             throw new Error("HASH_PEPPER must have at least 32 characters");

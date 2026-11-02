@@ -33,11 +33,31 @@ export function normalizeSmsPhone(input: string) {
     throw new Error("Invalid Ghana phone number");
   return phone;
 }
+const basic =
+  "@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà";
+const extended = "^{}\\[~]|€";
+/** Bound user-controlled parameters in septets using the same alphabet as delivery. */
+export function normalizeSmsParameter(value: string | number, maxSeptets = 25) {
+  const normalized = String(value)
+    .replace(/[`‘’]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/[–—]/g, "-")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s/g, " ");
+  let output = "",
+    size = 0;
+  for (const char of normalized) {
+    const safe = basic.includes(char) || extended.includes(char) ? char : " ";
+    const cost = extended.includes(safe) ? 2 : 1;
+    if (size + cost > maxSeptets) break;
+    output += safe;
+    size += cost;
+  }
+  return output;
+}
 // Extended GSM characters cost two septets. Never silently truncate OTPs.
 export function assertSmsText(text: string) {
-  const basic =
-    "@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà";
-  const extended = "^{}\\[~]|€";
   let size = 0;
   for (const char of text) {
     if (basic.includes(char)) size++;
