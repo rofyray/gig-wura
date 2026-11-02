@@ -3,11 +3,15 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema";
 export function createDatabase(url: string) {
+  const ca = process.env.DATABASE_CA_CERT;
+  if (new URL(url).hostname.endsWith(".pooler.supabase.com") && !ca)
+    throw new Error("DATABASE_CA_CERT is required for Supabase pooler TLS");
   const connection = postgres(url, {
     prepare: false,
     max: 5,
     idle_timeout: 20,
     connect_timeout: 10,
+    ...(ca ? { ssl: { ca, rejectUnauthorized: true } } : {}),
   });
   return { db: drizzle(connection, { schema }), close: () => connection.end() };
 }

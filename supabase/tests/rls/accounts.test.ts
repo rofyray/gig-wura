@@ -32,6 +32,16 @@ it("allows own profile reads and denies cross-user reads", async () => {
   expect(cross.error).toBeNull();
   expect(cross.data).toEqual([]);
 });
+it("denies anonymous auth predicate RPCs while retaining signed-in access", async () => {
+  for (const [name, args] of [
+    ["is_admin", {}],
+    ["has_admin_scope", { scope: "super" }],
+    ["is_suspended", { target: owner.id }],
+  ] as const) {
+    expect((await clients.anonymous.rpc(name, args)).error?.code).toBe("42501");
+    expect((await owner.client.rpc(name, args)).error).toBeNull();
+  }
+});
 it("denies anonymous base profile and ledger access", async () => {
   for (const table of [
     "users",

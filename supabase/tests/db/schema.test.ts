@@ -6,6 +6,37 @@ import manifest from "../../../packages/db/schema-manifest.json";
 import { testDatabase } from "./client";
 const sql = testDatabase();
 afterAll(() => sql.end());
+it("limits the runtime login to explicit service-role access", async () => {
+  const [role] = await sql`
+    select rolcanlogin, rolsuper, rolinherit, rolcreatedb, rolcreaterole,
+      rolreplication, rolbypassrls, rolconfig
+    from pg_roles where rolname='gigwura_runtime'`;
+  expect(role).toEqual({
+    rolcanlogin: true,
+    rolsuper: false,
+    rolinherit: false,
+    rolcreatedb: false,
+    rolcreaterole: false,
+    rolreplication: false,
+    rolbypassrls: false,
+    rolconfig: ["role=service_role"],
+  });
+  const memberships = await sql`
+    select parent.rolname, membership.admin_option,
+      membership.inherit_option, membership.set_option
+    from pg_auth_members membership
+    join pg_roles parent on parent.oid=membership.roleid
+    join pg_roles member on member.oid=membership.member
+    where member.rolname='gigwura_runtime'`;
+  expect(memberships).toEqual([
+    {
+      rolname: "service_role",
+      admin_option: false,
+      inherit_option: false,
+      set_option: true,
+    },
+  ]);
+});
 it("indexes application queues by status and submitted time", async () => {
   const rows = await sql<
     { indexdef: string }[]

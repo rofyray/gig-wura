@@ -2220,6 +2220,21 @@
           "concurrently": false,
           "method": "gin",
           "with": {}
+        },
+        "freelancer_profiles_application_status_idx": {
+          "name": "freelancer_profiles_application_status_idx",
+          "columns": [
+            {
+              "expression": "application_status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -6250,15 +6265,23 @@
         },
         "services_check_3": {
           "name": "services_check_3",
-          "value": "jsonb_typeof(gallery)='array' and jsonb_array_length(gallery) between 1 and 4"
+          "value": "jsonb_typeof(gallery)='array' and jsonb_array_length(gallery)<=4"
         },
         "services_check_4": {
           "name": "services_check_4",
-          "value": "private.valid_service_tiers(tiers)"
+          "value": "jsonb_typeof(tiers)='array' and jsonb_array_length(tiers) between 1 and 3"
         },
         "services_check_5": {
           "name": "services_check_5",
           "value": "jsonb_typeof(requirements)='array' and jsonb_array_length(requirements)<=10"
+        },
+        "services_gallery_count": {
+          "name": "services_gallery_count",
+          "value": "jsonb_typeof(gallery)='array' and jsonb_array_length(gallery) between 1 and 4"
+        },
+        "services_tiers_valid": {
+          "name": "services_tiers_valid",
+          "value": "private.valid_service_tiers(tiers)"
         }
       },
       "isRLSEnabled": true
