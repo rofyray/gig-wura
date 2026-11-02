@@ -274,9 +274,18 @@ it("rejects invalid choice questions, onsite locations and monthly budgets", () 
       .success,
   ).toBe(false);
 });
-it.each(["../secret", "a/../b", "/root", "https://example.com/file", "a\\b"])(
-  "rejects unsafe storage reference %s",
-  (path) => {
-    expect(schemas.storagePathSchema.safeParse(path).success).toBe(false);
-  },
-);
+it.each([
+  "../secret",
+  "a/../b",
+  "/root",
+  "https://example.com/file",
+  "a\\b",
+  "a/%2e%2e/b",
+  "a/%2E./b",
+  "a/%2f/b",
+  "a/file?token=secret",
+  "a/file#fragment",
+  "a/\nfile",
+])("rejects unsafe storage reference %s", (path) => {
+  expect(schemas.storagePathSchema.safeParse(path).success).toBe(false);
+});

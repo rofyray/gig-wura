@@ -13,7 +13,7 @@ export interface ActionDependencies {
     userId: string,
     rule: { key: string; capacity: number; refillPerSecond: number },
   ) => Promise<boolean>;
-  reportError: (error: unknown) => void;
+  reportError: (error: unknown) => void | Promise<void>;
 }
 export function createAction(deps: ActionDependencies) {
   return function action<S extends z.ZodType, R>(
@@ -59,7 +59,7 @@ export function createAction(deps: ActionDependencies) {
             errorKey: errorCopyKey(error.code),
             params: error.params,
           };
-        deps.reportError(error);
+        await deps.reportError(error);
         return { ok: false as const, errorKey: "errors.generic" };
       }
     };

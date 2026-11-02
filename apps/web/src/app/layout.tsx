@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import { Figtree } from "next/font/google";
+import localFont from "next/font/local";
 import { headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { SaveDataProvider } from "../hooks/SaveDataProvider";
 import "./globals.css";
-const figtree = Figtree({
-  subsets: ["latin"],
+const figtree = localFont({
+  src: "../ui/fonts/figtree-latin.woff2",
+  weight: "300 900",
+  style: "normal",
   display: "swap",
   variable: "--font-figtree",
 });

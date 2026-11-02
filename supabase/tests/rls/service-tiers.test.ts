@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 import { localClients } from "./harness";
 import { serviceTiersForStorage } from "../../../packages/shared/src/schemas/marketplace";
 
-const { admin, actor } = localClients();
+const { admin, actor, anonymous } = localClients();
 let owner: Awaited<ReturnType<typeof actor>>;
 const gallery = [{ path: "example/cover.png", kind: "image" }];
 const tier = {
@@ -126,4 +126,51 @@ it("enforces one to four gallery items on direct owner inserts and updates", asy
       length === 0 || length === 5 ? "23514" : null,
     );
   }
+});
+
+it("keeps service drafts private and prevents owners from editing published listings", async () => {
+  const created = await owner.client
+    .from("services")
+    .insert(draft())
+    .select("id")
+    .single<{ id: string }>();
+  expect(created.error).toBeNull();
+  const id = created.data!.id;
+  expect(
+    (await anonymous.from("services").select("id").eq("id", id)).data,
+  ).toEqual([]);
+  expect(
+    (
+      await owner.client
+        .from("services")
+        .update({ status: "published" })
+        .eq("id", id)
+    ).error?.code,
+  ).toBe("42501");
+  await admin.from("services").update({ status: "published" }).eq("id", id);
+  expect(
+    (await anonymous.from("services").select("id").eq("id", id)).data,
+  ).toEqual([{ id }]);
+  expect(
+    (
+      await owner.client
+        .from("services")
+        .update({ title: "Forbidden edit" })
+        .eq("id", id)
+        .select("id")
+    ).data,
+  ).toEqual([]);
+  await admin
+    .from("services")
+    .update({ status: "changes_requested" })
+    .eq("id", id);
+  expect(
+    (
+      await owner.client
+        .from("services")
+        .update({ title: "Allowed correction" })
+        .eq("id", id)
+        .select("id")
+    ).data,
+  ).toEqual([{ id }]);
 });

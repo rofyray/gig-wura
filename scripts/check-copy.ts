@@ -1,14 +1,18 @@
 import { checkTranslations } from "./check-translations";
+import { existsSync } from "node:fs";
 import { readFile, readdir } from "node:fs/promises";
-import { parseCopyDeck, flatten } from "./copy-sync";
+import { parseCopyDeck, flatten, type Messages } from "./copy-sync";
 import { errorCopyKeys } from "../packages/shared/src/errors";
-const generated = parseCopyDeck(
-  await readFile("docs/prd/07-copy-deck.md", "utf8"),
-);
 const actual = await readFile("apps/web/messages/en-GH.json", "utf8");
-if (actual !== JSON.stringify(generated, null, 2) + "\n")
-  throw new Error("Catalogue is stale: run pnpm copy:sync");
-const keys = flatten(generated);
+// The shipped catalogue is the build input. The private planning deck is optional.
+if (existsSync("docs/prd/07-copy-deck.md")) {
+  const generated = parseCopyDeck(
+    await readFile("docs/prd/07-copy-deck.md", "utf8"),
+  );
+  if (actual !== JSON.stringify(generated, null, 2) + "\n")
+    throw new Error("Catalogue is stale: run pnpm copy:sync");
+}
+const keys = flatten(JSON.parse(actual) as Messages);
 for (const key of Object.values(errorCopyKeys))
   if (!(key in keys)) throw new Error(`Missing error copy key: ${key}`);
 for (const dir of ["apps/web/src", "packages/server/src"]) {

@@ -150,6 +150,7 @@ export const freelancerProfiles = pgTable(
       t.published,
       t.rankingScore,
     ),
+    index("freelancer_profiles_application_status_idx").on(t.applicationStatus),
     index("freelancer_profiles_application_queue_idx").on(
       t.applicationStatus,
       sql`(${t.application}->>'submitted_at')`,
@@ -305,7 +306,20 @@ export const credentials = pgTable(
       .notNull()
       .defaultNow(),
   },
-  () => [],
+  (t) => [
+    check(
+      "credentials_evidence_owner_check",
+      sql`${t.evidencePath} is null or (
+      char_length(${t.evidencePath}) <= 1024
+      and ${t.evidencePath} like ${t.userId}::text || '/%'
+      and ${t.evidencePath} !~ '/($|/)'
+      and ${t.evidencePath} !~ '(^|/)\\.{1,2}(/|$)'
+      and position(':' in ${t.evidencePath}) = 0
+      and position(chr(92) in ${t.evidencePath}) = 0
+      and ${t.evidencePath} !~ '[%?#[:cntrl:]]'
+    )`,
+    ),
+  ],
 ).enableRLS();
 
 export const categories = pgTable(
@@ -457,9 +471,17 @@ export const services = pgTable(
     check("services_check_2", sql`cardinality(tags)<=5`),
     check(
       "services_check_3",
+      sql`jsonb_typeof(gallery)='array' and jsonb_array_length(gallery)<=4`,
+    ),
+    check(
+      "services_check_4",
+      sql`jsonb_typeof(tiers)='array' and jsonb_array_length(tiers) between 1 and 3`,
+    ),
+    check(
+      "services_gallery_count",
       sql`jsonb_typeof(gallery)='array' and jsonb_array_length(gallery) between 1 and 4`,
     ),
-    check("services_check_4", sql`private.valid_service_tiers(tiers)`),
+    check("services_tiers_valid", sql`private.valid_service_tiers(tiers)`),
     check(
       "services_check_5",
       sql`jsonb_typeof(requirements)='array' and jsonb_array_length(requirements)<=10`,

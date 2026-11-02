@@ -4,7 +4,26 @@
     "build": {
       "dependsOn": ["^build"],
       "outputs": [".next/**", "!.next/cache/**"],
-      "env": ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY"]
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "env": [
+        "NEXT_PUBLIC_*",
+        "DATABASE_URL",
+        "DATABASE_CA_CERT",
+        "SUPABASE_SERVICE_ROLE_KEY",
+        "APP_BASE_URL",
+        "CRON_SECRET",
+        "HASH_PEPPER",
+        "SENTRY_DSN",
+        "VERCEL_ENV",
+        "KYC_PROVIDER",
+        "SMS_DRIVER",
+        "EMAIL_DRIVER",
+        "PAYSTACK_SECRET_KEY",
+        "SEND_SMS_HOOK_SECRET",
+        "SMILEID_PARTNER_ID",
+        "SMILEID_API_KEY",
+        "SMILEID_ENV"
+      ]
     },
     "typecheck": {
       "dependsOn": ["^typecheck"],

@@ -19,6 +19,10 @@ export const storagePathSchema = z
       !path.startsWith("/") &&
       !path.includes(":") &&
       !path.includes("\\") &&
+      !/[%?#]/.test(path) &&
+      !Array.from(path).some(
+        (char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127,
+      ) &&
       !path
         .split("/")
         .some((part) => part === ".." || part === "." || part === ""),

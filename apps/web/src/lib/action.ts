@@ -3,6 +3,7 @@ import { getDatabase, withTx, users } from "@gigwura/db";
 import { eq, sql } from "drizzle-orm";
 import { createAction } from "@gigwura/server/action";
 import { createLogger } from "@gigwura/server/log";
+import { captureException, flush } from "@sentry/nextjs";
 import { createClient } from "./supabase/server";
 export const action = createAction({
   async getSessionUser() {
@@ -23,7 +24,9 @@ export const action = createAction({
     );
     return rows[0]?.allowed === true;
   },
-  reportError(error) {
+  async reportError(error) {
     createLogger(crypto.randomUUID())("action.failed", { error });
+    captureException(error);
+    if (process.env.SENTRY_DSN) await flush(2000);
   },
 });
