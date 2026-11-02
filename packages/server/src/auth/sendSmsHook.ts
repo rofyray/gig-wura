@@ -70,7 +70,7 @@ export function createSmsHook(options: {
   return async (request: Request) => {
     if (!options.secret)
       return Response.json(
-        { error: { http_code: 503, message: "auth.otp.unavailable" } },
+        { error: { http_code: 503, message: "errors.generic" } },
         { status: 503 },
       );
     const raw = await request.text();
@@ -149,8 +149,8 @@ export function createSmsHook(options: {
             http_code: reservation === "limited" ? 429 : 503,
             message:
               reservation === "limited"
-                ? "auth.otp.tooMany"
-                : "auth.otp.unavailable",
+                ? "errors.rateLimited"
+                : "errors.generic",
           },
         },
         { status: reservation === "limited" ? 429 : 503 },
@@ -172,7 +172,7 @@ export function createSmsHook(options: {
         .set({ status: "uncertain" })
         .where(eq(smsLog.id, id));
       return Response.json(
-        { error: { http_code: 503, message: "auth.otp.unavailable" } },
+        { error: { http_code: 503, message: "errors.generic" } },
         { status: 503 },
       );
     }

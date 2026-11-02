@@ -8,7 +8,16 @@ import {
 export const modesSchema = z
   .strictObject({ client: z.boolean(), freelancer: z.boolean() })
   .refine((v) => v.client || v.freelancer);
-export const profilePatchSchema = freelancerProfileDraftSchema.partial();
+export const profilePatchSchema = freelancerProfileDraftSchema
+  .extend({
+    subcategoryIds:
+      freelancerProfileDraftSchema.shape.subcategoryIds.removeDefault(),
+    experience: freelancerProfileDraftSchema.shape.experience.removeDefault(),
+    education: freelancerProfileDraftSchema.shape.education.removeDefault(),
+    certifications:
+      freelancerProfileDraftSchema.shape.certifications.removeDefault(),
+  })
+  .partial();
 export const availabilitySchema =
   freelancerProfileDraftSchema.shape.availability;
 const reserved = new Set([

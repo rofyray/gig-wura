@@ -1,7 +1,8 @@
 import "server-only";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { getDatabase, users } from "@gigwura/db";
+import { getDatabase, users, clientProfiles, withTx } from "@gigwura/db";
+import { normalizePhone } from "@gigwura/server/auth/phone";
 import { DomainError } from "@gigwura/shared/errors";
 import {
   withAuthContext,
@@ -72,4 +73,34 @@ export async function requireMode(mode: "client" | "freelancer") {
   if (!(mode === "client" ? user.isClient : user.isFreelancer))
     throw new DomainError("FORBIDDEN");
   return user;
+}
+
+/** Sync only values returned by Auth after a successful verification exchange. */
+export async function syncVerifiedContact() {
+  const client = await createClient();
+  const { data, error } = await client.auth.getUser();
+  if (error || !data.user) throw new DomainError("UNAUTHENTICATED");
+  const authUser = data.user;
+  await withTx(async (tx) => {
+    const [user] = await tx
+      .select({ status: users.status })
+      .from(users)
+      .where(eq(users.id, authUser.id))
+      .for("update");
+    if (user?.status !== "active") throw new DomainError("SUSPENDED");
+    await tx
+      .update(users)
+      .set({
+        email: authUser.email ?? null,
+        phoneE164: authUser.phone ? normalizePhone(authUser.phone) : null,
+        phoneVerifiedAt: authUser.phone_confirmed_at
+          ? new Date(authUser.phone_confirmed_at)
+          : null,
+      })
+      .where(eq(users.id, authUser.id));
+    await tx
+      .update(clientProfiles)
+      .set({ verifiedPhone: !!authUser.phone_confirmed_at })
+      .where(eq(clientProfiles.userId, authUser.id));
+  });
 }
