@@ -216,7 +216,7 @@ Task IDs are stable and never reused. Use a `[~]` prefix in the status column wh
 
 | Phase | Status | Lanes | Tasks done / total | Gate / blockers |
 |---|---|---|---|---|
-| P0 Foundation | 🟦 In progress | Lead + W0 CI helper | 0 / 24 | Contracts Freeze open; [implementation evidence](../implementation/W0-checkpoint.md) |
+| P0 Foundation | 🟦 In progress | Lead + CI/UI helpers | 0 / 24 | Contracts Freeze open; [current evidence](../implementation/W0-continuation.md) |
 | P1 Auth, onboarding, profiles | ⬜ Not started | L-AUTH, L-ONB | 0 / 18 | Design Gate (UI) |
 | P2 Identity verification | ⬜ Not started | L-KYC, L-ONB | 0 / 15 | Provider sandbox keys |
 | P3 Payments and SecurePay | ⬜ Not started | L-PAY | 0 / 31 | Paystack test keys |
@@ -239,6 +239,8 @@ Status values: ⬜ Not started · 🟦 In progress · 🟨 In review / merging �
 | 2026-11-01 | Planning session | Design direction **E** approved: Chat Desk with matte Ghana bands (charcoal for accounting, red for marketing, gold for admin; green only for money and approvals) and stamps for money states. Written up as [06-design-system.md](06-design-system.md), with mockups in `docs/design/mockups/`. Added V1-P0-T24, which opens the Design Gate. |
 | 2026-11-01 | Lead | Started W0: workspace/app, shared money/enums/state, initial 49-table schema/RLS, local Supabase, copy catalogue and CI smoke. Independent review fixes applied. Private `rofyray/gig-wura` repository created at the user’s request. [W0 evidence and remaining work](../implementation/W0-checkpoint.md), [W1 dispatch briefs](../implementation/W1-launch.md), [weekly cost checklist](../ops/cost-checklist.md). W1 remains gated; no contracts-freeze tag. |
 | 2026-11-01 | Lead | Foundation commit `f95748d` pushed to private `rofyray/gig-wura`. Hosted Verify and E2E passed; local checks: 608 unit, 12 RLS, 9 DB and 27 browser smoke checks. W0 still open; complete remaining acceptance work before W1 dispatch. |
+
+| 2026-11-02 | Lead | Integrated queue/outbox, session/action plumbing, Storage policies, shared input schemas, full taxonomy/templates/local personas, local admin/auth fixtures and direction-E development screens. Targeted review corrected queue pool exhaustion, dispute SMS params, media limits and service JSON/derived-price gaps. [Continuation evidence and remaining freeze work](../implementation/W0-continuation.md). W1 remains gated; no shared@1.0 tag or Design Gate signoff. |
 
 ---
 

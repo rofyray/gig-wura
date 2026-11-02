@@ -1833,5 +1833,505 @@
       "shortName": "GigWura",
       "description": "Find freelance talent. Get hired."
     }
+  },
+  "taxonomy": {
+    "subcategories": {
+      "bookkeeping": "Bookkeeping",
+      "accounting-software": "Accounting software",
+      "tax": "Tax",
+      "payroll": "Payroll",
+      "financial-reporting": "Financial reporting",
+      "business-plans": "Business plans and modelling",
+      "statutory-audit": "Statutory audit",
+      "internal-audit": "Internal audit and assurance",
+      "financial-advisory": "Financial advisory",
+      "social-media": "Social media management",
+      "content-creation": "Content creation",
+      "paid-ads": "Paid advertising",
+      "seo-local": "SEO and local search",
+      "whatsapp-email": "WhatsApp and email marketing",
+      "ecommerce": "E-commerce",
+      "influencer-marketing": "Influencer marketing",
+      "branding-design": "Branding and design",
+      "analytics": "Marketing analytics",
+      "general-va": "General virtual assistance",
+      "customer-support": "Customer support",
+      "data-spreadsheets": "Data entry and spreadsheets",
+      "shop-admin": "Online shop administration",
+      "documents": "Documents",
+      "transcription": "Transcription",
+      "hr-admin": "HR administration",
+      "project-coordination": "Project coordination"
+    }
+  },
+  "templates": {
+    "bookkeeping": {
+      "job1": {
+        "title": "Help with monthly bookkeeping",
+        "body": "I need help with monthly bookkeeping. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service1": {
+        "title": "Monthly bookkeeping",
+        "body": "I can help with monthly bookkeeping. We will agree the scope, required information and delivery date before work starts."
+      },
+      "job2": {
+        "title": "Help with catch-up bookkeeping",
+        "body": "I need help with catch-up bookkeeping. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service2": {
+        "title": "Catch-up bookkeeping",
+        "body": "I can help with catch-up bookkeeping. We will agree the scope, required information and delivery date before work starts."
+      }
+    },
+    "accounting-software": {
+      "job1": {
+        "title": "Help with accounting software setup",
+        "body": "I need help with accounting software setup. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service1": {
+        "title": "Accounting software setup",
+        "body": "I can help with accounting software setup. We will agree the scope, required information and delivery date before work starts."
+      },
+      "job2": {
+        "title": "Help with accounting software migration",
+        "body": "I need help with accounting software migration. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service2": {
+        "title": "Accounting software migration",
+        "body": "I can help with accounting software migration. We will agree the scope, required information and delivery date before work starts."
+      }
+    },
+    "tax": {
+      "job1": {
+        "title": "Help with vAT and E-VAT setup",
+        "body": "I need help with vat and e-vat setup. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service1": {
+        "title": "VAT and E-VAT setup",
+        "body": "I can help with vat and e-vat setup. We will agree the scope, required information and delivery date before work starts."
+      },
+      "job2": {
+        "title": "Help with tax return preparation",
+        "body": "I need help with tax return preparation. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service2": {
+        "title": "Tax return preparation",
+        "body": "I can help with tax return preparation. We will agree the scope, required information and delivery date before work starts."
+      }
+    },
+    "payroll": {
+      "job1": {
+        "title": "Help with monthly payroll preparation",
+        "body": "I need help with monthly payroll preparation. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service1": {
+        "title": "Monthly payroll preparation",
+        "body": "I can help with monthly payroll preparation. We will agree the scope, required information and delivery date before work starts."
+      },
+      "job2": {
+        "title": "Help with pAYE and SSNIT filing",
+        "body": "I need help with paye and ssnit filing. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service2": {
+        "title": "PAYE and SSNIT filing",
+        "body": "I can help with paye and ssnit filing. We will agree the scope, required information and delivery date before work starts."
+      }
+    },
+    "financial-reporting": {
+      "job1": {
+        "title": "Help with management accounts",
+        "body": "I need help with management accounts. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service1": {
+        "title": "Management accounts",
+        "body": "I can help with management accounts. We will agree the scope, required information and delivery date before work starts."
+      },
+      "job2": {
+        "title": "Help with cash-flow forecasts",
+        "body": "I need help with cash-flow forecasts. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service2": {
+        "title": "Cash-flow forecasts",
+        "body": "I can help with cash-flow forecasts. We will agree the scope, required information and delivery date before work starts."
+      }
+    },
+    "business-plans": {
+      "job1": {
+        "title": "Help with business plan preparation",
+        "body": "I need help with business plan preparation. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service1": {
+        "title": "Business plan preparation",
+        "body": "I can help with business plan preparation. We will agree the scope, required information and delivery date before work starts."
+      },
+      "job2": {
+        "title": "Help with financial model preparation",
+        "body": "I need help with financial model preparation. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service2": {
+        "title": "Financial model preparation",
+        "body": "I can help with financial model preparation. We will agree the scope, required information and delivery date before work starts."
+      }
+    },
+    "statutory-audit": {
+      "job1": {
+        "title": "Help with annual statutory audit",
+        "body": "I need help with annual statutory audit. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service1": {
+        "title": "Annual statutory audit",
+        "body": "I can help with annual statutory audit. We will agree the scope, required information and delivery date before work starts."
+      },
+      "job2": {
+        "title": "Help with statutory audit readiness",
+        "body": "I need help with statutory audit readiness. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service2": {
+        "title": "Statutory audit readiness",
+        "body": "I can help with statutory audit readiness. We will agree the scope, required information and delivery date before work starts."
+      }
+    },
+    "internal-audit": {
+      "job1": {
+        "title": "Help with internal controls review",
+        "body": "I need help with internal controls review. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service1": {
+        "title": "Internal controls review",
+        "body": "I can help with internal controls review. We will agree the scope, required information and delivery date before work starts."
+      },
+      "job2": {
+        "title": "Help with internal audit support",
+        "body": "I need help with internal audit support. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service2": {
+        "title": "Internal audit support",
+        "body": "I can help with internal audit support. We will agree the scope, required information and delivery date before work starts."
+      }
+    },
+    "financial-advisory": {
+      "job1": {
+        "title": "Help with fractional CFO support",
+        "body": "I need help with fractional cfo support. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service1": {
+        "title": "Fractional CFO support",
+        "body": "I can help with fractional cfo support. We will agree the scope, required information and delivery date before work starts."
+      },
+      "job2": {
+        "title": "Help with inventory cost review",
+        "body": "I need help with inventory cost review. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service2": {
+        "title": "Inventory cost review",
+        "body": "I can help with inventory cost review. We will agree the scope, required information and delivery date before work starts."
+      }
+    },
+    "social-media": {
+      "job1": {
+        "title": "Help with monthly social media management",
+        "body": "I need help with monthly social media management. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service1": {
+        "title": "Monthly social media management",
+        "body": "I can help with monthly social media management. We will agree the scope, required information and delivery date before work starts."
+      },
+      "job2": {
+        "title": "Help with community management",
+        "body": "I need help with community management. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service2": {
+        "title": "Community management",
+        "body": "I can help with community management. We will agree the scope, required information and delivery date before work starts."
+      }
+    },
+    "content-creation": {
+      "job1": {
+        "title": "Help with social media graphics",
+        "body": "I need help with social media graphics. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service1": {
+        "title": "Social media graphics",
+        "body": "I can help with social media graphics. We will agree the scope, required information and delivery date before work starts."
+      },
+      "job2": {
+        "title": "Help with short-form video editing",
+        "body": "I need help with short-form video editing. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service2": {
+        "title": "Short-form video editing",
+        "body": "I can help with short-form video editing. We will agree the scope, required information and delivery date before work starts."
+      }
+    },
+    "paid-ads": {
+      "job1": {
+        "title": "Help with advertising campaign setup",
+        "body": "I need help with advertising campaign setup. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service1": {
+        "title": "Advertising campaign setup",
+        "body": "I can help with advertising campaign setup. We will agree the scope, required information and delivery date before work starts."
+      },
+      "job2": {
+        "title": "Help with advertising campaign management",
+        "body": "I need help with advertising campaign management. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service2": {
+        "title": "Advertising campaign management",
+        "body": "I can help with advertising campaign management. We will agree the scope, required information and delivery date before work starts."
+      }
+    },
+    "seo-local": {
+      "job1": {
+        "title": "Help with google Business Profile setup",
+        "body": "I need help with google business profile setup. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service1": {
+        "title": "Google Business Profile setup",
+        "body": "I can help with google business profile setup. We will agree the scope, required information and delivery date before work starts."
+      },
+      "job2": {
+        "title": "Help with website SEO review",
+        "body": "I need help with website seo review. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service2": {
+        "title": "Website SEO review",
+        "body": "I can help with website seo review. We will agree the scope, required information and delivery date before work starts."
+      }
+    },
+    "whatsapp-email": {
+      "job1": {
+        "title": "Help with whatsApp Business catalogue setup",
+        "body": "I need help with whatsapp business catalogue setup. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service1": {
+        "title": "WhatsApp Business catalogue setup",
+        "body": "I can help with whatsapp business catalogue setup. We will agree the scope, required information and delivery date before work starts."
+      },
+      "job2": {
+        "title": "Help with email campaign preparation",
+        "body": "I need help with email campaign preparation. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service2": {
+        "title": "Email campaign preparation",
+        "body": "I can help with email campaign preparation. We will agree the scope, required information and delivery date before work starts."
+      }
+    },
+    "ecommerce": {
+      "job1": {
+        "title": "Help with online store setup",
+        "body": "I need help with online store setup. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service1": {
+        "title": "Online store setup",
+        "body": "I can help with online store setup. We will agree the scope, required information and delivery date before work starts."
+      },
+      "job2": {
+        "title": "Help with product listing updates",
+        "body": "I need help with product listing updates. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service2": {
+        "title": "Product listing updates",
+        "body": "I can help with product listing updates. We will agree the scope, required information and delivery date before work starts."
+      }
+    },
+    "influencer-marketing": {
+      "job1": {
+        "title": "Help with influencer shortlist",
+        "body": "I need help with influencer shortlist. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service1": {
+        "title": "Influencer shortlist",
+        "body": "I can help with influencer shortlist. We will agree the scope, required information and delivery date before work starts."
+      },
+      "job2": {
+        "title": "Help with influencer campaign coordination",
+        "body": "I need help with influencer campaign coordination. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service2": {
+        "title": "Influencer campaign coordination",
+        "body": "I can help with influencer campaign coordination. We will agree the scope, required information and delivery date before work starts."
+      }
+    },
+    "branding-design": {
+      "job1": {
+        "title": "Help with brand identity kit",
+        "body": "I need help with brand identity kit. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service1": {
+        "title": "Brand identity kit",
+        "body": "I can help with brand identity kit. We will agree the scope, required information and delivery date before work starts."
+      },
+      "job2": {
+        "title": "Help with promotional flyer design",
+        "body": "I need help with promotional flyer design. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service2": {
+        "title": "Promotional flyer design",
+        "body": "I can help with promotional flyer design. We will agree the scope, required information and delivery date before work starts."
+      }
+    },
+    "analytics": {
+      "job1": {
+        "title": "Help with website tracking setup",
+        "body": "I need help with website tracking setup. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service1": {
+        "title": "Website tracking setup",
+        "body": "I can help with website tracking setup. We will agree the scope, required information and delivery date before work starts."
+      },
+      "job2": {
+        "title": "Help with monthly marketing report",
+        "body": "I need help with monthly marketing report. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service2": {
+        "title": "Monthly marketing report",
+        "body": "I can help with monthly marketing report. We will agree the scope, required information and delivery date before work starts."
+      }
+    },
+    "general-va": {
+      "job1": {
+        "title": "Help with inbox and calendar management",
+        "body": "I need help with inbox and calendar management. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service1": {
+        "title": "Inbox and calendar management",
+        "body": "I can help with inbox and calendar management. We will agree the scope, required information and delivery date before work starts."
+      },
+      "job2": {
+        "title": "Help with business research support",
+        "body": "I need help with business research support. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service2": {
+        "title": "Business research support",
+        "body": "I can help with business research support. We will agree the scope, required information and delivery date before work starts."
+      }
+    },
+    "customer-support": {
+      "job1": {
+        "title": "Help with whatsApp order support",
+        "body": "I need help with whatsapp order support. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service1": {
+        "title": "WhatsApp order support",
+        "body": "I can help with whatsapp order support. We will agree the scope, required information and delivery date before work starts."
+      },
+      "job2": {
+        "title": "Help with customer enquiry handling",
+        "body": "I need help with customer enquiry handling. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service2": {
+        "title": "Customer enquiry handling",
+        "body": "I can help with customer enquiry handling. We will agree the scope, required information and delivery date before work starts."
+      }
+    },
+    "data-spreadsheets": {
+      "job1": {
+        "title": "Help with spreadsheet data clean-up",
+        "body": "I need help with spreadsheet data clean-up. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service1": {
+        "title": "Spreadsheet data clean-up",
+        "body": "I can help with spreadsheet data clean-up. We will agree the scope, required information and delivery date before work starts."
+      },
+      "job2": {
+        "title": "Help with inventory spreadsheet setup",
+        "body": "I need help with inventory spreadsheet setup. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service2": {
+        "title": "Inventory spreadsheet setup",
+        "body": "I can help with inventory spreadsheet setup. We will agree the scope, required information and delivery date before work starts."
+      }
+    },
+    "shop-admin": {
+      "job1": {
+        "title": "Help with online order processing",
+        "body": "I need help with online order processing. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service1": {
+        "title": "Online order processing",
+        "body": "I can help with online order processing. We will agree the scope, required information and delivery date before work starts."
+      },
+      "job2": {
+        "title": "Help with delivery coordination",
+        "body": "I need help with delivery coordination. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service2": {
+        "title": "Delivery coordination",
+        "body": "I can help with delivery coordination. We will agree the scope, required information and delivery date before work starts."
+      }
+    },
+    "documents": {
+      "job1": {
+        "title": "Help with business document formatting",
+        "body": "I need help with business document formatting. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service1": {
+        "title": "Business document formatting",
+        "body": "I can help with business document formatting. We will agree the scope, required information and delivery date before work starts."
+      },
+      "job2": {
+        "title": "Help with proposal document preparation",
+        "body": "I need help with proposal document preparation. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service2": {
+        "title": "Proposal document preparation",
+        "body": "I can help with proposal document preparation. We will agree the scope, required information and delivery date before work starts."
+      }
+    },
+    "transcription": {
+      "job1": {
+        "title": "Help with audio transcription",
+        "body": "I need help with audio transcription. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service1": {
+        "title": "Audio transcription",
+        "body": "I can help with audio transcription. We will agree the scope, required information and delivery date before work starts."
+      },
+      "job2": {
+        "title": "Help with video transcription",
+        "body": "I need help with video transcription. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service2": {
+        "title": "Video transcription",
+        "body": "I can help with video transcription. We will agree the scope, required information and delivery date before work starts."
+      }
+    },
+    "hr-admin": {
+      "job1": {
+        "title": "Help with recruitment administration",
+        "body": "I need help with recruitment administration. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service1": {
+        "title": "Recruitment administration",
+        "body": "I can help with recruitment administration. We will agree the scope, required information and delivery date before work starts."
+      },
+      "job2": {
+        "title": "Help with staff onboarding documents",
+        "body": "I need help with staff onboarding documents. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service2": {
+        "title": "Staff onboarding documents",
+        "body": "I can help with staff onboarding documents. We will agree the scope, required information and delivery date before work starts."
+      }
+    },
+    "project-coordination": {
+      "job1": {
+        "title": "Help with project progress tracking",
+        "body": "I need help with project progress tracking. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service1": {
+        "title": "Project progress tracking",
+        "body": "I can help with project progress tracking. We will agree the scope, required information and delivery date before work starts."
+      },
+      "job2": {
+        "title": "Help with team reporting support",
+        "body": "I need help with team reporting support. Please explain your approach, the information you need from me, and your proposed delivery date."
+      },
+      "service2": {
+        "title": "Team reporting support",
+        "body": "I can help with team reporting support. We will agree the scope, required information and delivery date before work starts."
+      }
+    }
   }
 }

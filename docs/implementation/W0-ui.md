@@ -4,7 +4,7 @@ The UI helper implemented T04/T24 components and five **development-only** E-dir
 
 ## Implemented
 
-- Approved matte palette, spacing and type tokens, Figtree in the development layout, self-hosted cedi-only Noto Sans fallback, and direct typed Phosphor imports.
+- Approved matte palette, spacing and type tokens, Figtree in the root layout, self-hosted cedi-only Noto Sans fallback, and direct typed Phosphor imports.
 - Free BoardUI patterns adapted into accessible React Aria/native primitives; provenance and component-by-component inventory in `apps/web/src/ui/THIRD-PARTY.md`.
 - MoneyInput accepts GHS and emits branded integer pesewas, including meaningful zero and empty input.
 - Stamp with required accessible label, category-map bands, all milestone-bar states, MoneyCard states and the chat set.
@@ -39,8 +39,8 @@ Screenshots are test artifacts, not committed fixtures. The helper's reviewed co
 
 ## Integration and remaining checks
 
-- Lead integrates root-layout Figtree, dependencies/lockfile, its generated copy catalogue and `oxc: { jsx: { runtime: 'automatic' } }` in Vitest. The lane intentionally does not commit the temporary worktree copies of those shared files.
+- Lead integration is complete: root-layout Figtree, dependencies/lockfile, generated catalogue and Vitest JSX runtime.
 - Runtime additions: `@phosphor-icons/react@2.1.10`, `react-aria-components@1.17.0`, `@tanstack/react-table@8.21.3`; `drizzle-orm@0.45.4` was added to the app at the Lead's request. `axe-core@4.11.1` is an app dev dependency.
-- Add an explicit development-server CI step for these screens. Normal production E2E deliberately skips development-only tests and checks their 404 boundary.
+- The E2E workflow now includes an explicit development-server step for these screens. Normal production E2E deliberately skips development-only tests and checks their 404 boundary.
 - Catalogue copy overrides older mockup wording. The hero body, approval action and wallet hints are longer, so screen height and wrapping differ from the original 390px HTML. Fictional names/service records, file names, masked payout destinations and dates are sample data; interface text uses copy keys.
 - No live feature wiring, compression/upload pipeline, final route JavaScript budget measurement, or user design signoff is claimed here. The feature lanes will wire the components; the Lead should retain these checks before calling 06 §12 complete.

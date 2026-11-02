@@ -1,10 +1,39 @@
 import { it, expect, afterAll } from "vitest";
+import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import * as enums from "../../../packages/shared/src/enums";
 import manifest from "../../../packages/db/schema-manifest.json";
 import { testDatabase } from "./client";
 const sql = testDatabase();
 afterAll(() => sql.end());
+it("indexes application queues by status and submitted time", async () => {
+  const rows = await sql<
+    { indexdef: string }[]
+  >`select indexdef from pg_indexes where schemaname='public' and indexname='freelancer_profiles_application_queue_idx'`;
+  expect(rows[0]?.indexdef).toContain("application_status");
+  expect(rows[0]?.indexdef).toContain("submitted_at");
+});
+it("derives an integral JSON price with decimal scale through the real trigger", async () => {
+  const id = randomUUID();
+  const rollback = new Error("rollback regression fixture");
+  await expect(
+    sql.begin(async (tx) => {
+      await tx.unsafe(
+        "insert into auth.users(id,email,raw_user_meta_data) values($1,$2,'{}')",
+        [id, `price-${id}@example.test`],
+      );
+      const tiers =
+        '[{"key":"basic","name":"Basic","summary":"Report","price_pesewas":5000.0,"delivery_days":7,"revisions":1,"features":["Report"]}]';
+      const rows = await tx.unsafe<{ min_price_pesewas: string }[]>(
+        `insert into public.services(freelancer_id,title,category_id,subcategory_id,gallery,tiers) values($1,'Scaled numeric price test','accounting-finance','bookkeeping','[{"path":"example/image.png","kind":"image"}]',$2::text::jsonb) returning min_price_pesewas`,
+        [id, tiers],
+      );
+      expect(rows[0]?.min_price_pesewas).toBe("5000");
+      throw rollback;
+    }),
+  ).rejects.toBe(rollback);
+});
+
 it("contains every PRD table with RLS enabled", async () => {
   const rows = await sql<
     { name: string; rls: boolean }[]

@@ -15,6 +15,13 @@
       "when": 1793605986215,
       "tag": "20261102075306_lead_task_completion",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793608680667,
+      "tag": "20261102083800_lead_service_constraints",
+      "breakpoints": true
     }
   ]
 }

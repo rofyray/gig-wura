@@ -30,7 +30,10 @@
     "db:types": "node --import tsx scripts/db-types.ts",
     "format": "prettier --write apps packages scripts *.json *.ts *.mjs *.yaml",
     "prepare": "lefthook install",
-    "env:local": "node --import tsx scripts/env-local.ts"
+    "env:local": "node --import tsx scripts/env-local.ts",
+    "seed:demo": "node --import tsx scripts/seed-demo.ts",
+    "create-admin": "node --env-file-if-exists=.env.local --import tsx scripts/create-admin.ts",
+    "webhook:sim": "node --env-file-if-exists=.env.local --import tsx scripts/webhook-simulator.ts"
   },
   "devDependencies": {
     "typescript": "5.9.3",
@@ -50,6 +53,7 @@
     "@types/react-dom": "19.3.0",
     "lefthook": "2.2.2",
     "@supabase/supabase-js": "2.118.0",
+    "@supabase/ssr": "0.12.7",
     "postgres": "3.4.8",
     "drizzle-orm": "0.45.4"
   }

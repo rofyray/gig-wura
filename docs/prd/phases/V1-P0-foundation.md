@@ -1,7 +1,7 @@
 # V1-P0 · Foundation
 
 > **Version:** V1 · **Phase:** P0 · **Wave:** W0 · **Lane:** Lead (an optional helper may take CI)
-> **Status:** 🟦 In progress · [implementation checkpoint](../../implementation/W0-checkpoint.md)
+> **Status:** 🟦 In progress · [current implementation evidence](../../implementation/W0-continuation.md)
 > Back to [00-DRIVER.md](../00-DRIVER.md) · Contract: [03-data-model.md](../03-data-model.md) · Stack: [02-architecture.md](../02-architecture.md) · Money: [04](../04-securepay-payments.md) · KYC: [05](../05-identity-verification.md) · Copy: [07](../07-copy-deck.md)
 
 ---
@@ -70,7 +70,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
   - **Test:** `apps/web/src/lib/format.test.ts`, `scripts/copy-sync.test.ts`.
   - **Refs:** 00 §1 rule 5, 07.
 
-- [ ] **V1-P0-T04 · Component kit and tokens from 06** · lane: Lead · features: PLT-01, PLT-04
+- [~] **V1-P0-T04 · Component kit and tokens from 06** · lane: Lead · features: PLT-01, PLT-04
   - **Do:**
     - Set up Tailwind CSS 4 with the `@theme` tokens from [06 §11](../06-design-system.md#11-implementation-snippet-tailwind-4-theme) in `apps/web/src/ui/tokens.css`, plus `packages/shared/src/categories.ts` holding the category colour map (06 §3.1).
     - Load Figtree with `next/font`. **Check that it has the ₵ glyph (U+20B5)**; if not, configure the fallback described in 06 §3.2. Add `@phosphor-icons/react`.
@@ -225,7 +225,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
   - **Test:** `packages/server/src/scheduler/queue.test.ts` (concurrency test with 2 parallel runners), `e2e/api-cron-auth.spec.ts`.
   - **Refs:** 02 §3 principle 4, §4.4 below.
 
-- [ ] **V1-P0-T15 · Notify outbox skeleton and adapters** · lane: Lead · features: n/a
+- [~] **V1-P0-T15 · Notify outbox skeleton and adapters** · lane: Lead · features: n/a
   - **Do:**
     - Write `packages/server/src/notify/`:
       - `notify(tx, userId, type, params, { email?, sms? })` inserts an in-app `notifications` row and, per the user's prefs, `notification_outbox` rows.
@@ -322,7 +322,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
   - **Test:** `packages/server/src/scheduler/prune.test.ts`.
   - **Refs:** 02 §8.
 
-- [ ] **V1-P0-T24 · Signature components and /dev/ui (opens the Design Gate)** · lane: Lead (a UI helper lane is allowed) · features: PLT-01, PLT-04
+- [~] **V1-P0-T24 · Signature components and /dev/ui (opens the Design Gate)** · lane: Lead (a UI helper lane is allowed) · features: PLT-01, PLT-04
   - **Do:**
     - Build `Stamp`, `CategoryBand`, `MilestoneBar`, `MoneyCard` and the chat set (Bubble, SystemLine, MaskNotice, QuickChips, Composer, ActionBar, DeliveryCard, OfferCard) in `apps/web/src/ui/signature/`, following [06 §4](../06-design-system.md#4-signature-components).
     - Build the app shell (top bar, mode-aware bottom navigation, desktop left rail) from 06 §6.

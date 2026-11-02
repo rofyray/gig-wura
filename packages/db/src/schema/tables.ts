@@ -150,7 +150,10 @@ export const freelancerProfiles = pgTable(
       t.published,
       t.rankingScore,
     ),
-    index("freelancer_profiles_application_status_idx").on(t.applicationStatus),
+    index("freelancer_profiles_application_queue_idx").on(
+      t.applicationStatus,
+      sql`(${t.application}->>'submitted_at')`,
+    ),
     index("freelancer_profiles_search_idx").using("gin", t.search),
   ],
 ).enableRLS();
@@ -454,12 +457,9 @@ export const services = pgTable(
     check("services_check_2", sql`cardinality(tags)<=5`),
     check(
       "services_check_3",
-      sql`jsonb_typeof(gallery)='array' and jsonb_array_length(gallery)<=4`,
+      sql`jsonb_typeof(gallery)='array' and jsonb_array_length(gallery) between 1 and 4`,
     ),
-    check(
-      "services_check_4",
-      sql`jsonb_typeof(tiers)='array' and jsonb_array_length(tiers) between 1 and 3`,
-    ),
+    check("services_check_4", sql`private.valid_service_tiers(tiers)`),
     check(
       "services_check_5",
       sql`jsonb_typeof(requirements)='array' and jsonb_array_length(requirements)<=10`,

@@ -161,5 +161,21 @@ export const proposalInputSchema = z.strictObject({
   attachments: z.array(attachmentSchema).max(5).default([]),
 });
 export type ServiceDraft = z.infer<typeof serviceDraftSchema>;
+/** Validates API input and maps tiers to the PRD03 persisted JSON contract. */
+export function serviceTiersForStorage(input: ServiceDraft["tiers"]) {
+  const tiers = serviceDraftSchema.shape.tiers.parse(input);
+  if (
+    new Set(tiers.map((tier) => tier.key)).size !== tiers.length ||
+    tiers.some(
+      (tier, i) => i > 0 && tier.pricePesewas <= tiers[i - 1]!.pricePesewas,
+    )
+  )
+    throw new Error("Invalid tier ordering");
+  return tiers.map(({ pricePesewas, deliveryDays, ...tier }) => ({
+    ...tier,
+    price_pesewas: pricePesewas,
+    delivery_days: deliveryDays,
+  }));
+}
 export type JobDraft = z.infer<typeof jobDraftSchema>;
 export type ProposalInput = z.infer<typeof proposalInputSchema>;

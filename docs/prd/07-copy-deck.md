@@ -1706,3 +1706,244 @@ Titles and intros only. The full text is **TBD by counsel** before launch (launc
 |---|---|
 | status.a11y.milestone | Milestone status: {status} |
 | status.a11y.payout | Payout status: {status} |
+
+## 38. Foundation taxonomy and starter templates
+
+These starter briefs are draft product copy for review with the implementation. Prices and delivery promises are deliberately left for the person posting.
+
+| Key | Copy |
+|---|---|
+| taxonomy.subcategories.bookkeeping | Bookkeeping |
+| templates.bookkeeping.job1.title | Help with monthly bookkeeping |
+| templates.bookkeeping.job1.body | I need help with monthly bookkeeping. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.bookkeeping.service1.title | Monthly bookkeeping |
+| templates.bookkeeping.service1.body | I can help with monthly bookkeeping. We will agree the scope, required information and delivery date before work starts. |
+| templates.bookkeeping.job2.title | Help with catch-up bookkeeping |
+| templates.bookkeeping.job2.body | I need help with catch-up bookkeeping. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.bookkeeping.service2.title | Catch-up bookkeeping |
+| templates.bookkeeping.service2.body | I can help with catch-up bookkeeping. We will agree the scope, required information and delivery date before work starts. |
+| taxonomy.subcategories.accounting-software | Accounting software |
+| templates.accounting-software.job1.title | Help with accounting software setup |
+| templates.accounting-software.job1.body | I need help with accounting software setup. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.accounting-software.service1.title | Accounting software setup |
+| templates.accounting-software.service1.body | I can help with accounting software setup. We will agree the scope, required information and delivery date before work starts. |
+| templates.accounting-software.job2.title | Help with accounting software migration |
+| templates.accounting-software.job2.body | I need help with accounting software migration. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.accounting-software.service2.title | Accounting software migration |
+| templates.accounting-software.service2.body | I can help with accounting software migration. We will agree the scope, required information and delivery date before work starts. |
+| taxonomy.subcategories.tax | Tax |
+| templates.tax.job1.title | Help with vAT and E-VAT setup |
+| templates.tax.job1.body | I need help with vat and e-vat setup. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.tax.service1.title | VAT and E-VAT setup |
+| templates.tax.service1.body | I can help with vat and e-vat setup. We will agree the scope, required information and delivery date before work starts. |
+| templates.tax.job2.title | Help with tax return preparation |
+| templates.tax.job2.body | I need help with tax return preparation. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.tax.service2.title | Tax return preparation |
+| templates.tax.service2.body | I can help with tax return preparation. We will agree the scope, required information and delivery date before work starts. |
+| taxonomy.subcategories.payroll | Payroll |
+| templates.payroll.job1.title | Help with monthly payroll preparation |
+| templates.payroll.job1.body | I need help with monthly payroll preparation. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.payroll.service1.title | Monthly payroll preparation |
+| templates.payroll.service1.body | I can help with monthly payroll preparation. We will agree the scope, required information and delivery date before work starts. |
+| templates.payroll.job2.title | Help with pAYE and SSNIT filing |
+| templates.payroll.job2.body | I need help with paye and ssnit filing. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.payroll.service2.title | PAYE and SSNIT filing |
+| templates.payroll.service2.body | I can help with paye and ssnit filing. We will agree the scope, required information and delivery date before work starts. |
+| taxonomy.subcategories.financial-reporting | Financial reporting |
+| templates.financial-reporting.job1.title | Help with management accounts |
+| templates.financial-reporting.job1.body | I need help with management accounts. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.financial-reporting.service1.title | Management accounts |
+| templates.financial-reporting.service1.body | I can help with management accounts. We will agree the scope, required information and delivery date before work starts. |
+| templates.financial-reporting.job2.title | Help with cash-flow forecasts |
+| templates.financial-reporting.job2.body | I need help with cash-flow forecasts. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.financial-reporting.service2.title | Cash-flow forecasts |
+| templates.financial-reporting.service2.body | I can help with cash-flow forecasts. We will agree the scope, required information and delivery date before work starts. |
+| taxonomy.subcategories.business-plans | Business plans and modelling |
+| templates.business-plans.job1.title | Help with business plan preparation |
+| templates.business-plans.job1.body | I need help with business plan preparation. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.business-plans.service1.title | Business plan preparation |
+| templates.business-plans.service1.body | I can help with business plan preparation. We will agree the scope, required information and delivery date before work starts. |
+| templates.business-plans.job2.title | Help with financial model preparation |
+| templates.business-plans.job2.body | I need help with financial model preparation. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.business-plans.service2.title | Financial model preparation |
+| templates.business-plans.service2.body | I can help with financial model preparation. We will agree the scope, required information and delivery date before work starts. |
+| taxonomy.subcategories.statutory-audit | Statutory audit |
+| templates.statutory-audit.job1.title | Help with annual statutory audit |
+| templates.statutory-audit.job1.body | I need help with annual statutory audit. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.statutory-audit.service1.title | Annual statutory audit |
+| templates.statutory-audit.service1.body | I can help with annual statutory audit. We will agree the scope, required information and delivery date before work starts. |
+| templates.statutory-audit.job2.title | Help with statutory audit readiness |
+| templates.statutory-audit.job2.body | I need help with statutory audit readiness. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.statutory-audit.service2.title | Statutory audit readiness |
+| templates.statutory-audit.service2.body | I can help with statutory audit readiness. We will agree the scope, required information and delivery date before work starts. |
+| taxonomy.subcategories.internal-audit | Internal audit and assurance |
+| templates.internal-audit.job1.title | Help with internal controls review |
+| templates.internal-audit.job1.body | I need help with internal controls review. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.internal-audit.service1.title | Internal controls review |
+| templates.internal-audit.service1.body | I can help with internal controls review. We will agree the scope, required information and delivery date before work starts. |
+| templates.internal-audit.job2.title | Help with internal audit support |
+| templates.internal-audit.job2.body | I need help with internal audit support. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.internal-audit.service2.title | Internal audit support |
+| templates.internal-audit.service2.body | I can help with internal audit support. We will agree the scope, required information and delivery date before work starts. |
+| taxonomy.subcategories.financial-advisory | Financial advisory |
+| templates.financial-advisory.job1.title | Help with fractional CFO support |
+| templates.financial-advisory.job1.body | I need help with fractional cfo support. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.financial-advisory.service1.title | Fractional CFO support |
+| templates.financial-advisory.service1.body | I can help with fractional cfo support. We will agree the scope, required information and delivery date before work starts. |
+| templates.financial-advisory.job2.title | Help with inventory cost review |
+| templates.financial-advisory.job2.body | I need help with inventory cost review. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.financial-advisory.service2.title | Inventory cost review |
+| templates.financial-advisory.service2.body | I can help with inventory cost review. We will agree the scope, required information and delivery date before work starts. |
+| taxonomy.subcategories.social-media | Social media management |
+| templates.social-media.job1.title | Help with monthly social media management |
+| templates.social-media.job1.body | I need help with monthly social media management. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.social-media.service1.title | Monthly social media management |
+| templates.social-media.service1.body | I can help with monthly social media management. We will agree the scope, required information and delivery date before work starts. |
+| templates.social-media.job2.title | Help with community management |
+| templates.social-media.job2.body | I need help with community management. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.social-media.service2.title | Community management |
+| templates.social-media.service2.body | I can help with community management. We will agree the scope, required information and delivery date before work starts. |
+| taxonomy.subcategories.content-creation | Content creation |
+| templates.content-creation.job1.title | Help with social media graphics |
+| templates.content-creation.job1.body | I need help with social media graphics. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.content-creation.service1.title | Social media graphics |
+| templates.content-creation.service1.body | I can help with social media graphics. We will agree the scope, required information and delivery date before work starts. |
+| templates.content-creation.job2.title | Help with short-form video editing |
+| templates.content-creation.job2.body | I need help with short-form video editing. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.content-creation.service2.title | Short-form video editing |
+| templates.content-creation.service2.body | I can help with short-form video editing. We will agree the scope, required information and delivery date before work starts. |
+| taxonomy.subcategories.paid-ads | Paid advertising |
+| templates.paid-ads.job1.title | Help with advertising campaign setup |
+| templates.paid-ads.job1.body | I need help with advertising campaign setup. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.paid-ads.service1.title | Advertising campaign setup |
+| templates.paid-ads.service1.body | I can help with advertising campaign setup. We will agree the scope, required information and delivery date before work starts. |
+| templates.paid-ads.job2.title | Help with advertising campaign management |
+| templates.paid-ads.job2.body | I need help with advertising campaign management. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.paid-ads.service2.title | Advertising campaign management |
+| templates.paid-ads.service2.body | I can help with advertising campaign management. We will agree the scope, required information and delivery date before work starts. |
+| taxonomy.subcategories.seo-local | SEO and local search |
+| templates.seo-local.job1.title | Help with google Business Profile setup |
+| templates.seo-local.job1.body | I need help with google business profile setup. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.seo-local.service1.title | Google Business Profile setup |
+| templates.seo-local.service1.body | I can help with google business profile setup. We will agree the scope, required information and delivery date before work starts. |
+| templates.seo-local.job2.title | Help with website SEO review |
+| templates.seo-local.job2.body | I need help with website seo review. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.seo-local.service2.title | Website SEO review |
+| templates.seo-local.service2.body | I can help with website seo review. We will agree the scope, required information and delivery date before work starts. |
+| taxonomy.subcategories.whatsapp-email | WhatsApp and email marketing |
+| templates.whatsapp-email.job1.title | Help with whatsApp Business catalogue setup |
+| templates.whatsapp-email.job1.body | I need help with whatsapp business catalogue setup. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.whatsapp-email.service1.title | WhatsApp Business catalogue setup |
+| templates.whatsapp-email.service1.body | I can help with whatsapp business catalogue setup. We will agree the scope, required information and delivery date before work starts. |
+| templates.whatsapp-email.job2.title | Help with email campaign preparation |
+| templates.whatsapp-email.job2.body | I need help with email campaign preparation. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.whatsapp-email.service2.title | Email campaign preparation |
+| templates.whatsapp-email.service2.body | I can help with email campaign preparation. We will agree the scope, required information and delivery date before work starts. |
+| taxonomy.subcategories.ecommerce | E-commerce |
+| templates.ecommerce.job1.title | Help with online store setup |
+| templates.ecommerce.job1.body | I need help with online store setup. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.ecommerce.service1.title | Online store setup |
+| templates.ecommerce.service1.body | I can help with online store setup. We will agree the scope, required information and delivery date before work starts. |
+| templates.ecommerce.job2.title | Help with product listing updates |
+| templates.ecommerce.job2.body | I need help with product listing updates. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.ecommerce.service2.title | Product listing updates |
+| templates.ecommerce.service2.body | I can help with product listing updates. We will agree the scope, required information and delivery date before work starts. |
+| taxonomy.subcategories.influencer-marketing | Influencer marketing |
+| templates.influencer-marketing.job1.title | Help with influencer shortlist |
+| templates.influencer-marketing.job1.body | I need help with influencer shortlist. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.influencer-marketing.service1.title | Influencer shortlist |
+| templates.influencer-marketing.service1.body | I can help with influencer shortlist. We will agree the scope, required information and delivery date before work starts. |
+| templates.influencer-marketing.job2.title | Help with influencer campaign coordination |
+| templates.influencer-marketing.job2.body | I need help with influencer campaign coordination. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.influencer-marketing.service2.title | Influencer campaign coordination |
+| templates.influencer-marketing.service2.body | I can help with influencer campaign coordination. We will agree the scope, required information and delivery date before work starts. |
+| taxonomy.subcategories.branding-design | Branding and design |
+| templates.branding-design.job1.title | Help with brand identity kit |
+| templates.branding-design.job1.body | I need help with brand identity kit. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.branding-design.service1.title | Brand identity kit |
+| templates.branding-design.service1.body | I can help with brand identity kit. We will agree the scope, required information and delivery date before work starts. |
+| templates.branding-design.job2.title | Help with promotional flyer design |
+| templates.branding-design.job2.body | I need help with promotional flyer design. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.branding-design.service2.title | Promotional flyer design |
+| templates.branding-design.service2.body | I can help with promotional flyer design. We will agree the scope, required information and delivery date before work starts. |
+| taxonomy.subcategories.analytics | Marketing analytics |
+| templates.analytics.job1.title | Help with website tracking setup |
+| templates.analytics.job1.body | I need help with website tracking setup. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.analytics.service1.title | Website tracking setup |
+| templates.analytics.service1.body | I can help with website tracking setup. We will agree the scope, required information and delivery date before work starts. |
+| templates.analytics.job2.title | Help with monthly marketing report |
+| templates.analytics.job2.body | I need help with monthly marketing report. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.analytics.service2.title | Monthly marketing report |
+| templates.analytics.service2.body | I can help with monthly marketing report. We will agree the scope, required information and delivery date before work starts. |
+| taxonomy.subcategories.general-va | General virtual assistance |
+| templates.general-va.job1.title | Help with inbox and calendar management |
+| templates.general-va.job1.body | I need help with inbox and calendar management. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.general-va.service1.title | Inbox and calendar management |
+| templates.general-va.service1.body | I can help with inbox and calendar management. We will agree the scope, required information and delivery date before work starts. |
+| templates.general-va.job2.title | Help with business research support |
+| templates.general-va.job2.body | I need help with business research support. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.general-va.service2.title | Business research support |
+| templates.general-va.service2.body | I can help with business research support. We will agree the scope, required information and delivery date before work starts. |
+| taxonomy.subcategories.customer-support | Customer support |
+| templates.customer-support.job1.title | Help with whatsApp order support |
+| templates.customer-support.job1.body | I need help with whatsapp order support. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.customer-support.service1.title | WhatsApp order support |
+| templates.customer-support.service1.body | I can help with whatsapp order support. We will agree the scope, required information and delivery date before work starts. |
+| templates.customer-support.job2.title | Help with customer enquiry handling |
+| templates.customer-support.job2.body | I need help with customer enquiry handling. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.customer-support.service2.title | Customer enquiry handling |
+| templates.customer-support.service2.body | I can help with customer enquiry handling. We will agree the scope, required information and delivery date before work starts. |
+| taxonomy.subcategories.data-spreadsheets | Data entry and spreadsheets |
+| templates.data-spreadsheets.job1.title | Help with spreadsheet data clean-up |
+| templates.data-spreadsheets.job1.body | I need help with spreadsheet data clean-up. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.data-spreadsheets.service1.title | Spreadsheet data clean-up |
+| templates.data-spreadsheets.service1.body | I can help with spreadsheet data clean-up. We will agree the scope, required information and delivery date before work starts. |
+| templates.data-spreadsheets.job2.title | Help with inventory spreadsheet setup |
+| templates.data-spreadsheets.job2.body | I need help with inventory spreadsheet setup. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.data-spreadsheets.service2.title | Inventory spreadsheet setup |
+| templates.data-spreadsheets.service2.body | I can help with inventory spreadsheet setup. We will agree the scope, required information and delivery date before work starts. |
+| taxonomy.subcategories.shop-admin | Online shop administration |
+| templates.shop-admin.job1.title | Help with online order processing |
+| templates.shop-admin.job1.body | I need help with online order processing. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.shop-admin.service1.title | Online order processing |
+| templates.shop-admin.service1.body | I can help with online order processing. We will agree the scope, required information and delivery date before work starts. |
+| templates.shop-admin.job2.title | Help with delivery coordination |
+| templates.shop-admin.job2.body | I need help with delivery coordination. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.shop-admin.service2.title | Delivery coordination |
+| templates.shop-admin.service2.body | I can help with delivery coordination. We will agree the scope, required information and delivery date before work starts. |
+| taxonomy.subcategories.documents | Documents |
+| templates.documents.job1.title | Help with business document formatting |
+| templates.documents.job1.body | I need help with business document formatting. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.documents.service1.title | Business document formatting |
+| templates.documents.service1.body | I can help with business document formatting. We will agree the scope, required information and delivery date before work starts. |
+| templates.documents.job2.title | Help with proposal document preparation |
+| templates.documents.job2.body | I need help with proposal document preparation. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.documents.service2.title | Proposal document preparation |
+| templates.documents.service2.body | I can help with proposal document preparation. We will agree the scope, required information and delivery date before work starts. |
+| taxonomy.subcategories.transcription | Transcription |
+| templates.transcription.job1.title | Help with audio transcription |
+| templates.transcription.job1.body | I need help with audio transcription. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.transcription.service1.title | Audio transcription |
+| templates.transcription.service1.body | I can help with audio transcription. We will agree the scope, required information and delivery date before work starts. |
+| templates.transcription.job2.title | Help with video transcription |
+| templates.transcription.job2.body | I need help with video transcription. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.transcription.service2.title | Video transcription |
+| templates.transcription.service2.body | I can help with video transcription. We will agree the scope, required information and delivery date before work starts. |
+| taxonomy.subcategories.hr-admin | HR administration |
+| templates.hr-admin.job1.title | Help with recruitment administration |
+| templates.hr-admin.job1.body | I need help with recruitment administration. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.hr-admin.service1.title | Recruitment administration |
+| templates.hr-admin.service1.body | I can help with recruitment administration. We will agree the scope, required information and delivery date before work starts. |
+| templates.hr-admin.job2.title | Help with staff onboarding documents |
+| templates.hr-admin.job2.body | I need help with staff onboarding documents. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.hr-admin.service2.title | Staff onboarding documents |
+| templates.hr-admin.service2.body | I can help with staff onboarding documents. We will agree the scope, required information and delivery date before work starts. |
+| taxonomy.subcategories.project-coordination | Project coordination |
+| templates.project-coordination.job1.title | Help with project progress tracking |
+| templates.project-coordination.job1.body | I need help with project progress tracking. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.project-coordination.service1.title | Project progress tracking |
+| templates.project-coordination.service1.body | I can help with project progress tracking. We will agree the scope, required information and delivery date before work starts. |
+| templates.project-coordination.job2.title | Help with team reporting support |
+| templates.project-coordination.job2.body | I need help with team reporting support. Please explain your approach, the information you need from me, and your proposed delivery date. |
+| templates.project-coordination.service2.title | Team reporting support |
+| templates.project-coordination.service2.body | I can help with team reporting support. We will agree the scope, required information and delivery date before work starts. |

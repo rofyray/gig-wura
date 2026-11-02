@@ -2,7 +2,7 @@
 
 V1 foundation for a Ghana-first freelance marketplace. Next.js 16.4.3, React 19, Node 24, pnpm 10.9.0, Supabase Postgres and Drizzle. Paystack test mode and Smile ID sandbox/mock only.
 
-Start with [the implementation driver](docs/prd/00-DRIVER.md). Current implementation evidence and outstanding work are in [the W0 checkpoint](docs/implementation/W0-checkpoint.md); [W1 briefs](docs/implementation/W1-launch.md) are prepared but gated on Contracts Freeze.
+Start with [the implementation driver](docs/prd/00-DRIVER.md). Current implementation evidence and outstanding work are in [the W0 continuation](docs/implementation/W0-continuation.md); [W1 briefs](docs/implementation/W1-launch.md) are prepared but gated on Contracts Freeze.
 
 ## Local development
 
@@ -13,6 +13,7 @@ pnpm install --frozen-lockfile
 pnpm db:start
 pnpm db:reset
 pnpm env:local
+pnpm seed:demo
 pnpm dev
 ```
 
@@ -25,6 +26,7 @@ pnpm verify       # typecheck, lint, copy, unit, build, RLS, database tests
 pnpm test:coverage
 pnpm exec playwright install chromium
 pnpm e2e          # production build required (included in verify)
+pnpm e2e:ui       # starts a development server for the gallery/screens
 pnpm db:check
 ```
 
@@ -34,7 +36,11 @@ Database tests fail if local credentials are missing; they never silently skip. 
 
 ## Current behavior
 
-The root and offline routes are unstyled foundation placeholders using approved copy. They are not the finished direction-E screens. `/api/health` checks DB reachability. Cron routes reject absent/invalid bearers and return 501 for authorized requests until the queue and reconciliation implementations land; they never pretend a job ran.
+The root and offline routes remain foundation placeholders. Run `pnpm dev` and open `/dev/ui` for the component gallery, or `/dev/ui/screens/landing`, `/browse`, `/workroom`, `/pay` and `/wallet` under that screen prefix for the five direction-E fixtures. They have local demo interactions and are unavailable in production.
+
+`/api/health` reports DB reachability and cron age. The authenticated sweeper runs the queue, heartbeat, console outbox and pruning tasks. Reconciliation remains a 501 stub for the payments lane.
+
+`pnpm seed:demo` creates six local personas and three sample services; the SQL seed includes 26 subcategories and 104 templates. Demo accounts use `<persona>@gigwura.example.test` (adjoa, kojo, efua, yaw, akosua, ops) and the public local-only password `GigWura-local-demo-2026!`. These fixtures are restricted to the local stack. [Developer tooling](docs/implementation/W0-tooling.md) covers admin access and authenticated browser fixtures.
 
 No application auth flow, provider payment/KYC flow or admin console is complete. No staging deployment, live payment key, hosted cron or external notification provider is enabled by this scaffold.
 

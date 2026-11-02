@@ -1,5 +1,7 @@
 # W0 implementation checkpoint
 
+**Historical first slice.** See [the 2026-11-02 continuation](W0-continuation.md) for current behavior, evidence and remaining work.
+
 Date: 2026-11-01 (America/Los_Angeles). Lead owns W0. Private repository: [rofyray/gig-wura](https://github.com/rofyray/gig-wura).
 
 **W0 is in progress. Contracts Freeze is not met. W1 briefs are prepared, but no W1 lane has launched.** No `shared@1.0` tag is present. Task checkboxes remain open because the phase-level acceptance criteria extend beyond this first implementation slice.

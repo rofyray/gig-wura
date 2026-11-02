@@ -27,7 +27,7 @@ async function upload(
   const path = `${prefix}/${randomUUID()}.pdf`;
   const result = await client.storage
     .from(bucket)
-    .upload(path, new Uint8Array(size), {
+    .upload(path, new Blob([new Uint8Array(size)], { type: mime }), {
       contentType: mime,
       headers: { Connection: "close" },
     });
@@ -55,6 +55,7 @@ beforeAll(async () => {
     title: "Storage policy test service",
     category_id: "accounting-finance",
     subcategory_id: sub,
+    gallery: [{ path: `${service}/test.png`, kind: "image" }],
     tiers: [
       {
         key: "basic",
@@ -297,6 +298,14 @@ it("enforces MIME and size limits before storing files", async () => {
   expect(
     (await upload(owner.client, "portfolio", owner.id, "image/png", 2097153))
       .error,
+  ).not.toBeNull();
+  expect(
+    (await upload(owner.client, "portfolio", owner.id, "image/png", 2097152))
+      .error,
+  ).toBeNull();
+  // The final-size trigger also applies to privileged/signed-upload completion.
+  expect(
+    (await upload(admin, "portfolio", owner.id, "image/png", 2097153)).error,
   ).not.toBeNull();
 });
 it("denies writes by suspended users", async () => {

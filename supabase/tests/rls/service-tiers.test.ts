@@ -1,0 +1,129 @@
+import { afterAll, beforeAll, expect, it } from "vitest";
+import { localClients } from "./harness";
+import { serviceTiersForStorage } from "../../../packages/shared/src/schemas/marketplace";
+
+const { admin, actor } = localClients();
+let owner: Awaited<ReturnType<typeof actor>>;
+const gallery = [{ path: "example/cover.png", kind: "image" }];
+const tier = {
+  key: "basic" as const,
+  name: "Basic",
+  summary: "A scoped package",
+  pricePesewas: 5000,
+  deliveryDays: 7,
+  revisions: 1,
+  features: ["A report"],
+};
+const valid = serviceTiersForStorage([tier]);
+function draft(tiers: unknown = valid, media: unknown = gallery) {
+  return {
+    freelancer_id: owner.id,
+    title: "A service for validation",
+    category_id: "accounting-finance",
+    subcategory_id: "bookkeeping",
+    tiers,
+    gallery: media,
+  };
+}
+beforeAll(async () => {
+  owner = await actor();
+});
+afterAll(async () => {
+  if (owner)
+    await admin.from("services").delete().eq("freelancer_id", owner.id);
+  if (owner) await admin.auth.admin.deleteUser(owner.id);
+});
+
+it.each(
+  [
+    [null],
+    [{}],
+    [{ ...valid[0], price_pesewas: -1 }],
+    [{ ...valid[0], price_pesewas: "5000" }],
+    [{ ...valid[0], price_pesewas: 1.5 }],
+    [{ ...valid[0], price_pesewas: 9007199254740992 }],
+    [{ ...valid[0], delivery_days: null }],
+    [{ ...valid[0], delivery_days: 61 }],
+    [{ ...valid[0], revisions: -1 }],
+    [{ ...valid[0], features: [null] }],
+    [{ ...valid[0], features: [] }],
+    [{ ...valid[0], name: "" }],
+    [{ ...valid[0], summary: " ", arbitrary: true }],
+    [valid[0], valid[0]],
+    [valid[0], { ...valid[0], key: "premium", price_pesewas: 4000 }],
+  ].map((tiers) => ({ tiers })),
+)("owner cannot persist malformed tiers $tiers", async ({ tiers }) => {
+  const inserted = await owner.client.from("services").insert(draft(tiers));
+  expect(inserted.error?.code).toBe("23514");
+  const created = await owner.client
+    .from("services")
+    .insert(draft())
+    .select("id")
+    .single();
+  expect(created.error).toBeNull();
+  const row = created.data!;
+  expect(
+    (await owner.client.from("services").update({ tiers }).eq("id", row.id))
+      .error?.code,
+  ).toBe("23514");
+});
+
+it("accepts one, two and three mapped tiers and derives the price after owner edits", async () => {
+  const first = await owner.client
+    .from("services")
+    .insert(draft())
+    .select("id,min_price_pesewas")
+    .single();
+  expect(first.error).toBeNull();
+  const row = first.data!;
+  expect(first.data?.min_price_pesewas).toBe(5000);
+  for (const count of [2, 3]) {
+    const tiers = serviceTiersForStorage(
+      (["basic", "standard", "premium"] as const)
+        .slice(0, count)
+        .map((key, i) => ({ ...tier, key, pricePesewas: (i + 1) * 10000 })),
+    );
+    const updated = await owner.client
+      .from("services")
+      .update({ tiers })
+      .eq("id", row.id)
+      .select("min_price_pesewas")
+      .single();
+    expect(updated.error).toBeNull();
+    expect(updated.data?.min_price_pesewas).toBe(10000);
+  }
+  expect(
+    (
+      await owner.client
+        .from("services")
+        .update({ min_price_pesewas: 1 })
+        .eq("id", row.id)
+    ).error?.code,
+  ).toBe("42501");
+});
+
+it("enforces one to four gallery items on direct owner inserts and updates", async () => {
+  for (const length of [0, 1, 4, 5]) {
+    const media = Array.from({ length }, () => gallery[0]);
+    const result = await owner.client
+      .from("services")
+      .insert(draft(valid, media));
+    expect(result.error?.code ?? null).toBe(
+      length === 0 || length === 5 ? "23514" : null,
+    );
+    const created = await owner.client
+      .from("services")
+      .insert(draft())
+      .select("id")
+      .single();
+    expect(created.error).toBeNull();
+    const row = created.data!;
+    const updated = await owner.client
+      .from("services")
+      .update({ gallery: media })
+      .eq("id", row.id);
+    expect(updated.error?.code ?? null).toBe(
+      length === 0 || length === 5 ? "23514" : null,
+    );
+  }
+});
