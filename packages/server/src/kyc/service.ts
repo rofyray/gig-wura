@@ -107,7 +107,7 @@ export function createKycService(options: KycDependencies = {}) {
       .update(freelancerProfiles)
       .set({ kycStatus: "expired", kycVerifiedAt: null })
       .where(eq(freelancerProfiles.userId, row.userId));
-    await cancelTasks(tx, "kyc_retry_poll", row.id);
+    await cancelTasks(tx, "kyc_retry_poll", row.id, { skipLocked: true });
     return { status: "expired" as const };
   }
   async function expireStaleCapture(
@@ -254,7 +254,7 @@ export function createKycService(options: KycDependencies = {}) {
     } catch (error) {
       await db().transaction(async (tx) => {
         await lockFreelancer(tx, userId);
-        await cancelTasks(tx, "kyc_retry_poll", id);
+        await cancelTasks(tx, "kyc_retry_poll", id, { skipLocked: true });
         const changed = await tx
           .update(kycVerifications)
           .set({
@@ -318,7 +318,7 @@ export function createKycService(options: KycDependencies = {}) {
       if (row.status !== "initiated") return { status: row.status };
       if (time.now().getTime() - row.createdAt.getTime() >= captureTtlMs)
         return expireCapture(tx, row, "capture_expired");
-      await cancelTasks(tx, "kyc_retry_poll", row.id);
+      await cancelTasks(tx, "kyc_retry_poll", row.id, { skipLocked: true });
       await tx
         .update(kycVerifications)
         .set({ providerJobId, status: "pending" })
@@ -425,10 +425,11 @@ export function createKycService(options: KycDependencies = {}) {
         refs: { verificationId: row.id },
         detail: { reason: "spoof" },
       });
-    if (terminal) await cancelTasks(tx, "kyc_retry_poll", row.id);
+    if (terminal)
+      await cancelTasks(tx, "kyc_retry_poll", row.id, { skipLocked: true });
     else {
       if (row.status === "initiated")
-        await cancelTasks(tx, "kyc_retry_poll", row.id);
+        await cancelTasks(tx, "kyc_retry_poll", row.id, { skipLocked: true });
       await enqueueTask(
         tx,
         "kyc_retry_poll",

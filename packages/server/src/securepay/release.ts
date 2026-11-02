@@ -120,8 +120,8 @@ async function releaseAmount(
     .set({ releasedPesewas: sql`${contracts.releasedPesewas}+${gross}` })
     .where(eq(contracts.id, c.id));
   await enqueueTask(tx, "clear_funds", item!.id, availableAt);
-  await cancelTasks(tx, "auto_approve", m.id);
-  await cancelTasks(tx, "remind_approval", m.id);
+  await cancelTasks(tx, "auto_approve", m.id, { skipLocked: true });
+  await cancelTasks(tx, "remind_approval", m.id, { skipLocked: true });
   await activity(
     tx,
     c.id,

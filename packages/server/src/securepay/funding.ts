@@ -227,7 +227,7 @@ export async function applyVerifiedCharge(
       gatewayResponse: null,
     })
     .where(eq(payments.id, p.id));
-  await cancelTasks(tx, "verify_payment", p.id);
+  await cancelTasks(tx, "verify_payment", p.id, { skipLocked: true });
   if (
     m.state !== "funding_pending" ||
     m.paymentId !== p.id ||
