@@ -2,7 +2,6 @@ import { assertSmsText } from "@gigwura/server/notify/adapters";
 import { expect, it } from "vitest";
 import { createTranslator } from "next-intl";
 import catalogue from "../../../messages/en-GH.json";
-import fragment from "../../../messages/fragments/l-msg.json";
 import { notif_type } from "@gigwura/shared/enums";
 import {
   NOTIF_TEMPLATES,
@@ -10,17 +9,9 @@ import {
   renderNotification,
 } from "@gigwura/server/notify/templates";
 import { canonicalParams, smsAllowed } from "@gigwura/server/notify/outbox";
-const merged = structuredClone(catalogue) as Record<string, unknown>;
-for (const [key, value] of Object.entries(fragment)) {
-  const parts = key.split("."),
-    leaf = parts.pop()!;
-  let current = merged;
-  for (const part of parts) current = current[part] as Record<string, unknown>;
-  current[leaf] = value;
-}
 const t = createTranslator({
   locale: "en-GH",
-  messages: merged as typeof catalogue,
+  messages: catalogue,
   onError(error) {
     throw error;
   },

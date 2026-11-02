@@ -1498,7 +1498,16 @@
     "failed": "Not sent. Tap to retry.",
     "offlineQueued": "You're offline. We'll send this when you're back.",
     "contextJob": "About: {title}",
-    "tooFast": "You're sending messages very quickly. Wait a moment and try again."
+    "tooFast": "You're sending messages very quickly. Wait a moment and try again.",
+    "attachmentsAfterHire": "Files can be shared after a contract starts.",
+    "search": "Search by name",
+    "system": {
+      "offer_sent": "Offer sent: {title}",
+      "offer_accepted": "Offer accepted: {title}",
+      "offer_declined": "Offer declined",
+      "offer_withdrawn": "Offer withdrawn",
+      "offer_expired": "Offer expired"
+    }
   },
   "notif": {
     "application_decided": {
@@ -1625,6 +1634,26 @@
     "job_status": {
       "title": "Job update",
       "body": "{status, select, open {Your job \"{job}\" is open for proposals.} rejected {Your job \"{job}\" needs changes. Open it to see the review.} closed {Your job \"{job}\" is closed.} cancelled {Your job \"{job}\" has been cancelled.} filled {You hired a freelancer for \"{job}\".} other {There's an update on your job \"{job}\".}}"
+    },
+    "contract_completed": {
+      "title": "Contract complete",
+      "body": "{title} is complete."
+    },
+    "contract_ended": {
+      "title": "Contract ended",
+      "body": "{title} has ended."
+    },
+    "retainer_paused": {
+      "title": "Retainer paused",
+      "body": "{title} is paused. The current month continues as agreed."
+    },
+    "retainer_resumed": {
+      "title": "Retainer resumed",
+      "body": "{title} is active again."
+    },
+    "retainer_cancelled": {
+      "title": "Retainer cancelled",
+      "body": "{title} ends after month {cycle}."
     }
   },
   "reviews": {
@@ -1810,7 +1839,12 @@
       "credential_expiring": "Credential expiry",
       "job_invited": "Job invitations",
       "job_stale_nudge": "Job reminders",
-      "job_status": "Job updates"
+      "job_status": "Job updates",
+      "contract_completed": "Contract complete",
+      "contract_ended": "Contract ended",
+      "retainer_paused": "Retainer paused",
+      "retainer_resumed": "Retainer resumed",
+      "retainer_cancelled": "Retainer cancelled"
     }
   },
   "errors": {
