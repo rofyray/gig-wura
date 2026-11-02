@@ -1,5 +1,11 @@
 "use client";
-import { type ReactNode, type FormEvent, useId } from "react";
+import {
+  type ReactNode,
+  type FormEvent,
+  useId,
+  useRef,
+  useEffect,
+} from "react";
 import { FilePdf } from "@phosphor-icons/react/dist/csr/FilePdf";
 import { Paperclip } from "@phosphor-icons/react/dist/csr/Paperclip";
 import { PaperPlaneRight } from "@phosphor-icons/react/dist/csr/PaperPlaneRight";
@@ -22,8 +28,41 @@ export function Stamp({
   size?: "sm" | "md";
   className?: string;
 }) {
+  const element = useRef<HTMLSpanElement>(null);
+  const previous = useRef({ label, tone });
+  useEffect(() => {
+    const changed =
+      previous.current.label !== label || previous.current.tone !== tone;
+    previous.current = { label, tone };
+    if (!changed || !element.current) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reducedMotion.matches) return;
+    const animation = element.current.animate(
+      [
+        { transform: "rotate(-6deg) scale(1.15)" },
+        { transform: "rotate(-6deg) scale(1)" },
+      ],
+      { duration: 180, easing: "ease-out", iterations: 1 },
+    );
+    const stopForReducedMotion = () => {
+      if (reducedMotion.matches) animation.cancel();
+    };
+    reducedMotion.addEventListener("change", stopForReducedMotion);
+    void animation.finished
+      .catch(() => {
+        /* Cancellation is expected on a new state or unmount. */
+      })
+      .finally(() =>
+        reducedMotion.removeEventListener("change", stopForReducedMotion),
+      );
+    return () => {
+      animation.cancel();
+      reducedMotion.removeEventListener("change", stopForReducedMotion);
+    };
+  }, [label, tone]);
   return (
     <span
+      ref={element}
       role="img"
       aria-label={ariaLabel}
       data-stamp={tone}
