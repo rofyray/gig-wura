@@ -7,6 +7,8 @@ export async function register() {
       import("./lib/telemetry"),
     ]);
     init(telemetryOptions());
+    const { configurePayments } = await import("./server/payments/configure");
+    configurePayments();
   }
 }
 

@@ -8,13 +8,13 @@ export async function proxy(request: NextRequest) {
     : "http://127.0.0.1:56321";
   const csp = [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""} https://js.paystack.co https://cdn.usesmileid.com`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""} https://js.paystack.co https://cdn.usesmileid.com https://challenges.cloudflare.com`,
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: ${supabase}`,
     "font-src 'self'",
     "worker-src 'self'",
-    `connect-src 'self' ${supabase} ${supabase.replace(/^http/, "ws")} https://*.usesmileid.com https://*.sentry.io`,
-    "frame-src https://checkout.paystack.com https://*.usesmileid.com",
+    `connect-src 'self' ${supabase} ${supabase.replace(/^http/, "ws")} https://*.usesmileid.com https://*.sentry.io https://challenges.cloudflare.com`,
+    "frame-src https://checkout.paystack.com https://*.usesmileid.com https://challenges.cloudflare.com",
     "object-src 'none'",
     "base-uri 'self'",
     "frame-ancestors 'none'",

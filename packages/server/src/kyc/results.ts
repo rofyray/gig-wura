@@ -26,6 +26,14 @@ export function nameMatch(
     ? "partial"
     : "none";
 }
+/** Payout names may omit middle names; the verified surname must still be present. */
+export function matchesVerifiedPayoutName(
+  verifiedName: string,
+  accountName: string,
+) {
+  const surname = nameTokens(verifiedName).at(-1) ?? "";
+  return nameMatch(accountName, verifiedName, surname) !== "none";
+}
 const safeName = z
   .string()
   .trim()

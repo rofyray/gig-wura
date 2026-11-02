@@ -17,7 +17,7 @@ export async function GET(request: Request) {
         await syncVerifiedContact();
         destination.pathname =
           url.searchParams.get("next") === "reset"
-            ? "/reset-password"
+            ? "/reset-password/confirm"
             : await getPostAuthRedirect(data.user.id);
         destination.search = "";
       }
