@@ -51,3 +51,29 @@ export const changePayoutMethodAction = action(
       input.stepUpToken,
     ),
 );
+
+export const previewPayoutAccountAction = action(
+  z
+    .object({
+      type: z.enum(["mobile_money", "bank"]),
+      bankCode: z.string().min(1).max(10),
+      accountNumber: z.string().min(6).max(20),
+    })
+    .strict(),
+  async (input) => {
+    const { previewAccountName } =
+      await import("@gigwura/server/payouts/methods");
+    const { normalizePhone } = await import("@gigwura/server/auth/phone");
+    const accountNumber =
+      input.type === "mobile_money"
+        ? normalizePhone(input.accountNumber)
+        : input.accountNumber;
+    return {
+      ...(await previewAccountName({ ...input, accountNumber })),
+      accountNumber,
+    };
+  },
+  {
+    rateLimit: { key: "payout-preview", capacity: 5, refillPerSecond: 1 / 60 },
+  },
+);

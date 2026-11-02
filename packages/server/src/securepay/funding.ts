@@ -26,6 +26,7 @@ import { paymentConfig } from "./config";
 import { activity, lockMilestone, paymentAlert } from "./records";
 import { autoRefundOrphan } from "./refunds";
 import { activateFundedMilestone } from "./fundingLifecycle";
+import { readFundingStatus } from "./status";
 
 function contractCanFund(
   contract: typeof contracts.$inferSelect,
@@ -334,15 +335,7 @@ export async function getFundingStatus(
     );
     if (result[0]?.allowed) await applyChargeSuccess(reference, provider, db);
   }
-  const [result] = await db
-    .select({
-      paymentStatus: payments.status,
-      milestoneState: milestones.state,
-    })
-    .from(payments)
-    .innerJoin(milestones, eq(milestones.id, payments.milestoneId))
-    .where(eq(payments.id, p.id));
-  return result ?? null;
+  return readFundingStatus(userId, reference, db);
 }
 
 /** Cancellation abandons the local attempt; late provider success still reconciles/refunds. */

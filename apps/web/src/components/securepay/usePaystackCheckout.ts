@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
+import { flushSync } from "react-dom";
 import { createClient } from "@/lib/supabase/browser";
 
 import {
@@ -22,11 +23,18 @@ export function usePaystackCheckout({
   fundMilestoneAction,
   cancelFundingAction,
 }: CheckoutActions) {
+  const popupRef = useRef<InstanceType<
+    typeof import("@paystack/inline-js").default
+  > | null>(null);
   const [state, setState] = useState<CheckoutState>("idle");
   const controller = useMemo(
     () =>
       new CheckoutController({
-        changed: setState,
+        changed(state) {
+          // Release an enclosing React Aria focus scope before the provider creates its iframe.
+          if (state === "in_popup") flushSync(() => setState(state));
+          else setState(state);
+        },
         async initialize(milestoneId) {
           const result = await fundMilestoneAction({ milestoneId });
           if (!result.ok) throw new Error(result.errorKey);
@@ -65,7 +73,8 @@ export function usePaystackCheckout({
         },
         async popup(accessCode, callbacks) {
           const { default: Paystack } = await import("@paystack/inline-js");
-          new Paystack().resumeTransaction(accessCode, callbacks);
+          popupRef.current ??= new Paystack();
+          popupRef.current.resumeTransaction(accessCode, callbacks);
         },
       }),
     [fundMilestoneAction, cancelFundingAction],

@@ -16,6 +16,8 @@ function fixture() {
       Promise.resolve({
         paymentStatus: "pending",
         milestoneState: "funding_pending",
+        fundingApplied: false,
+        refundStatus: null,
       }),
     ),
     subscribe: vi.fn(() => () => undefined),
@@ -31,7 +33,12 @@ function fixture() {
 it("recognizes a webhook-completed payment before opening the popup", async () => {
   const f = fixture();
   f.dependencies.status = vi.fn(() =>
-    Promise.resolve({ paymentStatus: "success", milestoneState: "funded" }),
+    Promise.resolve({
+      paymentStatus: "success",
+      milestoneState: "funded",
+      fundingApplied: true,
+      refundStatus: null,
+    }),
   );
   await f.controller.start("milestone");
   expect(f.states.at(-1)).toBe("funded");
@@ -57,6 +64,17 @@ it("provider success is only confirming until server evidence arrives; after thr
 });
 it("cancellation is recorded before retry initializes a new attempt", async () => {
   const f = fixture();
+  f.dependencies.cancel = vi.fn(() => {
+    f.dependencies.status = vi.fn(() =>
+      Promise.resolve({
+        paymentStatus: "abandoned",
+        milestoneState: "awaiting_funding",
+        fundingApplied: false,
+        refundStatus: null,
+      }),
+    );
+    return Promise.resolve();
+  });
   f.dependencies.popup = vi.fn<CheckoutDependencies["popup"]>(
     (_code, callbacks) => {
       callbacks.onCancel();
@@ -69,5 +87,28 @@ it("cancellation is recorded before retry initializes a new attempt", async () =
   await f.controller.start("milestone");
   expect(f.dependencies.initialize).toHaveBeenCalledTimes(2);
   expect(f.dependencies.cancel).toHaveBeenCalled();
+  f.controller.dispose();
+});
+it("a concurrent webhook wins over popup cancellation", async () => {
+  const f = fixture();
+  f.dependencies.cancel = vi.fn(() => {
+    f.dependencies.status = vi.fn(() =>
+      Promise.resolve({
+        paymentStatus: "success",
+        milestoneState: "funded",
+        fundingApplied: true,
+        refundStatus: null,
+      }),
+    );
+    return Promise.resolve();
+  });
+  f.dependencies.popup = vi.fn<CheckoutDependencies["popup"]>(
+    (_code, callbacks) => {
+      callbacks.onCancel();
+      return Promise.resolve();
+    },
+  );
+  await f.controller.start("milestone");
+  await vi.waitFor(() => expect(f.states.at(-1)).toBe("funded"));
   f.controller.dispose();
 });
