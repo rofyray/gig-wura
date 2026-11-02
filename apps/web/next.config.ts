@@ -2,6 +2,12 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { withSentryConfig } from "@sentry/nextjs";
 const config: NextConfig = {
+  experimental: { authInterrupts: true },
+  logging: {
+    serverFunctions: false,
+    browserToTerminal: false,
+    incomingRequests: false,
+  },
   transpilePackages: ["@gigwura/shared", "@gigwura/server", "@gigwura/db"],
   poweredByHeader: false,
   headers() {
@@ -30,6 +36,14 @@ const config: NextConfig = {
             value: "camera=(self), microphone=(), geolocation=()",
           },
         ],
+      },
+      {
+        source: "/api/data-export/:path*",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+      },
+      {
+        source: "/auth/callback",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
       },
     ]);
   },

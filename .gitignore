@@ -21,3 +21,4 @@ docs/
 .codex/
 .local/
 artifacts/
+.playwright-mcp/

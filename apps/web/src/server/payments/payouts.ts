@@ -1,26 +1,50 @@
 "use server";
 import { z } from "zod";
 import { action } from "@/lib/action";
+import { withVerifiedAuth } from "../auth/session";
+import { configurePayments } from "./configure";
 import { createPayoutsInTx } from "@gigwura/server/payouts/service";
 import {
   addPayoutMethodInTx,
   changePayoutMethod,
   confirmedPayoutMethodSchema,
 } from "@gigwura/server/payouts/methods";
+const stepUp = { stepUpToken: z.string().min(1).max(128).optional() };
+configurePayments();
 export const withdrawAction = action(
-  z.object({}).strict(),
-  (_, { tx, user }) => createPayoutsInTx(tx, user.id, "manual"),
+  z.strictObject(stepUp),
+  (input, { tx, user }) =>
+    withVerifiedAuth(
+      () => createPayoutsInTx(tx, user.id, "manual"),
+      input.stepUpToken,
+    ),
   { rateLimit: { key: "withdrawal", capacity: 3, refillPerSecond: 1 / 60 } },
 );
 export const addPayoutMethodAction = action(
-  confirmedPayoutMethodSchema,
-  (input, { tx, user }) => addPayoutMethodInTx(tx, user.id, input),
+  z.discriminatedUnion("type", [
+    confirmedPayoutMethodSchema.options[0].extend(stepUp),
+    confirmedPayoutMethodSchema.options[1].extend(stepUp),
+  ]),
+  (input, { tx, user }) => {
+    const { stepUpToken, ...method } = input;
+    return withVerifiedAuth(
+      () => addPayoutMethodInTx(tx, user.id, method),
+      stepUpToken,
+    );
+  },
   { rateLimit: { key: "payout-method", capacity: 3, refillPerSecond: 1 / 60 } },
 );
 export const changePayoutMethodAction = action(
   z
-    .object({ methodId: z.uuid(), operation: z.enum(["default", "remove"]) })
+    .object({
+      methodId: z.uuid(),
+      operation: z.enum(["default", "remove"]),
+      ...stepUp,
+    })
     .strict(),
   (input, { tx, user }) =>
-    changePayoutMethod(tx, user.id, input.methodId, input.operation),
+    withVerifiedAuth(
+      () => changePayoutMethod(tx, user.id, input.methodId, input.operation),
+      input.stepUpToken,
+    ),
 );

@@ -8,13 +8,13 @@ export async function proxy(request: NextRequest) {
     : "http://127.0.0.1:56321";
   const csp = [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""} https://js.paystack.co https://cdn.usesmileid.com`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""} https://js.paystack.co https://cdn.usesmileid.com https://challenges.cloudflare.com`,
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: ${supabase}`,
     "font-src 'self'",
     "worker-src 'self'",
-    `connect-src 'self' ${supabase} ${supabase.replace(/^http/, "ws")} https://*.usesmileid.com https://*.sentry.io`,
-    "frame-src https://checkout.paystack.com https://*.usesmileid.com",
+    `connect-src 'self' ${supabase} ${supabase.replace(/^http/, "ws")} https://*.usesmileid.com https://*.sentry.io https://challenges.cloudflare.com`,
+    "frame-src https://checkout.paystack.com https://*.usesmileid.com https://challenges.cloudflare.com",
     "object-src 'none'",
     "base-uri 'self'",
     "frame-ancestors 'none'",
@@ -26,6 +26,7 @@ export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request: { headers } });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  let admin = false;
   if (url && key) {
     const client = createServerClient(url, key, {
       cookies: {
@@ -39,7 +40,18 @@ export async function proxy(request: NextRequest) {
         },
       },
     });
-    await client.auth.getUser();
+    const { data, error } = await client.auth.getUser();
+    admin = !error && data.user?.app_metadata.role === "admin";
+  }
+  if (
+    (request.nextUrl.pathname === "/admin" ||
+      request.nextUrl.pathname.startsWith("/admin/")) &&
+    !admin
+  ) {
+    const redirect = NextResponse.redirect(new URL("/", request.url));
+    for (const cookie of response.cookies.getAll())
+      redirect.cookies.set(cookie);
+    response = redirect;
   }
   response.headers.set("Content-Security-Policy", csp);
   response.headers.set("Cache-Control", "private, no-store");

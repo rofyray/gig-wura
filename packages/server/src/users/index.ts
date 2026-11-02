@@ -185,7 +185,9 @@ export function createUserServices(
           .onConflictDoUpdate({ target: clientProfiles.userId, set: values });
         return {
           ...values,
-          whtNote: ["company", "ngo", "government"].includes(values.entityType),
+          whtNote:
+            values.entityType !== null &&
+            ["company", "ngo", "government"].includes(values.entityType),
         };
       });
     },

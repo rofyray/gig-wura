@@ -9,6 +9,7 @@ import {
 } from "@gigwura/server/auth/index";
 import { createClient } from "../../lib/supabase/server";
 import { withVerifiedAuth, syncVerifiedContact } from "./session";
+import { getPostAuthRedirect } from "@gigwura/server/users/index";
 const captcha = z.string().min(1).max(4096).optional();
 const credentials = z.strictObject({
   email: z.email(),
@@ -74,7 +75,8 @@ export async function signInEmail(input: unknown) {
       options: value.captchaToken ? { captchaToken: value.captchaToken } : {},
     });
     if (result.error) throw new DomainError("UNAUTHENTICATED");
-    return { redirect: "/dashboard" };
+    await syncVerifiedContact();
+    return { redirect: await getPostAuthRedirect(result.data.user.id) };
   });
 }
 export async function requestPhoneOtp(input: unknown) {
@@ -108,14 +110,14 @@ export async function verifyPhoneOtp(input: unknown) {
       .strictObject({ phone: z.string(), code: z.string().regex(/^\d{6}$/) })
       .parse(input);
     const client = await createClient();
-    const { error } = await client.auth.verifyOtp({
+    const { data, error } = await client.auth.verifyOtp({
       phone: normalizePhone(value.phone),
       token: value.code,
       type: "sms",
     });
-    if (error) throw new DomainError("VALIDATION");
+    if (error || !data.user) throw new DomainError("VALIDATION");
     await syncVerifiedContact();
-    return { redirect: "/onboarding" };
+    return { redirect: await getPostAuthRedirect(data.user.id) };
   });
 }
 export async function signInGoogle() {

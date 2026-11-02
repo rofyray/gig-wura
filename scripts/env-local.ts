@@ -1,9 +1,11 @@
 import { execFileSync } from "node:child_process";
 import { localSecrets, readLocalEnv, writeLocalEnv } from "./local-env";
 const existing = await readLocalEnv();
+const secrets = localSecrets(existing);
 const raw = execFileSync("supabase", ["status", "-o", "env"], {
   encoding: "utf8",
   stdio: ["ignore", "pipe", "ignore"],
+  env: { ...process.env, ...secrets },
 });
 const values = Object.fromEntries(
   raw.split("\n").flatMap((line) => {
@@ -27,7 +29,7 @@ const env = {
   SUPABASE_SERVICE_ROLE_KEY: values.SERVICE_ROLE_KEY,
   DATABASE_URL: values.DB_URL,
   APP_BASE_URL: existing.APP_BASE_URL || "http://127.0.0.1:3000",
-  ...localSecrets(existing),
+  ...secrets,
   KYC_PROVIDER: existing.KYC_PROVIDER || "mock",
   SMS_DRIVER: existing.SMS_DRIVER || "console",
   EMAIL_DRIVER: existing.EMAIL_DRIVER || "console",

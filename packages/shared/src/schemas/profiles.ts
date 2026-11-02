@@ -11,10 +11,10 @@ import {
 export const clientProfileDraftSchema = z.strictObject({
   name: shortTextSchema,
   businessName: z.string().max(120).optional(),
-  entityType: z.enum(entity_type),
+  entityType: z.enum(entity_type).nullable(),
   industry: z.string().max(120).optional(),
   teamSize: z.string().max(50).optional(),
-  region: z.enum(ghana_region),
+  region: z.enum(ghana_region).nullable(),
   city: z.string().max(120).optional(),
   links: z.array(httpUrlSchema).max(5).default([]),
 });
