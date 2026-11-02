@@ -121,7 +121,7 @@ export function ConfirmMoneyAction({
   children,
 }: {
   amount: number;
-  onConfirm: () => Promise<void>;
+  onConfirm: (typed: string) => Promise<void>;
   children?: ReactNode;
 }) {
   const t = useTranslations("admin.primitives");
@@ -143,7 +143,7 @@ export function ConfirmMoneyAction({
         isDisabled={busy || !moneyConfirmationMatches(amount, typed)}
         onPress={() => {
           setBusy(true);
-          void onConfirm().finally(() => setBusy(false));
+          void onConfirm(typed).finally(() => setBusy(false));
         }}
       >
         {t("confirm")}
@@ -178,7 +178,7 @@ export function DataTable<T>({
     return `${pathname}?${new URLSearchParams({ ...query, ...patch })}`;
   }
   return (
-    <div className="gw-table-scroll">
+    <div className="gw-table-scroll admin-table">
       <table>
         <caption>{caption}</caption>
         <thead>

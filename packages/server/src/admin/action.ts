@@ -7,7 +7,12 @@ import {
   type Transaction,
 } from "@gigwura/db";
 import { DomainError } from "@gigwura/shared/errors";
-import { requireAdmin, type AdminActor, type AdminScope } from "./context";
+import {
+  requireAdmin,
+  requireAdminAny,
+  type AdminActor,
+  type AdminRequirement,
+} from "./context";
 const privateKey =
   /password|secret|token|email|phone|card|account.?number|verified.?name|display.?name|payload|body|note|address|ip.?address|evidence|image/i;
 /** Audit callers pass compact state snapshots; never provider payloads or free text. */
@@ -60,7 +65,7 @@ export async function writeAudit(
   });
 }
 export function adminAction<S extends z.ZodType, R>(
-  scope: AdminScope,
+  scope: AdminRequirement,
   schema: S,
   handler: (
     input: z.output<S>,
@@ -78,7 +83,10 @@ export function adminAction<S extends z.ZodType, R>(
     if (options.requireReason && reason.length < 10)
       throw new DomainError("VALIDATION");
     return (options.db ?? getDatabase()).transaction(async (tx) => {
-      const actor = await requireAdmin(scope, userId, tx);
+      const actor =
+        typeof scope === "string"
+          ? await requireAdmin(scope, userId, tx)
+          : await requireAdminAny(scope, userId, tx);
       const { result, audit } = await handler(parsed.data, { ...actor, tx });
       await writeAudit(
         tx,

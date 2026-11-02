@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { adminNavigation, hasScope } from "@gigwura/server/admin/context";
-import { getAdminContext } from "../../../server/admin/context";
+import {
+  adminNavigation,
+  hasScope,
+  adminScopes,
+} from "@gigwura/server/admin/context";
+import { getAdminContext, withAdmin } from "../../../server/admin/context";
 import "./admin.css";
+import { adminQueueCounts } from "@gigwura/server/admin/stats";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 export default async function AdminLayout({
   children,
@@ -12,6 +17,8 @@ export default async function AdminLayout({
 }) {
   const actor = await getAdminContext();
   const t = await getTranslations("admin");
+  const scope = adminScopes.find((s) => actor.scopes.includes(s))!;
+  const counts = await withAdmin(scope, (id) => adminQueueCounts(id, scope));
   return (
     <div className="admin-shell">
       <aside>
@@ -23,10 +30,18 @@ export default async function AdminLayout({
         )}
         <nav aria-label={t("shell.navigation")}>
           {adminNavigation
-            .filter((item) => hasScope(actor.scopes, item.scope))
+            .filter(
+              (item) =>
+                hasScope(actor.scopes, item.scope) ||
+                (item.alternativeScope &&
+                  hasScope(actor.scopes, item.alternativeScope)),
+            )
             .map((item) => (
               <Link key={item.path} href={item.path}>
                 {t(`nav.${item.key}`)}
+                {counts[item.key] !== undefined && (
+                  <span className="admin-nav-count">{counts[item.key]}</span>
+                )}
               </Link>
             ))}
           {hasScope(actor.scopes, "super") && (

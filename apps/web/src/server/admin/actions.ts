@@ -53,3 +53,57 @@ export async function decideApplication(input: unknown) {
     createAdminUsers().decideApplication(id, input),
   );
 }
+
+export async function resolveIdentity(input: unknown) {
+  const { createAdminOperations } =
+    await import("@gigwura/server/admin/operations");
+  return execute("moderation", (id) =>
+    createAdminOperations().resolveIdentity(id, input),
+  );
+}
+export async function reviewCredential(input: unknown) {
+  const { createAdminOperations } =
+    await import("@gigwura/server/admin/operations");
+  return execute("moderation", (id) =>
+    createAdminOperations().reviewCredential(id, input),
+  );
+}
+export async function moderateService(input: unknown) {
+  const { createAdminOperations } =
+    await import("@gigwura/server/admin/operations");
+  return execute("moderation", (id) =>
+    createAdminOperations().moderateService(id, input),
+  );
+}
+
+export async function changePayout(input: unknown) {
+  const { configurePayments } = await import("../payments/configure");
+  configurePayments();
+  const { createAdminPayments } =
+    await import("@gigwura/server/admin/payments");
+  return execute("finance", (id) => createAdminPayments().change(id, input));
+}
+export async function runReconcile() {
+  const { createAdminPayments } =
+    await import("@gigwura/server/admin/payments");
+  return execute("finance", (id) => createAdminPayments().reconcile(id));
+}
+export async function changeConcierge(input: unknown) {
+  const { createAdminConcierge } =
+    await import("@gigwura/server/admin/concierge");
+  return execute("support", (id) => createAdminConcierge().change(id, input));
+}
+export async function searchConciergeCandidates(query: string) {
+  const { createAdminConcierge } =
+    await import("@gigwura/server/admin/concierge");
+  return withAdmin("support", (id) =>
+    createAdminConcierge().candidates(id, query),
+  );
+}
+export async function moderateJob(input: unknown) {
+  const { createAdminModeration } =
+    await import("@gigwura/server/admin/moderation");
+  return execute("moderation", (id) =>
+    createAdminModeration().change(id, input),
+  );
+}

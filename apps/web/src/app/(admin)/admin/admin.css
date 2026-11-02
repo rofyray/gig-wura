@@ -120,3 +120,139 @@
 .admin-stack dd {
   margin: 0;
 }
+
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+.admin-tabs a {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--gw-line, #dadcd4);
+  border-radius: 0.4rem;
+}
+.admin-tabs a[aria-current="page"] {
+  background: var(--gw-text, #24291f);
+  color: white;
+}
+.admin-empty {
+  padding: 3rem 1rem;
+  background: var(--gw-surface, #fff);
+  border: 1px solid var(--gw-line, #dadcd4);
+}
+.admin-detail {
+  display: grid;
+  gap: 1.5rem;
+}
+.admin-detail section {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--gw-line, #dadcd4);
+}
+.admin-detail dl {
+  margin: 1rem 0;
+}
+.admin-detail dt {
+  font-weight: 650;
+}
+.admin-detail dd {
+  margin: 0 0 0.75rem;
+}
+.admin-definition {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.admin-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.75rem;
+}
+.admin-prose {
+  white-space: pre-wrap;
+}
+.admin-review-form {
+  display: grid;
+  gap: 1rem;
+}
+.admin-review-form textarea {
+  min-height: 7rem;
+  font-family: inherit;
+}
+.admin-review-form fieldset {
+  border: 1px solid var(--gw-line, #dadcd4);
+  padding: 1rem;
+}
+.admin-gallery {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.admin-gallery img {
+  width: 100%;
+  max-width: 240px;
+  height: 160px;
+  object-fit: cover;
+}
+.admin-package {
+  padding: 1rem;
+  background: var(--gw-ground, #f8f7f3);
+  border: 1px solid var(--gw-line, #dadcd4);
+}
+.admin-queue-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+}
+.admin-queue-links a {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: var(--gw-surface, #fff);
+  border: 1px solid var(--gw-line, #dadcd4);
+}
+.admin-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1rem;
+}
+.admin-metrics > div {
+  padding: 1rem;
+  background: var(--gw-surface, #fff);
+  border-bottom: 2px solid var(--gw-line, #dadcd4);
+}
+.admin-metrics dd {
+  margin: 0.75rem 0 0;
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.admin-health-alert {
+  padding: 1rem;
+  border-left: 4px solid #a22;
+  background: #fff0ed;
+  color: #822;
+}
+.admin-nav-count {
+  float: right;
+  margin-left: 0.5rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.admin-table table {
+  min-width: 40rem;
+}
+.admin-table td a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+}
+.admin-candidates {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+.admin-candidates li {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--gw-line, #dadcd4);
+}
