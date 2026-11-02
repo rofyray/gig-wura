@@ -90,3 +90,37 @@ it("requires current trusted moderation scope and active account status", async 
     moderationScopes({ role: "admin", admin_scopes: ["super"] }, "suspended"),
   ).toThrow("FORBIDDEN");
 });
+it("rejects non-base64 Unicode Smile signatures with 401 and a signature audit", async () => {
+  const { createSmileIdProvider } = await import("./providers");
+  const driver = createSmileIdProvider({
+    partnerId: "123",
+    apiKey: "local-signature-test-key",
+  });
+  const signatureFailure = vi.fn(() => Promise.resolve());
+  const handler = createKycWebhookHandler({
+    process: async (headers, rawBody) => {
+      await driver.parseWebhook({ headers, rawBody });
+      return { duplicate: false };
+    },
+    signatureFailure,
+  });
+  for (const signature of [
+    "é".repeat(44),
+    "a".repeat(44),
+    "A".repeat(43) + "!",
+    "",
+  ]) {
+    const response = await handler(
+      new Request("https://example.test", {
+        method: "POST",
+        headers: {
+          "Response-Timestamp": new Date().toISOString(),
+          "Response-Signature": signature,
+        },
+        body: "{}",
+      }),
+    );
+    expect(response.status).toBe(401);
+  }
+  expect(signatureFailure).toHaveBeenCalledTimes(4);
+});

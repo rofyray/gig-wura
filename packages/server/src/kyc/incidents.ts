@@ -31,13 +31,11 @@ export async function recordProviderUnavailable(
       )
       .limit(1);
     if (existing) return;
-    await tx
-      .insert(safetyEvents)
-      .values({
-        type: "provider_unavailable",
-        detail: { provider: "smileid", reason },
-        createdAt: now,
-      });
+    await tx.insert(safetyEvents).values({
+      type: "provider_unavailable",
+      detail: { provider: "smileid", reason },
+      createdAt: now,
+    });
     createLogger("kyc-provider")("kyc.provider_unavailable", {
       provider: "smileid",
       reason,
