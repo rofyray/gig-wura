@@ -21,4 +21,5 @@ docs/
 .codex/
 .local/
 artifacts/
+apps/web/messages/fragments/
 .playwright-mcp/
