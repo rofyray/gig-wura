@@ -8,15 +8,21 @@ import {
   type Transaction,
 } from "@gigwura/db";
 import { requireAdmin } from "./context";
+import { optionalQuery, queryPage } from "./query";
 import { redactAudit } from "./action";
-export const auditQuerySchema = z.object({
-  actor: z.uuid().optional(),
-  action: z.string().max(100).optional(),
-  target: z.string().max(100).optional(),
-  from: z.coerce.date().optional(),
-  to: z.coerce.date().optional(),
-  page: z.number().int().min(1).max(10000).default(1),
-});
+export const auditQuerySchema = z
+  .object({
+    actor: optionalQuery(z.uuid()),
+    action: optionalQuery(z.string().trim().max(100)),
+    target: optionalQuery(z.string().trim().max(100)),
+    from: optionalQuery(z.coerce.date()),
+    to: optionalQuery(z.coerce.date()),
+    page: queryPage,
+  })
+  .refine((q) => !q.from || !q.to || q.from <= q.to, {
+    path: ["to"],
+    message: "Invalid date range",
+  });
 export async function listAudit(
   adminId: string,
   raw: unknown,
@@ -33,7 +39,22 @@ export async function listAudit(
         q.action ? eq(auditLogs.action, q.action) : undefined,
         q.target ? eq(auditLogs.targetId, q.target) : undefined,
         q.from ? gte(auditLogs.createdAt, q.from) : undefined,
-        q.to ? lte(auditLogs.createdAt, q.to) : undefined,
+        q.to
+          ? lte(
+              auditLogs.createdAt,
+              new Date(
+                Date.UTC(
+                  q.to.getUTCFullYear(),
+                  q.to.getUTCMonth(),
+                  q.to.getUTCDate(),
+                  23,
+                  59,
+                  59,
+                  999,
+                ),
+              ),
+            )
+          : undefined,
       ),
     )
     .orderBy(desc(auditLogs.createdAt), desc(auditLogs.id))

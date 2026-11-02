@@ -38,6 +38,7 @@ export function JsonEditor({
             );
             if (result.ok) router.refresh();
           })
+          .catch(() => setMessage(errors("errors.generic")))
           .finally(() => setBusy(false));
       }}
     >

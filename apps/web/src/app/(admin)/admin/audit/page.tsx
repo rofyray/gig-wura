@@ -1,33 +1,43 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { listAudit } from "@gigwura/server/admin/audit";
+import { queryValues } from "@gigwura/server/admin/query";
+import { auditQuerySchema, listAudit } from "@gigwura/server/admin/audit";
 import { getAdminContext, withAdmin } from "../../../../server/admin/context";
 export default async function AuditPage({
   searchParams,
 }: {
-  searchParams: Promise<Record<string, string | undefined>>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await getAdminContext("super");
-  const q = await searchParams;
-  const page = Math.max(1, Number(q.page) || 1);
-  const rows = await withAdmin("super", (id) => listAudit(id, { ...q, page }));
+  const q = queryValues(await searchParams);
+  const parsed = auditQuerySchema.safeParse(q);
+  const valid = parsed.success;
+  const page = parsed.success ? parsed.data.page : 1;
+  const rows = valid
+    ? await withAdmin("super", (id) => listAudit(id, parsed.data))
+    : [];
+  const errors = await getTranslations("errors");
   const t = await getTranslations("admin.auditViewer");
   return (
     <>
       <h1>{t("title")}</h1>
       <form className="admin-tools">
         {["actor", "action", "target", "from", "to"].map((key) => (
-          <label key={key}>
+          <label className="gw-field" key={key}>
             {t(key)}
             <input
+              className="gw-input"
               name={key}
               defaultValue={q[key]}
               type={key === "from" || key === "to" ? "date" : "text"}
             />
           </label>
         ))}
-        <button type="submit">{t("filter")}</button>
+        <button className="gw-button" data-tone="primary" type="submit">
+          {t("filter")}
+        </button>
       </form>
+      {!valid && <p role="alert">{errors("validation")}</p>}
       <Link href="/admin/audit/export">{t("export")}</Link>
       {rows.slice(0, 50).map((row) => (
         <details key={row.id}>

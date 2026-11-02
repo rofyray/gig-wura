@@ -9,6 +9,7 @@ import {
   platformConfig,
   platformConfigHistory,
   categories,
+  templates,
   subcategories,
   type Transaction,
 } from "@gigwura/db";
@@ -16,7 +17,7 @@ import { localClients } from "../../../../supabase/tests/rls/harness";
 import { withAuthContext, type AuthContext } from "../auth/context";
 import { adminAction } from "./action";
 import { createConfigActions, configValues } from "./config";
-import { createTaxonomyActions } from "./taxonomy";
+import { taxonomySchema, createTaxonomyActions } from "./taxonomy";
 import { createAdminUsers } from "./users";
 import { listAudit } from "./audit";
 const url = process.env.DATABASE_URL;
@@ -57,6 +58,86 @@ afterAll(async () => {
   await connection.close();
 });
 describe("admin transactional services", () => {
+  it("updates real baseline templates while preserving structural slugs", () =>
+    rolledBack((tx) =>
+      withAuthContext(context(), async () => {
+        const baseline = await tx.select().from(templates);
+        expect(baseline.length).toBeGreaterThanOrEqual(104);
+        for (const row of baseline)
+          expect(
+            taxonomySchema.safeParse({
+              kind: "template",
+              id: row.id,
+              templateKind: row.kind,
+              subcategoryId: row.subcategoryId,
+              titleKey: row.titleKey,
+              body: row.body,
+              reason: "validate baseline template",
+            }).success,
+          ).toBe(true);
+        const row = baseline[0]!;
+        await createTaxonomyActions(tx).save(id, {
+          kind: "template",
+          id: row.id,
+          templateKind: row.kind,
+          subcategoryId: row.subcategoryId,
+          titleKey: `${row.titleKey}.updated`,
+          body: row.body,
+          reason: "update baseline template",
+        });
+        const [updated] = await tx
+          .select()
+          .from(templates)
+          .where(eq(templates.id, row.id));
+        expect(updated!.body).toEqual(row.body);
+        expect(updated!.titleKey).toBe(`${row.titleKey}.updated`);
+      }),
+    ));
+  it("accepts blank GET controls and independently filters audit actor, action, target and day", () =>
+    rolledBack((tx) =>
+      withAuthContext(context(), async () => {
+        const target = randomUUID(),
+          otherTarget = randomUUID(),
+          action = `test.${randomUUID()}`;
+        await tx.insert(auditLogs).values([
+          {
+            actorId: id,
+            scopes: ["super"],
+            action,
+            targetTable: "users",
+            targetId: target,
+            reason: "audit filter fixture",
+            createdAt: new Date("2001-01-01T12:00:00Z"),
+          },
+          {
+            actorId: id,
+            scopes: ["super"],
+            action: `${action}.other`,
+            targetTable: "users",
+            targetId: otherTarget,
+            reason: "audit filter fixture",
+            createdAt: new Date("2001-01-02T12:00:00Z"),
+          },
+        ]);
+        const blank = { actor: "", action: "", target: "", from: "", to: "" };
+        expect(await listAudit(id, { ...blank, action }, tx)).toHaveLength(1);
+        expect(await listAudit(id, { ...blank, actor: id }, tx)).toHaveLength(
+          2,
+        );
+        expect(await listAudit(id, { ...blank, target }, tx)).toHaveLength(1);
+        expect(
+          await listAudit(
+            id,
+            { ...blank, from: "2001-01-01", to: "2001-01-01" },
+            tx,
+          ),
+        ).toHaveLength(1);
+        await expect(
+          listAudit(id, { ...blank, actor: "invalid" }, tx),
+        ).rejects.toThrow();
+      }),
+    ));
+
   it("keeps 5k-user search and 10k-row audit pagination under one second", async () => {
     const prefix = `admin-perf-${randomUUID()}`;
     try {

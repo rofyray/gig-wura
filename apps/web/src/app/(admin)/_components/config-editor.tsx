@@ -37,19 +37,33 @@ export function ConfigEditor({
   const [busy, setBusy] = useState(false);
   async function save(restore = restoreVersion) {
     setBusy(true);
-    const result = restore
-      ? await restoreConfig({
-          version: restore,
-          expectedVersion: version,
-          reason,
-        })
-      : await saveConfig({ config: preview, expectedVersion: version, reason });
-    setBusy(false);
-    if (!result.ok) setMessage(errors(result.errorKey ?? "errors.generic"));
-    else {
-      setMessage(t("saved"));
-      setPreview(null);
-      router.refresh();
+    try {
+      const result = restore
+        ? await restoreConfig({
+            version: restore,
+            expectedVersion: version,
+            reason,
+          })
+        : await saveConfig({
+            config: preview,
+            expectedVersion: version,
+            reason,
+          });
+      if (!result.ok) setMessage(errors(result.errorKey ?? "errors.generic"));
+      else {
+        setMessage(t("saved"));
+        const saved = restore
+          ? history.find((item) => item.version === restore)?.snapshot
+          : preview;
+        if (saved) setDraft(JSON.stringify(saved, null, 2));
+        setPreview(null);
+        setRestoreVersion(undefined);
+        router.refresh();
+      }
+    } catch {
+      setMessage(errors("errors.generic"));
+    } finally {
+      setBusy(false);
     }
   }
   return (

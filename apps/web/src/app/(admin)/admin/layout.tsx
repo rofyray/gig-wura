@@ -34,7 +34,7 @@ export default async function AdminLayout({
           )}
         </nav>
       </aside>
-      <main>
+      <main className="gw-main">
         <p role="status" className="admin-session">
           {t("shell.session")}
         </p>
