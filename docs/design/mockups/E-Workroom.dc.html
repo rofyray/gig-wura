@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>E Combo: Workroom chat</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#23211E}a:hover{color:#5C574F}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F1EEE7; color: #23211E; font-family: 'Figtree', system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; overflow: hidden">
+
+  <span aria-hidden="true" style="height: 6px; background: #23211E; flex-shrink: 0"></span>
+  <header style="background: #FFFFFF; display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 4px">
+    <a href="#" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #23211E">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+    </a>
+    <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 50%; background: #E6E2DA; color: #23211E; display: flex; align-items: center; justify-content: center; font-weight: 800">EM</span>
+    <div style="flex: 1; min-width: 0">
+      <p style="margin: 0; font-weight: 700; font-size: 16px">Efua Mensah</p>
+      <p style="margin: 0; font-size: 13px; color: #5C574F">Monthly bookkeeping</p>
+    </div>
+    <a href="#" style="font-size: 14px; font-weight: 700; padding: 12px 4px; text-decoration: none">Details</a>
+  </header>
+
+  <div style="background: #FFFFFF; border-top: 1px solid #E8E3D8; padding: 10px 16px 12px; display: flex; flex-direction: column; gap: 6px">
+    <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; height: 10px">
+      <span style="background: #2F6B4F; border-radius: 4px"></span>
+      <span style="background: repeating-linear-gradient(135deg, #C49A3A 0 5px, #F3EAD3 5px 10px); border-radius: 4px"></span>
+      <span style="border: 2px solid #D9D2C4; border-radius: 4px; box-sizing: border-box"></span>
+    </div>
+    <p style="margin: 0; font-size: 13px; color: #5C574F">1 paid · 1 delivered · 1 coming up</p>
+  </div>
+
+  <section style="flex: 1; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+    <p style="margin: 0; align-self: center; font-size: 12px; color: #5C574F; background: #E8E3D8; border-radius: 999px; padding: 4px 10px">12 Nov 2026</p>
+    <p style="margin: 0; align-self: flex-start; max-width: 80%; background: #FFFFFF; border-radius: 18px 18px 18px 6px; padding: 10px 14px; font-size: 15px; line-height: 1.4">October is done. I've attached the bank reconciliation, profit and loss, and your VAT summary.</p>
+
+    <div style="align-self: flex-start; width: 88%; background: #FFFFFF; border-radius: 18px; overflow: hidden; border: 1px solid #E2DCCF">
+      <div style="padding: 12px 14px; display: flex; gap: 10px; align-items: center; border-bottom: 1px solid #E8E3D8">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#23211E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path></svg>
+        <div><p style="margin: 0; font-size: 14px; font-weight: 700">October-books.pdf</p><p style="margin: 0; font-size: 12px; color: #5C574F">Delivery · 3 files</p></div>
+      </div>
+      <div style="padding: 14px; background: #23211E; color: #FFFFFF; display: flex; justify-content: space-between; align-items: center; gap: 10px">
+        <div style="display: flex; flex-direction: column; gap: 3px">
+          <span style="font-size: 12px; font-weight: 700; color: #D4B262">Milestone 2 · October books</span>
+          <span style="font-size: 26px; font-weight: 800; letter-spacing: -0.02em">GH₵ 1,500.00</span>
+          <span style="font-size: 13px; color: #CFC8BA">Approves automatically in 3 days</span>
+        </div>
+        <span style="border: 3px double #FFFFFF; color: #FFFFFF; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; padding: 5px 7px; transform: rotate(-6deg); text-transform: uppercase">Delivered</span>
+      </div>
+    </div>
+
+    <p style="margin: 0; align-self: center; max-width: 90%; text-align: center; font-size: 13px; color: #5C574F; line-height: 1.4">Phone numbers and MoMo details are hidden until you're working together. That keeps your payment protected.</p>
+  </section>
+
+  <section style="background: #FFFFFF; padding: 12px 14px 10px; display: flex; flex-direction: column; gap: 10px; border-radius: 22px 22px 0 0">
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <button type="button" style="height: 50px; border: 1.5px solid #23211E; background: #FFFFFF; color: #23211E; border-radius: 16px; font-family: inherit; font-size: 15px; font-weight: 700">Ask for changes</button>
+      <button type="button" style="height: 50px; border: 0; background: #2F6B4F; color: #FFFFFF; border-radius: 16px; font-family: inherit; font-size: 15px; font-weight: 700">Approve and pay</button>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center">
+      <button type="button" aria-label="Attach a file" style="width: 44px; height: 44px; border: 0; background: #F1EEE7; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #23211E">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+      </button>
+      <label for="msgE" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Message</label>
+      <input id="msgE" type="text" placeholder="Message Efua" style="flex: 1; height: 44px; border: 0; background: #F1EEE7; border-radius: 999px; padding: 0 16px; font-family: inherit; font-size: 15px; color: #23211E">
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

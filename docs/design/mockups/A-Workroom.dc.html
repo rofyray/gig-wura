@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Ledger and Stamp: Workroom</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#17633F}a:hover{color:#0F4A2E}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F4EFE4; color: #1E2620; font-family: 'Familjen Grotesk', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+  <header style="display: flex; align-items: center; gap: 6px; padding: 8px 12px 8px 6px; border-bottom: 1px solid #D8CFBC">
+    <a href="#" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #1E2620">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+    </a>
+    <div style="display: flex; flex-direction: column; min-width: 0">
+      <span style="font-size: 17px; font-weight: 700; letter-spacing: -0.01em">Monthly bookkeeping</span>
+      <span style="font-size: 13px; color: #565C52">with Efua Mensah · ICAG member</span>
+    </div>
+  </header>
+
+  <nav aria-label="Workroom" style="display: flex; gap: 2px; padding: 0 12px; border-bottom: 1px solid #D8CFBC; overflow-x: auto">
+    <a href="#" style="padding: 13px 10px; font-size: 14px; color: #565C52; text-decoration: none">Messages</a>
+    <a href="#" aria-current="page" style="padding: 13px 10px; font-size: 14px; font-weight: 700; color: #1E2620; text-decoration: none; border-bottom: 3px solid #17633F">Milestones</a>
+    <a href="#" style="padding: 13px 10px; font-size: 14px; color: #565C52; text-decoration: none">Deliveries</a>
+    <a href="#" style="padding: 13px 10px; font-size: 14px; color: #565C52; text-decoration: none">Files</a>
+    <a href="#" style="padding: 13px 10px; font-size: 14px; color: #565C52; text-decoration: none">Activity</a>
+  </nav>
+
+  <section style="padding: 16px 16px 8px">
+    <div style="background: #FFFDF8; border: 1px solid #D8CFBC; border-radius: 4px; padding: 14px 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <div><p style="margin: 0; font-size: 12px; color: #565C52">Contract</p><p style="margin: 4px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 600">3,000.00</p></div>
+      <div><p style="margin: 0; font-size: 12px; color: #565C52">In SecurePay</p><p style="margin: 4px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 600; color: #17633F">1,500.00</p></div>
+      <div><p style="margin: 0; font-size: 12px; color: #565C52">Paid out</p><p style="margin: 4px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 600">1,500.00</p></div>
+    </div>
+    <p style="margin: 8px 2px 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #565C52">Amounts in GH₵</p>
+  </section>
+
+  <section style="padding: 8px 16px; display: flex; flex-direction: column; gap: 10px">
+    <article style="background: #FFFDF8; border: 1px solid #D8CFBC; border-radius: 4px; padding: 14px 16px; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center">
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #565C52">01</span>
+      <div><p style="margin: 0; font-weight: 600; font-size: 15px">Books setup and catch-up</p><p style="margin: 2px 0 0; font-size: 13px; color: #565C52">Released 28 Oct 2026</p></div>
+      <span style="border: 3px double #565C52; color: #565C52; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; padding: 4px 7px; transform: rotate(-4deg); text-transform: uppercase">Paid</span>
+    </article>
+
+    <article style="background: #FFFDF8; border: 2px solid #1E2620; border-radius: 4px; display: flex; flex-direction: column">
+      <div style="padding: 14px 16px; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center">
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #565C52">02</span>
+        <div><p style="margin: 0; font-weight: 600; font-size: 15px">October books</p><p style="margin: 2px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 14px">GH₵ 1,500.00</p></div>
+        <span style="border: 3px double #17633F; color: #17633F; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; padding: 4px 7px; transform: rotate(-4deg); text-transform: uppercase">Delivered</span>
+      </div>
+      <div style="position: relative; border-top: 2px dashed #D8CFBC">
+        <span style="position: absolute; left: -9px; top: -9px; width: 16px; height: 16px; border-radius: 50%; background: #F4EFE4"></span>
+        <span style="position: absolute; right: -9px; top: -9px; width: 16px; height: 16px; border-radius: 50%; background: #F4EFE4"></span>
+      </div>
+      <div style="padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px">
+        <p style="margin: 0; font-size: 14px; line-height: 1.45">Efua delivered on 12 Nov 2026: bank reconciliation, profit and loss, and a VAT summary.</p>
+        <div style="display: flex; align-items: center; gap: 8px; background: #F4EFE4; border-radius: 4px; padding: 10px 12px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E2620" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+          <span style="font-size: 14px">Approves automatically in <strong style="font-family: 'JetBrains Mono', monospace">3 days</strong> if you don't respond</span>
+        </div>
+        <button type="button" style="height: 52px; border: 0; background: #17633F; color: #FFFFFF; border-radius: 4px; font-family: inherit; font-size: 16px; font-weight: 600">Approve and release GH₵ 1,500.00</button>
+        <button type="button" style="height: 48px; border: 2px solid #1E2620; background: transparent; color: #1E2620; border-radius: 4px; font-family: inherit; font-size: 16px; font-weight: 600">Ask for changes</button>
+      </div>
+    </article>
+
+    <article style="border: 1px dashed #B9AE97; border-radius: 4px; padding: 14px 16px; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center">
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #565C52">03</span>
+      <div><p style="margin: 0; font-weight: 600; font-size: 15px; color: #3A4038">November books</p><p style="margin: 2px 0 0; font-size: 13px; color: #565C52">Coming up · opens 1 Dec 2026</p></div>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #565C52">1,500.00</span>
+    </article>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>D Chat Desk: Workroom chat</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0F6E56}a:hover{color:#0A503E}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #EEF3EF; color: #10231B; font-family: 'Figtree', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+  <header style="background: #FFFFFF; display: flex; align-items: center; gap: 8px; padding: 8px 12px 8px 4px">
+    <a href="#" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #10231B">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+    </a>
+    <span aria-hidden="true" style="width: 40px; height: 40px; border-radius: 50%; background: #D6EEE3; color: #0F6E56; display: flex; align-items: center; justify-content: center; font-weight: 800">EM</span>
+    <div style="flex: 1; min-width: 0">
+      <p style="margin: 0; font-weight: 700; font-size: 16px">Efua Mensah</p>
+      <p style="margin: 0; font-size: 13px; color: #4A5D54">Monthly bookkeeping · ICAG member</p>
+    </div>
+    <a href="#" style="font-size: 14px; font-weight: 700; padding: 12px 4px; text-decoration: none">Details</a>
+  </header>
+
+  <div style="background: #FFFFFF; border-top: 1px solid #E2EAE5; padding: 10px 16px; display: flex; align-items: center; gap: 10px">
+    <div aria-hidden="true" style="flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; height: 8px">
+      <span style="background: #0F6E56; border-radius: 4px"></span>
+      <span style="background: #B8E986; border-radius: 4px"></span>
+      <span style="background: #DCE5E0; border-radius: 4px"></span>
+    </div>
+    <span style="font-size: 13px; color: #4A5D54; white-space: nowrap">Milestone 2 of 3</span>
+  </div>
+
+  <section style="flex: 1; padding: 14px 14px; display: flex; flex-direction: column; gap: 10px">
+    <p style="margin: 0; align-self: center; font-size: 12px; color: #4A5D54; background: #E2EAE5; border-radius: 999px; padding: 4px 10px">12 Nov 2026</p>
+    <p style="margin: 0; align-self: flex-start; max-width: 80%; background: #FFFFFF; border-radius: 18px 18px 18px 6px; padding: 10px 14px; font-size: 15px; line-height: 1.4">October is done. I've attached the bank reconciliation, profit and loss, and your VAT summary.</p>
+
+    <div style="align-self: flex-start; width: 84%; background: #FFFFFF; border-radius: 18px; overflow: hidden; border: 1px solid #DCE5E0">
+      <div style="padding: 12px 14px; display: flex; gap: 10px; align-items: center; border-bottom: 1px solid #E2EAE5">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="2" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path></svg>
+        <div><p style="margin: 0; font-size: 14px; font-weight: 700">October-books.pdf</p><p style="margin: 0; font-size: 12px; color: #4A5D54">Delivery · 3 files</p></div>
+      </div>
+      <div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; background: #10231B; color: #FFFFFF">
+        <span style="font-size: 12px; font-weight: 700; color: #B8E986">In SecurePay</span>
+        <span style="font-size: 26px; font-weight: 800; letter-spacing: -0.02em">GH₵ 1,500.00</span>
+        <span style="font-size: 13px; color: #C9D6CF">Approves automatically in 3 days</span>
+      </div>
+    </div>
+
+    <p style="margin: 0; align-self: center; max-width: 90%; text-align: center; font-size: 13px; color: #4A5D54; line-height: 1.4">Phone numbers and MoMo details are hidden until you're working together. That keeps your payment protected.</p>
+  </section>
+
+  <section style="background: #FFFFFF; padding: 12px 14px 10px; display: flex; flex-direction: column; gap: 10px; border-radius: 22px 22px 0 0">
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <button type="button" style="height: 50px; border: 1.5px solid #0F6E56; background: #FFFFFF; color: #0F6E56; border-radius: 16px; font-family: inherit; font-size: 15px; font-weight: 700">Ask for changes</button>
+      <button type="button" style="height: 50px; border: 0; background: #0F6E56; color: #FFFFFF; border-radius: 16px; font-family: inherit; font-size: 15px; font-weight: 700">Approve and pay</button>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center">
+      <button type="button" aria-label="Attach a file" style="width: 44px; height: 44px; border: 0; background: #EEF3EF; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #10231B">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+      </button>
+      <label for="msgD" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Message</label>
+      <input id="msgD" type="text" placeholder="Message Efua" style="flex: 1; height: 44px; border: 0; background: #EEF3EF; border-radius: 999px; padding: 0 16px; font-family: inherit; font-size: 15px; color: #10231B">
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
