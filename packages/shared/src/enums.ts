@@ -389,6 +389,7 @@ export const safety_event_type = [
   "webhook_signature_failed",
   "payment_anomaly",
   "kyc_spoof_detected",
+  "provider_unavailable",
 ] as const;
 export type SafetyEventType = (typeof safety_event_type)[number];
 export const activity_type = [
