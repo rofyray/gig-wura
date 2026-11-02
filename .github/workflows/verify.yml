@@ -23,6 +23,7 @@ jobs:
       SMS_DRIVER: console
       EMAIL_DRIVER: console
       APP_BASE_URL: http://127.0.0.1:3000
+      ADMIN_ISOLATED_TESTS: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

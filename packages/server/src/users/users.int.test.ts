@@ -16,6 +16,7 @@ import {
   createUserServices,
   resetExpiredAvailability,
   setProfilePublication,
+  getPostAuthRedirect,
 } from "./index";
 import { getPublicProfile } from "./publicProfile";
 const url = process.env.DATABASE_URL;
@@ -70,6 +71,28 @@ const valid = {
   tools: ["Excel"],
   languages: [{ code: "en", level: "fluent" }],
 };
+it("requires completion of the active mode before the post-auth dashboard redirect", () =>
+  rolledBack(async (tx) => {
+    expect(await getPostAuthRedirect(uid, tx)).toBe("/onboarding");
+    await tx
+      .update(users)
+      .set({
+        activeMode: "client",
+        onboarding: { client: "started", freelancer: "done" },
+      })
+      .where(eq(users.id, uid));
+    expect(await getPostAuthRedirect(uid, tx)).toBe("/onboarding");
+    await tx
+      .update(users)
+      .set({ onboarding: { client: "done", freelancer: "started" } })
+      .where(eq(users.id, uid));
+    expect(await getPostAuthRedirect(uid, tx)).toBe("/dashboard");
+    await tx
+      .update(users)
+      .set({ activeMode: "freelancer" })
+      .where(eq(users.id, uid));
+    expect(await getPostAuthRedirect(uid, tx)).toBe("/onboarding");
+  }));
 async function complete(tx: Transaction) {
   const service = createUserServices(tx, {
     listApplicationAdmins: () => Promise.resolve([adminId]),

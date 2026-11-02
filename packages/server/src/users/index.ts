@@ -620,12 +620,15 @@ export async function isSuspended(userId: string) {
     .where(eq(users.id, userId));
   return !row || row.status !== "active";
 }
-export async function getPostAuthRedirect(userId: string) {
-  const [row] = await getDatabase()
-    .select({ onboarding: users.onboarding })
+export async function getPostAuthRedirect(
+  userId: string,
+  db: Connection = getDatabase(),
+) {
+  const [row] = await db
+    .select({ onboarding: users.onboarding, activeMode: users.activeMode })
     .from(users)
     .where(eq(users.id, userId));
-  return row && Object.keys(onboarding(row.onboarding)).length
+  return row && onboarding(row.onboarding)[row.activeMode] === "done"
     ? "/dashboard"
     : "/onboarding";
 }
