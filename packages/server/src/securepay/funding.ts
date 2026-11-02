@@ -25,6 +25,20 @@ import { issueReceipt } from "../receipts";
 import { paymentConfig } from "./config";
 import { activity, lockMilestone, paymentAlert } from "./records";
 import { autoRefundOrphan } from "./refunds";
+import { activateFundedMilestone } from "./fundingLifecycle";
+
+function contractCanFund(
+  contract: typeof contracts.$inferSelect,
+  milestone: typeof milestones.$inferSelect,
+) {
+  return (
+    contract.state === "active" ||
+    (contract.state === "awaiting_requirements" &&
+      contract.source === "service" &&
+      milestone.seq === 1 &&
+      contract.currentMilestoneId === milestone.id)
+  );
+}
 
 export async function startFundingInTx(
   tx: Transaction,
@@ -40,7 +54,7 @@ export async function startFundingInTx(
     .where(eq(users.id, userId))
     .for("update");
   if (!user || user.status !== "active") throw new DomainError("SUSPENDED");
-  if (m.state !== "awaiting_funding" || c.state !== "active")
+  if (m.state !== "awaiting_funding" || !contractCanFund(c, m))
     throw new DomainError("MILESTONE_NOT_FUNDABLE");
   const breakdown = fundingBreakdown(m.amountPesewas, c.processingFeeBps);
   const [last] = await tx
@@ -217,7 +231,7 @@ export async function applyVerifiedCharge(
   if (
     m.state !== "funding_pending" ||
     m.paymentId !== p.id ||
-    c.state !== "active"
+    !contractCanFund(c, m)
   ) {
     await autoRefundOrphan(tx, p, charge.fees);
     return;
@@ -254,6 +268,11 @@ export async function applyVerifiedCharge(
     { contractId: c.id, milestoneId: m.id, amount: p.amountPesewas },
     { sms: true },
   );
+  await activateFundedMilestone(tx, {
+    contractId: c.id,
+    milestoneId: m.id,
+    source: c.source,
+  });
 }
 export async function applyChargeSuccess(
   reference: string,
