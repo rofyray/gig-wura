@@ -2,6 +2,8 @@
 
 The Lead integrated the queue/outbox, authenticated server plumbing, Storage boundaries, local data/tooling and direction-E UI foundation. **Contracts Freeze and the Design Gate remain open; W1 has not launched.** This supersedes the outstanding-work list in the historical [first checkpoint](W0-checkpoint.md).
 
+The subsequent [staging checkpoint](W0-staging.md) supersedes this record's pending organization selection, Git access and unconfigured-preview status.
+
 ## Implemented
 
 - Shared strict input schemas for profiles, services, jobs, proposals, contract terms, delivery, reviews, reports, concierge and payout methods. Server-owned input fields are rejected. `serviceTiersForStorage` validates and maps camelCase input to PRD03's snake_case tier JSON. SQL checks cover tier shape, safe integer bounds, unique keys, ascending prices, delivery/revision bounds and features; a trigger maintains the browse price. Gallery bounds and the application queue index now match PRD03.
@@ -48,7 +50,7 @@ The protected [foundation preview](https://gigwura-ftquplfzm-lynxsphynxco.vercel
 - Finish the full PRD schema/constraint and table/column RLS matrix audit, including all allow/deny cases and handle/portfolio/config-history trigger regressions. The metadata manifest proves only declared inventory parity.
 - Complete shared error/service contracts, crypto/masking utilities and Sentry redaction integration; verify transactional action behavior beyond the current wrapper fixtures.
 - Complete local phone test OTP/hook and Google configuration where credentials permit, image compression/upload helpers, PWA installability/offline caching and performance budgets. Provider implementations belong to W1.
-- Provision staging after the pending Supabase organization selection, configure Vercel/preview secrets, record Accra-origin latency evidence for D-016, and verify cron/keepalive and cost controls. The Hobby Vercel project `gigwura` now exists with Node 24 and `apps/web` as its root. The connector denied creation, so the mapped CLI fallback was used with the same verified team. Git linking failed because the integration could not access the private repository. No staging database, paid plan or live provider is enabled.
+- Staging and automatic protected Git previews are now provisioned; see [the staging checkpoint](W0-staging.md). Complete Accra-origin latency evidence for D-016, recurring cron/keepalive and cost observations. Production has no staging credentials; live providers remain disabled.
 - Obtain required acceptance evidence, tag `shared@1.0` only after the backend freeze audit, then launch the prepared PAY/AUTH/KYC batch followed by MSG/ADM-A as slots free.
 
 Local review: `pnpm dev` serves [the gallery](http://127.0.0.1:3000/dev/ui) and five screens; it was left running at handoff. This local URL is not the hosted preview.

@@ -262,7 +262,7 @@ Set up the repository, tooling, environments and **domain contracts** so that th
   - **Test:** a CI job runs those commands.
   - **Refs:** 02 §5.
 
-- [ ] **V1-P0-T18 · Staging Supabase and Vercel projects** · lane: Lead · features: n/a
+- [~] **V1-P0-T18 · Staging Supabase and Vercel projects** · lane: Lead · features: n/a
   - **Do:**
     1. Create the Supabase project `gigwura-staging` (Free).
     2. **Run a latency test from Accra.** Use a user-run script, or measure TTFB from a Ghana-hosted VPS or a Ghanaian tester's phone, for eu-west-2 and eu-west-1 (and af-south-1 if offered). Record the result as **D-016** in [01 §2](../01-product-requirements.md#2-decisions-log).

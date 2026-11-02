@@ -270,3 +270,5 @@ When every row in §7 is ✅, the Lead does the following:
 | W1 L-MSG | Resend account (and sender domain if available); Arkesel account with sender ID "GigWura" registered | `console` drivers until then |
 | Design Gate | Sign-off on the built `/dev/ui` screens (V1-P0-T24) | Direction E is already approved |
 | P8 | Legal entity details for the Terms and Privacy pages; WhatsApp support number | |
+
+| 2026-11-02 | Lead | Approved Free Supabase staging and its dedicated runtime login are provisioned. GitHub is linked to Vercel; [PR #1](https://github.com/rofyray/gig-wura/pull/1) produces automatic protected previews. Health and manual worker calls return 200, unauthenticated worker calls 401, and immediate repeated work is idempotent. Local verification: 699 unit, 41 RLS, 25 DB tests; nine hosted browser smoke cases passed. London remains provisional, recurring cron is not yet enabled, and Production has no staging credentials. [Staging evidence](../implementation/W0-staging.md). T18 is in progress; W0 acceptance remains 8/24 and W1 is still gated. |

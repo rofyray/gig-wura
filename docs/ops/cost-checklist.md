@@ -30,4 +30,4 @@ Enable the fallback only after the Lead records that Supabase Cron cannot be use
 
 | Date (Africa/Accra)              | DB / Storage | Egress / MAU / Realtime | Vercel       | SMS / email  | Cron / prune | Action and owner |
 | -------------------------------- | ------------ | ----------------------- | ------------ | ------------ | ------------ | ---------------- |
-| Pending first staging deployment | Not measured | Not measured            | Not measured | Not measured | Not verified | Lead             |
+| 2026-11-02 | DB 14,079,667 bytes; Storage 0 bytes / 0 objects | Pending dashboard readings | Hobby; protected Preview on staging | Console only; no external deliveries | Manual sweep healthy; recurring schedule pending | Lead: no paid plan enabled; [staging evidence](../implementation/W0-staging.md) |
