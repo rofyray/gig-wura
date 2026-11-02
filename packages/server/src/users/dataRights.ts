@@ -206,6 +206,16 @@ export function createDataRights(deps: {
         await tx.execute(
           sql`update public.client_profiles set name=${pseudonym},business_name=null where user_id=${userId}::uuid`,
         );
+        // Remove public identity projections now, preserving financial history.
+        await tx.execute(
+          sql`update public.services set status='archived',freelancer_snapshot=jsonb_build_object('display_name',${pseudonym}::text) where freelancer_id=${userId}::uuid`,
+        );
+        await tx.execute(
+          sql`update public.jobs set status=case when status in ('draft','pending_review','open') then 'cancelled'::public.job_status else status end,client_snapshot=jsonb_build_object('display_name',${pseudonym}::text) where client_id=${userId}::uuid`,
+        );
+        await tx.execute(
+          sql`update public.proposals set status=case when status in ('submitted','shortlisted') then 'withdrawn'::public.proposal_status else status end,freelancer_snapshot=jsonb_build_object('display_name',${pseudonym}::text) where freelancer_id=${userId}::uuid`,
+        );
         await tx.execute(
           sql`insert into public.data_rights_requests(id,user_id,kind) values(${id}::uuid,${userId}::uuid,'deletion')`,
         );
@@ -263,6 +273,10 @@ export function createDataRights(deps: {
       );
       await tx.execute(
         sql`delete from public.step_up_tokens where user_id=${user.id}::uuid`,
+      );
+      // Clear only the deleted sender's cached excerpt; keep counterpart previews.
+      await tx.execute(
+        sql`update public.conversations set last_message=null where last_message->>'sender_id'=${user.id}::text and (user_a=${user.id}::uuid or user_b=${user.id}::uuid)`,
       );
       await tx.execute(
         sql`update public.messages set body='',attachments='[]' where sender_id=${user.id}::uuid`,

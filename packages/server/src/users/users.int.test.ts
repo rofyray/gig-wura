@@ -12,7 +12,11 @@ import { localClients } from "../../../../supabase/tests/rls/harness";
 import { withAuthContext, type AuthContext } from "../auth/context";
 import { requireAdminScope } from "../auth/admin";
 import { issueStepUpToken, requireStepUp } from "../auth/stepUp";
-import { createUserServices, resetExpiredAvailability } from "./index";
+import {
+  createUserServices,
+  resetExpiredAvailability,
+  setProfilePublication,
+} from "./index";
 import { getPublicProfile } from "./publicProfile";
 const url = process.env.DATABASE_URL;
 if (!url || !["127.0.0.1", "localhost"].includes(new URL(url).hostname))
@@ -281,3 +285,146 @@ describe("runtime-role user services", () => {
       );
     }));
 });
+
+it("restores availability-hidden approval through all return paths without overriding moderation", () =>
+  rolledBack(async (tx) => {
+    const service = await complete(tx);
+    await service.setAvailability(uid, {
+      status: "away",
+      returnDate: "2026-01-01",
+    });
+    await service.submitApplication(uid);
+    await withAuthContext(ctx(adminId, true), () =>
+      service.decideApplication(adminId, uid, {
+        decision: "approved",
+        reasons: [],
+      }),
+    );
+    expect(await getPublicProfile(`efua-${uid.slice(0, 8)}`, tx)).toBeNull();
+    await service.setAvailability(uid, { status: "available" });
+    expect(
+      await getPublicProfile(`efua-${uid.slice(0, 8)}`, tx),
+    ).not.toBeNull();
+    await service.setAvailability(uid, {
+      status: "away",
+      returnDate: "2026-01-01",
+    });
+    await resetExpiredAvailability(tx, new Date("2026-11-02"));
+    expect(
+      await getPublicProfile(`efua-${uid.slice(0, 8)}`, tx),
+    ).not.toBeNull();
+    await service.saveFreelancerProfile(uid, {
+      availability: { status: "away" },
+    });
+    expect(await getPublicProfile(`efua-${uid.slice(0, 8)}`, tx)).toBeNull();
+    await service.saveFreelancerProfile(uid, {
+      availability: { status: "limited" },
+    });
+    expect(
+      await getPublicProfile(`efua-${uid.slice(0, 8)}`, tx),
+    ).not.toBeNull();
+    // A separate unpublication is not an availability transition and must persist.
+    await tx
+      .update(freelancerProfiles)
+      .set({ published: false })
+      .where(eq(freelancerProfiles.userId, uid));
+    await service.setAvailability(uid, {
+      status: "away",
+      returnDate: "2026-01-01",
+    });
+    await resetExpiredAvailability(tx, new Date("2026-11-02"));
+    expect(await getPublicProfile(`efua-${uid.slice(0, 8)}`, tx)).toBeNull();
+    await setProfilePublication(tx, uid, true);
+    await service.setAvailability(uid, {
+      status: "away",
+      returnDate: "2026-01-01",
+    });
+    await setProfilePublication(tx, uid, false);
+    await resetExpiredAvailability(tx, new Date("2026-11-02"));
+    expect(await getPublicProfile(`efua-${uid.slice(0, 8)}`, tx)).toBeNull();
+    // Explicit moderation holds and inactive accounts always prevent restoration.
+    await tx.execute(
+      sql`update public.freelancer_profiles set application=application||'{"availability_hidden":true,"publication_hold":true}'::jsonb where user_id=${uid}::uuid`,
+    );
+    await service.setAvailability(uid, { status: "available" });
+    expect(await getPublicProfile(`efua-${uid.slice(0, 8)}`, tx)).toBeNull();
+    await tx.execute(
+      sql`update public.freelancer_profiles set availability='{"status":"away","return_date":"2026-01-01"}',application=application||'{"availability_hidden":true,"publication_hold":false}'::jsonb where user_id=${uid}::uuid`,
+    );
+    await tx
+      .update(users)
+      .set({ status: "suspended" })
+      .where(eq(users.id, uid));
+    await resetExpiredAvailability(tx, new Date("2026-11-02"));
+    expect(
+      (
+        await tx
+          .select()
+          .from(freelancerProfiles)
+          .where(eq(freelancerProfiles.userId, uid))
+      )[0]?.published,
+    ).toBe(false);
+  }));
+
+it("rejects invalid submitted edits and rechecks current profile before approval", () =>
+  rolledBack(async (tx) => {
+    const service = await complete(tx);
+    await service.submitApplication(uid);
+    for (const bio of [
+      "Incomplete",
+      valid.bio + " Contact private@example.com",
+    ]) {
+      await expect(
+        service.saveFreelancerProfile(uid, { bio }),
+      ).rejects.toMatchObject({ code: "VALIDATION" });
+      expect(
+        (
+          await tx
+            .select()
+            .from(freelancerProfiles)
+            .where(eq(freelancerProfiles.userId, uid))
+        )[0]?.bio,
+      ).toBe(valid.bio);
+      // Simulate a direct owner-column write outside the service; approval must still fail.
+      await tx
+        .update(freelancerProfiles)
+        .set({ bio })
+        .where(eq(freelancerProfiles.userId, uid));
+      await withAuthContext(ctx(adminId, true), () =>
+        expect(
+          service.decideApplication(adminId, uid, {
+            decision: "approved",
+            reasons: [],
+          }),
+        ).rejects.toMatchObject({ code: "VALIDATION" }),
+      );
+      const [profile] = await tx
+        .select()
+        .from(freelancerProfiles)
+        .where(eq(freelancerProfiles.userId, uid));
+      expect(profile).toMatchObject({
+        applicationStatus: "submitted",
+        published: false,
+      });
+      await tx
+        .update(freelancerProfiles)
+        .set({ bio: valid.bio })
+        .where(eq(freelancerProfiles.userId, uid));
+    }
+    await tx.execute(
+      sql`delete from public.portfolio_items where user_id=${uid}::uuid`,
+    );
+    await withAuthContext(ctx(adminId, true), () =>
+      expect(
+        service.decideApplication(adminId, uid, {
+          decision: "approved",
+          reasons: [],
+        }),
+      ).rejects.toMatchObject({ code: "VALIDATION" }),
+    );
+    expect(
+      await tx.execute(
+        sql`select 1 from public.audit_logs where target_id=${uid}`,
+      ),
+    ).toHaveLength(0);
+  }));
