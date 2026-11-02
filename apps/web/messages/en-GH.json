@@ -1360,7 +1360,8 @@
       "gross": "Amount released",
       "fee": "GigWura fee ({feePercent}%)",
       "net": "You received",
-      "refund": "Refund"
+      "refund": "Refund",
+      "platformFee": "GigWura fee"
     },
     "total": "Total",
     "whtNote": "If your business withholds tax on payments for services, that's handled by your business under GRA rules. GigWura doesn't withhold tax.",
