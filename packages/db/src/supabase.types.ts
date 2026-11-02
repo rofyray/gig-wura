@@ -274,11 +274,11 @@ export type Database = {
           business_name: string | null;
           city: string | null;
           created_at: string;
-          entity_type: Database["public"]["Enums"]["entity_type"];
+          entity_type: Database["public"]["Enums"]["entity_type"] | null;
           industry: string | null;
           links: Json | null;
           name: string | null;
-          region: Database["public"]["Enums"]["ghana_region"];
+          region: Database["public"]["Enums"]["ghana_region"] | null;
           stats: Json;
           team_size: string | null;
           updated_at: string;
@@ -290,11 +290,11 @@ export type Database = {
           business_name?: string | null;
           city?: string | null;
           created_at?: string;
-          entity_type: Database["public"]["Enums"]["entity_type"];
+          entity_type?: Database["public"]["Enums"]["entity_type"] | null;
           industry?: string | null;
           links?: Json | null;
           name?: string | null;
-          region: Database["public"]["Enums"]["ghana_region"];
+          region?: Database["public"]["Enums"]["ghana_region"] | null;
           stats?: Json;
           team_size?: string | null;
           updated_at?: string;
@@ -306,11 +306,11 @@ export type Database = {
           business_name?: string | null;
           city?: string | null;
           created_at?: string;
-          entity_type?: Database["public"]["Enums"]["entity_type"];
+          entity_type?: Database["public"]["Enums"]["entity_type"] | null;
           industry?: string | null;
           links?: Json | null;
           name?: string | null;
-          region?: Database["public"]["Enums"]["ghana_region"];
+          region?: Database["public"]["Enums"]["ghana_region"] | null;
           stats?: Json;
           team_size?: string | null;
           updated_at?: string;
@@ -2071,6 +2071,8 @@ export type Database = {
           account_number_masked: string;
           bank_code: string;
           created_at: string;
+          deleted_at: string | null;
+          held_for_review: boolean;
           id: string;
           is_default: boolean;
           recipient_code: string;
@@ -2084,6 +2086,8 @@ export type Database = {
           account_number_masked: string;
           bank_code: string;
           created_at?: string;
+          deleted_at?: string | null;
+          held_for_review?: boolean;
           id?: string;
           is_default?: boolean;
           recipient_code: string;
@@ -2097,6 +2101,8 @@ export type Database = {
           account_number_masked?: string;
           bank_code?: string;
           created_at?: string;
+          deleted_at?: string | null;
+          held_for_review?: boolean;
           id?: string;
           is_default?: boolean;
           recipient_code?: string;
@@ -3566,7 +3572,9 @@ export type Database = {
         | "duplicate_id"
         | "duplicate_payout_method"
         | "suspicious_login"
-        | "webhook_signature_failed";
+        | "webhook_signature_failed"
+        | "payment_anomaly"
+        | "kyc_spoof_detected";
       service_billing: "one_off" | "monthly";
       service_status:
         | "draft"
@@ -3600,7 +3608,8 @@ export type Database = {
         | "data_export"
         | "account_purge"
         | "run_payout_retry_same_ref"
-        | "noop";
+        | "noop"
+        | "run_refund";
       template_kind: "job" | "service";
       user_mode: "client" | "freelancer";
       user_status: "active" | "suspended" | "deleted";
@@ -3972,6 +3981,8 @@ export const Constants = {
         "duplicate_payout_method",
         "suspicious_login",
         "webhook_signature_failed",
+        "payment_anomaly",
+        "kyc_spoof_detected",
       ],
       service_billing: ["one_off", "monthly"],
       service_status: [
@@ -4008,6 +4019,7 @@ export const Constants = {
         "account_purge",
         "run_payout_retry_same_ref",
         "noop",
+        "run_refund",
       ],
       template_kind: ["job", "service"],
       user_mode: ["client", "freelancer"],

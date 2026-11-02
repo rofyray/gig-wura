@@ -311,6 +311,7 @@ export const task_type = [
   "account_purge",
   "run_payout_retry_same_ref",
   "noop",
+  "run_refund",
 ] as const;
 export type TaskType = (typeof task_type)[number];
 export const dispute_state = [
@@ -384,6 +385,8 @@ export const safety_event_type = [
   "duplicate_payout_method",
   "suspicious_login",
   "webhook_signature_failed",
+  "payment_anomaly",
+  "kyc_spoof_detected",
 ] as const;
 export type SafetyEventType = (typeof safety_event_type)[number];
 export const activity_type = [
