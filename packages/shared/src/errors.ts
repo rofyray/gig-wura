@@ -1,4 +1,7 @@
 export const errorCopyKeys = {
+  FUNDED_WORK_OUTSTANDING: "errors.contract.fundedWorkOutstanding",
+  REVISIONS_EXHAUSTED: "errors.contract.revisionsExhausted",
+  OFFER_EXPIRED: "errors.offer.expired",
   FORBIDDEN: "errors.forbidden",
   UNAUTHENTICATED: "errors.sessionExpired",
   ILLEGAL_TRANSITION: "errors.illegalTransition",
