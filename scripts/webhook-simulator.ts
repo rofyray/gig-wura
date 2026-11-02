@@ -9,6 +9,9 @@ const events = [
   "transfer.success",
   "transfer.failed",
   "transfer.reversed",
+  "refund.pending",
+  "refund.processing",
+  "refund.needs-attention",
   "refund.processed",
   "refund.failed",
 ] as const;
@@ -16,6 +19,7 @@ type Event = (typeof events)[number];
 export type WebhookOptions = {
   event: Event;
   reference: string;
+  providerId?: number;
   amount: number;
   url: string;
   duplicate: boolean;
@@ -28,6 +32,7 @@ export function parseWebhookArgs(args: string[]): WebhookOptions {
     allowPositionals: true,
     options: {
       ref: { type: "string" },
+      "provider-id": { type: "string" },
       status: { type: "string" },
       amount: { type: "string", default: "152925" },
       url: {
@@ -52,6 +57,21 @@ export function parseWebhookArgs(args: string[]): WebhookOptions {
   const amount = Number(values.amount);
   if (!Number.isSafeInteger(amount) || amount <= 0)
     throw new LocalToolError("--amount must be positive integer pesewas");
+  const providerId =
+    values["provider-id"] === undefined
+      ? undefined
+      : Number(values["provider-id"]);
+  if (
+    providerId !== undefined &&
+    (!/^\d+$/.test(values["provider-id"]!) ||
+      !Number.isSafeInteger(providerId) ||
+      providerId <= 0)
+  )
+    throw new LocalToolError("--provider-id must be a positive integer");
+  if (event.startsWith("refund.") && providerId === undefined)
+    throw new LocalToolError(
+      "Refund events require --provider-id from the created refund",
+    );
   const url = localHttpUrl(values.url);
   if (url.pathname !== "/api/webhooks/paystack")
     throw new LocalToolError(
@@ -60,6 +80,7 @@ export function parseWebhookArgs(args: string[]): WebhookOptions {
   return {
     event,
     reference: values.ref,
+    ...(providerId === undefined ? {} : { providerId }),
     amount,
     url: url.href,
     duplicate: values.dup,
@@ -77,7 +98,7 @@ export function signedWebhook(options: WebhookOptions, secret: string) {
   const body = JSON.stringify({
     event: options.event,
     data: {
-      id: randomInt(1, 2 ** 47),
+      id: options.providerId ?? randomInt(1, 2 ** 47),
       domain: "test",
       reference: options.reference,
       amount: options.amount,
@@ -123,6 +144,9 @@ export async function simulateWebhook(
     String(options.amount),
     "--url",
     options.url,
+    ...(options.providerId === undefined
+      ? []
+      : ["--provider-id", String(options.providerId)]),
     ...(options.duplicate ? ["--dup"] : []),
     ...(options.badSignature ? ["--bad-signature"] : []),
   ]);

@@ -9,6 +9,7 @@ import {
   type TaskHandler,
 } from "./queue";
 import { prune } from "./prune";
+import { registerPaymentTaskHandlers } from "./payments";
 const systemRef = "00000000-0000-4000-8000-000000000001";
 const noop: TaskHandler = () => Promise.resolve();
 const maintenanceHandlers = new Set<(tx: Transaction) => Promise<void>>();
@@ -25,6 +26,7 @@ const outboxHandler: TaskHandler = async (_task, tx) => {
   await drainOutbox({ db: tx });
 };
 export async function sweep(db: Database = getDatabase()) {
+  registerPaymentTaskHandlers();
   registerTaskHandler("noop", noop);
   registerTaskHandler("prune", pruneHandler);
   registerTaskHandler("drain_outbox", outboxHandler);
