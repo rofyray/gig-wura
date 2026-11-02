@@ -11,6 +11,7 @@ import {
 import { DomainError } from "@gigwura/shared/errors";
 import { hashIdentifier } from "../crypto";
 import { currentAuthContext } from "./context";
+import { canReceivePayouts } from "../payouts/eligibility";
 export const stepUpPurposes = [
   "payout_method",
   "withdrawal",
@@ -34,14 +35,19 @@ async function sessionAlive(
   db: Database | Transaction,
   userId: string,
   sessionId: string,
+  purpose: string,
 ) {
   const ctx = currentAuthContext(userId);
   if (ctx.sessionId !== sessionId) throw new DomainError("UNAUTHENTICATED");
   const [user] = await db
-    .select({ status: users.status })
+    .select({ status: users.status, suspension: users.suspension })
     .from(users)
     .where(eq(users.id, userId));
-  if (user?.status !== "active") throw new DomainError("UNAUTHENTICATED");
+  if (
+    user?.status !== "active" &&
+    !(purpose === "withdrawal" && canReceivePayouts(user))
+  )
+    throw new DomainError("UNAUTHENTICATED");
 }
 /** Current, verified session AMR or a single-use token bound to that session and purpose. */
 export async function requireStepUp(
@@ -52,7 +58,7 @@ export async function requireStepUp(
   if (!stepUpPurposes.includes(purpose as StepUpPurpose))
     throw new DomainError("VALIDATION");
   const ctx = currentAuthContext(userId);
-  await sessionAlive(db, userId, ctx.sessionId);
+  await sessionAlive(db, userId, ctx.sessionId, purpose);
   if (hasRecentOtp(ctx.amr)) return;
   if (!ctx.stepUpToken) throw new DomainError("STEP_UP_REQUIRED");
   const rows = await db
@@ -77,7 +83,7 @@ export async function issueStepUpToken(
   db: Database | Transaction = getDatabase(),
 ) {
   const ctx = currentAuthContext(userId);
-  await sessionAlive(db, userId, ctx.sessionId);
+  await sessionAlive(db, userId, ctx.sessionId, purpose);
   if (!hasRecentOtp(ctx.amr)) throw new DomainError("STEP_UP_REQUIRED");
   const token = randomBytes(32).toString("base64url");
   await db.insert(stepUpTokens).values({

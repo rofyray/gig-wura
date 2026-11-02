@@ -32,7 +32,12 @@ import {
   payoutAttemptExpired,
   approveTransfer,
   applyTransferResult,
+  holdUserPayouts,
+  releaseUserPayouts,
 } from "./service";
+import { requireStepUp } from "../auth/stepUp";
+import { requireAdminScope } from "../auth/admin";
+import { withAuthContext } from "../auth/context";
 import { verifyPayoutTask } from "../scheduler/payments";
 import {
   configurePaymentDependencies,
@@ -160,6 +165,110 @@ it("suspension holds before provider transfer and insufficient settled balance l
     expect(
       (await tx.select().from(payouts).where(eq(payouts.id, id!)))[0]?.status,
     ).toBe("on_hold");
+  }));
+
+it("finance review permits only earned withdrawals while suspended and a new hold revokes permission", async () =>
+  rolledBack(db, async (tx) => {
+    const f = await available(tx);
+    const previous = paymentDependencies();
+    configurePaymentDependencies({
+      ...previous,
+      requireStepUp,
+      requireAdminScope: (id, _scope, db) =>
+        requireAdminScope(id, "finance", db),
+    });
+    const asUser = <T>(id: string, scopes: string[], run: () => Promise<T>) =>
+      withAuthContext(
+        {
+          userId: id,
+          sessionId: crypto.randomUUID(),
+          amr: [{ method: "otp", timestamp: Date.now() / 1000 }],
+          emailVerified: true,
+          phoneVerified: true,
+          appMetadata: {
+            role: scopes.length ? "admin" : "user",
+            admin_scopes: scopes,
+          },
+        },
+        run,
+      );
+    try {
+      await tx
+        .update(users)
+        .set({
+          status: "suspended",
+          suspension: { reason_code: "off_platform_payment" },
+        })
+        .where(eq(users.id, f.freelancerId));
+      await holdUserPayouts(tx, f.freelancerId, "suspended");
+      await expect(
+        asUser(f.freelancerId, [], () =>
+          createPayoutsInTx(tx, f.freelancerId, "manual"),
+        ),
+      ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
+      await expect(
+        asUser(f.otherId, ["support"], () =>
+          releaseUserPayouts(tx, f.freelancerId, f.otherId),
+        ),
+      ).rejects.toMatchObject({ code: "FORBIDDEN" });
+      await asUser(f.otherId, ["finance"], () =>
+        releaseUserPayouts(tx, f.freelancerId, f.otherId),
+      );
+      await expect(
+        asUser(f.freelancerId, [], () =>
+          requireStepUp(f.freelancerId, "payout_method", tx),
+        ),
+      ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
+      const [id] = await asUser(f.freelancerId, [], () =>
+        createPayoutsInTx(tx, f.freelancerId, "manual"),
+      );
+      await preparePayout(tx, id!, providerFixture());
+      const [payout] = await tx
+        .select()
+        .from(payouts)
+        .where(eq(payouts.id, id!));
+      expect(
+        await approveTransfer(
+          payout!.reference,
+          payout!.amountPesewas,
+          payout!.recipientCode,
+          tx,
+        ),
+      ).toBe(true);
+      await holdUserPayouts(tx, f.freelancerId, "review_reopened");
+      expect(
+        await approveTransfer(
+          payout!.reference,
+          payout!.amountPesewas,
+          payout!.recipientCode,
+          tx,
+        ),
+      ).toBe(false);
+      const provider = providerFixture();
+      provider.transfer = vi.fn(provider.transfer);
+      await submitTransfer(id!, provider, tx);
+      expect(provider.transfer).not.toHaveBeenCalled();
+      await asUser(f.otherId, ["finance"], () =>
+        releaseUserPayouts(tx, f.freelancerId, f.otherId),
+      );
+      await submitTransfer(id!, provider, tx);
+      expect(provider.transfer).toHaveBeenCalledOnce();
+      await applyTransferResultInTx(tx, payout!.reference, "success");
+      expect(
+        (await tx.select().from(users).where(eq(users.id, f.freelancerId)))[0]
+          ?.status,
+      ).toBe("suspended");
+      expect(
+        (
+          await tx
+            .select()
+            .from(ledgerAccounts)
+            .where(eq(ledgerAccounts.id, `wallet:${f.freelancerId}:in_transit`))
+        )[0]?.balancePesewas,
+      ).toBe(0);
+    } finally {
+      configurePaymentDependencies(previous);
+    }
   }));
 
 it("expires inconclusive attempts from their immutable journal and preserves reserved funds", async () =>

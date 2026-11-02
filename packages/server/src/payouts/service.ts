@@ -37,6 +37,7 @@ import { issueReceipt } from "../receipts";
 import { clock } from "../clock";
 import { allocatePayout } from "./allocation";
 import { paymentDependencies } from "./dependencies";
+import { canReceivePayouts } from "./eligibility";
 export type TerminalTransferStatus =
   "success" | "failed" | "reversed" | "blocked" | "rejected" | "abandoned";
 export function isTerminalTransferStatus(
@@ -82,7 +83,7 @@ export async function createPayoutsInTx(
   if (trigger === "manual")
     await paymentDependencies().requireStepUp(userId, "withdrawal", tx);
   const user = await lockUser(tx, userId);
-  if (user.status !== "active") throw new DomainError("SUSPENDED");
+  if (!canReceivePayouts(user)) throw new DomainError("SUSPENDED");
   const [profile] = await tx
     .select()
     .from(freelancerProfiles)
@@ -190,7 +191,7 @@ export async function preparePayout(
     .where(eq(payoutMethods.id, p.payoutMethodId));
   const cfg = await paymentConfig(tx);
   let hold: string | null = null;
-  if (user.status !== "active" || profile?.kycStatus !== "verified")
+  if (!canReceivePayouts(user) || profile?.kycStatus !== "verified")
     hold = "kyc_or_status";
   else if (!method?.verifiedAt || method.deletedAt || method.heldForReview)
     hold = "method_unverified";
@@ -290,7 +291,7 @@ export async function submitTransfer(
     .select()
     .from(users)
     .where(eq(users.id, p.userId));
-  if (activeUser?.status !== "active") {
+  if (!canReceivePayouts(activeUser)) {
     await db.transaction((tx) =>
       paymentAlert(tx, "payout_user_suspended_in_transit", { payoutId: p.id }),
     );
@@ -583,7 +584,7 @@ export async function retryPayoutForAdmin(
     .where(eq(payouts.id, payoutId));
   if (!initial) throw new DomainError("FORBIDDEN");
   const owner = await lockUser(tx, initial.userId);
-  if (owner.status !== "active") throw new DomainError("SUSPENDED");
+  if (!canReceivePayouts(owner)) throw new DomainError("SUSPENDED");
   await retryPayoutInTx(tx, payoutId, true);
   await enqueueTask(
     tx,
@@ -604,7 +605,14 @@ export async function holdUserPayouts(
   userId: string,
   reason: string,
 ) {
-  await lockUser(tx, userId);
+  const user = await lockUser(tx, userId);
+  if (user.suspension && typeof user.suspension === "object") {
+    const suspension = { ...user.suspension } as Record<string, unknown>;
+    delete suspension.payouts_released;
+    delete suspension.payouts_released_by;
+    delete suspension.payouts_released_at;
+    await tx.update(users).set({ suspension }).where(eq(users.id, userId));
+  }
   await tx
     .update(payouts)
     .set({ status: "on_hold", holdReason: reason })
@@ -618,7 +626,22 @@ export async function releaseUserPayouts(
   if (!adminId) throw new DomainError("FORBIDDEN");
   await paymentDependencies().requireAdminScope(adminId, "payments", tx);
   const u = await lockUser(tx, userId);
-  if (u.status !== "active") throw new DomainError("SUSPENDED");
+  if (u.status === "deleted") throw new DomainError("SUSPENDED");
+  if (u.status === "suspended") {
+    const prior =
+      u.suspension && typeof u.suspension === "object" ? u.suspension : {};
+    await tx
+      .update(users)
+      .set({
+        suspension: {
+          ...prior,
+          payouts_released: true,
+          payouts_released_by: adminId,
+          payouts_released_at: clock.now().toISOString(),
+        },
+      })
+      .where(eq(users.id, userId));
+  }
   const rows = await tx
     .update(payouts)
     .set({ status: "queued", holdReason: null })
@@ -646,7 +669,7 @@ export async function releaseHeldPayoutInTx(
     .where(eq(payouts.id, payoutId));
   if (!initial) throw new DomainError("FORBIDDEN");
   const u = await lockUser(tx, initial.userId);
-  if (u.status !== "active") throw new DomainError("SUSPENDED");
+  if (!canReceivePayouts(u)) throw new DomainError("SUSPENDED");
   const [p] = await tx
     .select()
     .from(payouts)
@@ -701,7 +724,7 @@ export async function approveTransfer(
     .from(payoutMethods)
     .where(eq(payoutMethods.id, p.payoutMethodId));
   return (
-    u?.status === "active" &&
+    canReceivePayouts(u) &&
     profile?.kycStatus === "verified" &&
     Boolean(method?.verifiedAt) &&
     !method?.heldForReview &&

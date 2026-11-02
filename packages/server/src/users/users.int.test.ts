@@ -93,6 +93,17 @@ it("requires completion of the active mode before the post-auth dashboard redire
       .where(eq(users.id, uid));
     expect(await getPostAuthRedirect(uid, tx)).toBe("/onboarding");
   }));
+it("routes suspended sign-ins to the appeal screen regardless of onboarding", () =>
+  rolledBack(async (tx) => {
+    await tx
+      .update(users)
+      .set({
+        status: "suspended",
+        onboarding: { client: "done", freelancer: "done" },
+      })
+      .where(eq(users.id, uid));
+    expect(await getPostAuthRedirect(uid, tx)).toBe("/account/suspended");
+  }));
 async function complete(tx: Transaction) {
   const service = createUserServices(tx, {
     listApplicationAdmins: () => Promise.resolve([adminId]),

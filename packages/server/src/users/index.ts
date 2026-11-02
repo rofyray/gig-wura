@@ -627,9 +627,14 @@ export async function getPostAuthRedirect(
   db: Connection = getDatabase(),
 ) {
   const [row] = await db
-    .select({ onboarding: users.onboarding, activeMode: users.activeMode })
+    .select({
+      onboarding: users.onboarding,
+      activeMode: users.activeMode,
+      status: users.status,
+    })
     .from(users)
     .where(eq(users.id, userId));
+  if (row?.status === "suspended") return "/account/suspended";
   return row && onboarding(row.onboarding)[row.activeMode] === "done"
     ? "/dashboard"
     : "/onboarding";

@@ -18,7 +18,10 @@ export const withdrawAction = action(
       () => createPayoutsInTx(tx, user.id, "manual"),
       input.stepUpToken,
     ),
-  { rateLimit: { key: "withdrawal", capacity: 3, refillPerSecond: 1 / 60 } },
+  {
+    suspendedAccess: "reviewed_withdrawal",
+    rateLimit: { key: "withdrawal", capacity: 3, refillPerSecond: 1 / 60 },
+  },
 );
 export const addPayoutMethodAction = action(
   z.discriminatedUnion("type", [

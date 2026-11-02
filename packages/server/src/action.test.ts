@@ -45,6 +45,30 @@ it("rate limits before starting a transaction", async () => {
   ).toMatchObject({ ok: false, errorKey: "errors.rateLimited" });
   expect(deps.withTx).not.toHaveBeenCalled();
 });
+it("allows reviewed suspended withdrawals while denying ordinary actions and deleted accounts", async () => {
+  const deps = dependencies();
+  const handler = vi.fn(() => Promise.resolve("withdrawn"));
+  const invoke = createServiceAction(deps)(z.string(), handler, {
+    suspendedAccess: "reviewed_withdrawal",
+  });
+  for (const status of ["suspended", "deleted"] as const) {
+    for (const payouts_released of [false, true]) {
+      deps.getSessionUser = () =>
+        Promise.resolve({
+          id: "user",
+          status,
+          suspension: { payouts_released },
+        });
+      expect((await invoke("input")).ok).toBe(
+        status === "suspended" && payouts_released,
+      );
+      expect(
+        (await createServiceAction(deps)(z.string(), handler)("input")).ok,
+      ).toBe(false);
+    }
+  }
+  expect(handler).toHaveBeenCalledOnce();
+});
 it("hides unknown errors", async () => {
   const deps = dependencies();
   deps.getSessionUser = () =>

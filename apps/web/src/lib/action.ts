@@ -16,7 +16,11 @@ const dependencies: ActionDependencies = {
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) return null;
     const [user] = await getDatabase()
-      .select({ id: users.id, status: users.status })
+      .select({
+        id: users.id,
+        status: users.status,
+        suspension: users.suspension,
+      })
       .from(users)
       .where(eq(users.id, data.user.id));
     return user ?? null;

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { suspendedPageAllowed } from "./lib/suspended-routes";
 export async function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const dev = process.env.NODE_ENV === "development";
@@ -27,6 +28,7 @@ export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   let admin = false;
+  let suspended = false;
   if (url && key) {
     const client = createServerClient(url, key, {
       cookies: {
@@ -42,8 +44,23 @@ export async function proxy(request: NextRequest) {
     });
     const { data, error } = await client.auth.getUser();
     admin = !error && data.user?.app_metadata.role === "admin";
+    if (!error && data.user) {
+      const { data: account } = await client
+        .from("users")
+        .select("status")
+        .eq("id", data.user.id)
+        .maybeSingle();
+      suspended = account?.status === "suspended";
+    }
   }
-  if (
+  if (suspended && !suspendedPageAllowed(request.nextUrl.pathname)) {
+    const redirect = NextResponse.redirect(
+      new URL("/account/suspended", request.url),
+    );
+    for (const cookie of response.cookies.getAll())
+      redirect.cookies.set(cookie);
+    response = redirect;
+  } else if (
     (request.nextUrl.pathname === "/admin" ||
       request.nextUrl.pathname.startsWith("/admin/")) &&
     !admin

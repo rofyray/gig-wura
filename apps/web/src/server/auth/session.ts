@@ -58,6 +58,7 @@ export async function getSessionUser() {
     .select({
       id: users.id,
       status: users.status,
+      suspension: users.suspension,
       isClient: users.isClient,
       isFreelancer: users.isFreelancer,
       activeMode: users.activeMode,
@@ -87,6 +88,8 @@ export async function syncVerifiedContact() {
       .from(users)
       .where(eq(users.id, authUser.id))
       .for("update");
+    // Suspended people may sign in to appeal and access reviewed earnings.
+    if (user?.status === "suspended") return;
     if (user?.status !== "active") throw new DomainError("SUSPENDED");
     await tx
       .update(users)

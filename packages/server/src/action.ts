@@ -2,9 +2,11 @@ import "server-only";
 import { z } from "zod";
 import { DomainError, errorCopyKey } from "@gigwura/shared/errors";
 import type { Transaction } from "@gigwura/db";
+import { canReceivePayouts } from "./payouts/eligibility";
 export interface SessionUser {
   id: string;
   status: "active" | "suspended" | "deleted";
+  suspension?: unknown;
 }
 export interface ActionDependencies {
   getSessionUser: () => Promise<SessionUser | null>;
@@ -17,6 +19,8 @@ export interface ActionDependencies {
 }
 export interface ActionOptions {
   rateLimit?: { key: string; capacity: number; refillPerSecond: number };
+  /** Only the withdrawal action may opt in; its domain repeats this check under lock. */
+  suspendedAccess?: "reviewed_withdrawal";
 }
 
 function bindAction<S extends z.ZodType, R>(
@@ -41,7 +45,14 @@ function bindAction<S extends z.ZodType, R>(
     try {
       const user = await deps.getSessionUser();
       if (!user) throw new DomainError("UNAUTHENTICATED");
-      if (user.status !== "active") throw new DomainError("SUSPENDED");
+      if (
+        user.status !== "active" &&
+        !(
+          opts.suspendedAccess === "reviewed_withdrawal" &&
+          canReceivePayouts({ ...user, suspension: user.suspension })
+        )
+      )
+        throw new DomainError("SUSPENDED");
       if (
         opts.rateLimit &&
         !(await deps.consumeRateLimit(user.id, opts.rateLimit))

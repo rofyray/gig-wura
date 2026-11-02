@@ -12,6 +12,7 @@ import {
   disputes,
   conversations,
   messages,
+  users,
 } from "@gigwura/db";
 import {
   paymentFixture,
@@ -166,6 +167,77 @@ it("checks authoritative money amount before release and commits queue task with
               .select()
               .from(auditLogs)
               .where(eq(auditLogs.targetId, payout!.id)),
+          ).toHaveLength(1);
+        },
+        "finance",
+      );
+    } finally {
+      configurePaymentDependencies(original);
+    }
+  }));
+it("audits suspended payout review without requiring a queued payout and rolls back permission with audit", () =>
+  rolledBack(db, async (tx) => {
+    const f = await paymentFixture(tx);
+    await tx
+      .update(users)
+      .set({
+        status: "suspended",
+        suspension: { reason_code: "off_platform_payment" },
+      })
+      .where(eq(users.id, f.freelancerId));
+    const original = paymentDependencies();
+    configurePaymentDependencies({
+      ...original,
+      requireAdminScope: (id, _scope, actionTx) =>
+        requireAdminScope(id, "finance", actionTx),
+    });
+    try {
+      await asAdmin(
+        f.otherId,
+        async () => {
+          expect(
+            (await createAdminPayments(tx).holds(f.otherId)).some(
+              (row) => row.id === f.freelancerId && row.count === 0,
+            ),
+          ).toBe(true);
+          const input = {
+            id: f.freelancerId,
+            operation: "releaseUser",
+            reason: "Earned funds reviewed for withdrawal",
+            confirmation: "",
+          };
+          const failure = new Error("Review rollback");
+          await expect(
+            tx.transaction(async (nested) => {
+              await createAdminPayments(nested).change(f.otherId, input);
+              throw failure;
+            }),
+          ).rejects.toBe(failure);
+          expect(
+            (
+              await tx.select().from(users).where(eq(users.id, f.freelancerId))
+            )[0]?.suspension,
+          ).not.toHaveProperty("payouts_released");
+          expect(
+            await tx
+              .select()
+              .from(auditLogs)
+              .where(eq(auditLogs.targetId, f.freelancerId)),
+          ).toHaveLength(0);
+          await createAdminPayments(tx).change(f.otherId, input);
+          expect(
+            (
+              await tx.select().from(users).where(eq(users.id, f.freelancerId))
+            )[0],
+          ).toMatchObject({
+            status: "suspended",
+            suspension: { payouts_released: true },
+          });
+          expect(
+            await tx
+              .select()
+              .from(auditLogs)
+              .where(eq(auditLogs.targetId, f.freelancerId)),
           ).toHaveLength(1);
         },
         "finance",

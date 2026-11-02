@@ -6,6 +6,7 @@ import {
   payouts,
   payoutMethods,
   users,
+  ledgerAccounts,
   refunds,
   type Database,
   type Transaction,
@@ -17,6 +18,7 @@ import {
   releaseHeldPayoutInTx,
   releaseUserPayouts,
 } from "../payouts/index";
+import { canReceivePayouts } from "../payouts/eligibility";
 import { reconcilePayments } from "../securepay/reconcile";
 import { adminAction } from "./action";
 import { requireAdmin } from "./context";
@@ -84,13 +86,22 @@ export function createAdminPayments(
         .select({
           id: users.id,
           displayName: users.displayName,
-          count: sql<number>`count(*)::int`,
-          amount: sql<number>`sum(${payouts.amountPesewas})::bigint`,
+          count: sql<number>`count(${payouts.id})::int`,
+          amount: sql<number>`greatest(coalesce(sum(${payouts.amountPesewas}),0),coalesce(${ledgerAccounts.balancePesewas},0))::bigint`,
         })
-        .from(payouts)
-        .innerJoin(users, eq(users.id, payouts.userId))
-        .where(eq(payouts.status, "on_hold"))
-        .groupBy(users.id, users.displayName)
+        .from(users)
+        .leftJoin(
+          payouts,
+          and(eq(users.id, payouts.userId), eq(payouts.status, "on_hold")),
+        )
+        .leftJoin(
+          ledgerAccounts,
+          sql`${ledgerAccounts.id}='wallet:'||${users.id}::text||':available'`,
+        )
+        .where(
+          sql`${users.status}<>'deleted' and (${payouts.id} is not null or (${users.status}='suspended' and coalesce(${users.suspension}->>'payouts_released','false')<>'true'))`,
+        )
+        .groupBy(users.id, users.displayName, ledgerAccounts.balancePesewas)
         .orderBy(users.displayName)
         .limit(100);
     },
@@ -109,11 +120,16 @@ export function createAdminPayments(
         }
         // Match the domain's lock order: owner, then payout. Confirm the locked sum before mutation.
         const [owner] = await tx
-          .select({ status: users.status })
+          .select({ status: users.status, suspension: users.suspension })
           .from(users)
           .where(eq(users.id, ownerId))
           .for("update");
-        if (owner?.status !== "active") throw new DomainError("FORBIDDEN");
+        if (
+          !owner ||
+          owner.status === "deleted" ||
+          (input.operation !== "releaseUser" && !canReceivePayouts(owner))
+        )
+          throw new DomainError("FORBIDDEN");
         const locked = await tx
           .select({
             id: payouts.id,
@@ -128,8 +144,19 @@ export function createAdminPayments(
           )
           .orderBy(payouts.id)
           .for("update");
-        if (!locked.length) throw new DomainError("ILLEGAL_TRANSITION");
-        const amount = locked.reduce((total, row) => total + row.amount, 0);
+        if (!locked.length && input.operation !== "releaseUser")
+          throw new DomainError("ILLEGAL_TRANSITION");
+        const [wallet] =
+          input.operation === "releaseUser"
+            ? await tx
+                .select({ amount: ledgerAccounts.balancePesewas })
+                .from(ledgerAccounts)
+                .where(eq(ledgerAccounts.id, `wallet:${ownerId}:available`))
+            : [];
+        const amount = Math.max(
+          wallet?.amount ?? 0,
+          locked.reduce((total, row) => total + row.amount, 0),
+        );
         assertMoneyConfirmation(amount, input.confirmation);
         let result;
         if (input.operation === "releaseUser") {
@@ -155,7 +182,7 @@ export function createAdminPayments(
               table: input.operation === "releaseUser" ? "users" : "payouts",
               id: input.id,
             },
-            before: { payouts: locked },
+            before: { payouts: locked, suspension: owner.suspension },
             after: { status: result.status, amountPesewas: amount },
           },
         };
