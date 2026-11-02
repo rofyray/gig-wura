@@ -1,13 +1,17 @@
 import "server-only";
 import { and, eq, lte, sql } from "drizzle-orm";
 import { getDatabase, type Database, type Transaction } from "@gigwura/db";
-import { scheduledTasks } from "@gigwura/db";
+import { scheduledTasks, safetyEvents } from "@gigwura/db";
 import type { TaskType } from "@gigwura/shared/enums";
 import { clock, type Clock } from "../clock";
 import { createLogger } from "../log";
 
 export type Task = typeof scheduledTasks.$inferSelect;
-export type TaskHandler = (task: Task, tx: Transaction) => Promise<void>;
+export type TaskCompletion = void | { afterCommit: () => Promise<void> };
+export type TaskHandler = (
+  task: Task,
+  tx: Transaction,
+) => Promise<TaskCompletion>;
 const handlers = new Map<TaskType, TaskHandler>();
 const referenceTables: Record<TaskType, string> = {
   run_refund: "refunds",
@@ -15,7 +19,7 @@ const referenceTables: Record<TaskType, string> = {
   auto_approve: "milestones",
   remind_approval: "milestones",
   clear_funds: "clearing_items",
-  run_payout: "users",
+  run_payout: "payouts",
   verify_payout: "payouts",
   open_cycle: "contracts",
   remind_funding: "milestones",
@@ -31,8 +35,8 @@ const referenceTables: Record<TaskType, string> = {
   prune: "system",
   kyc_retry_poll: "kyc_verifications",
   expire_credentials: "credentials",
-  data_export: "users",
-  account_purge: "users",
+  data_export: "data_rights_requests",
+  account_purge: "data_rights_requests",
   run_payout_retry_same_ref: "payouts",
   noop: "system",
 };
@@ -134,6 +138,7 @@ export async function runDueTasks(
     count < limit && performance.now() - started < budgetMs;
     count++
   ) {
+    let afterCommit: (() => Promise<void>) | undefined;
     const outcome = await db.transaction(async (tx) => {
       const [task] = await tx
         .select()
@@ -156,9 +161,10 @@ export async function runDueTasks(
       try {
         const handler = registry.get(task.type);
         if (!handler) throw new Error("Task handler not registered");
-        await tx.transaction((savepoint) =>
+        const completion = await tx.transaction((savepoint) =>
           handler({ ...task, attempts: attempt, status: "running" }, savepoint),
         );
+        afterCommit = completion?.afterCommit;
         await tx
           .update(scheduledTasks)
           .set({
@@ -188,11 +194,32 @@ export async function runDueTasks(
                 : new Date(time.now().getTime() + delay),
           })
           .where(eq(scheduledTasks.id, task.id));
+        if (delay === undefined)
+          await tx
+            .insert(safetyEvents)
+            .values({
+              type: "payment_anomaly",
+              refs: { taskId: task.id },
+              detail: {
+                reason: "scheduler_terminal_failure",
+                taskType: task.type,
+              },
+            });
         return delay === undefined ? ("failed" as const) : ("retried" as const);
       }
     });
     if (!outcome) break;
     result[outcome]++;
+    if (afterCommit) {
+      try {
+        await afterCommit();
+      } catch (error) {
+        createLogger("task-after-commit")("task.after_commit_failed", {
+          error,
+        });
+        // Handler must commit its recovery job before returning this callback.
+      }
+    }
   }
   return result;
 }

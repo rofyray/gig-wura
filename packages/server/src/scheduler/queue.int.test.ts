@@ -120,3 +120,35 @@ it("rolls back handler writes and retries four times before terminal failure", a
     } else expect(row?.status).toBe("failed");
   }
 });
+
+it("runs external callbacks only after committed state and preserves a recovery task", async () => {
+  const ref = reference(),
+    recovery = reference();
+  await db.transaction((tx) => enqueueTask(tx, "noop", ref, now));
+  let observed = false;
+  const handler: TaskHandler = async (_task, tx) => {
+    await enqueueTask(tx, "noop", recovery, new Date("2099-01-01"));
+    return {
+      afterCommit: async () => {
+        const rows = await db
+          .select()
+          .from(scheduledTasks)
+          .where(eq(scheduledTasks.refId, ref));
+        expect(rows[0]?.status).toBe("done");
+        expect(
+          await db
+            .select()
+            .from(scheduledTasks)
+            .where(eq(scheduledTasks.refId, recovery)),
+        ).toHaveLength(1);
+        observed = true;
+      },
+    };
+  };
+  await runDueTasks({
+    db,
+    clock: { now: () => now },
+    handlers: new Map([["noop", handler]]),
+  });
+  expect(observed).toBe(true);
+});

@@ -33,6 +33,31 @@ describe("local webhook simulation", () => {
     });
   });
 
+  it("requires the durable provider refund ID so callbacks address the actual refund", () => {
+    expect(() =>
+      parseWebhookArgs(["refund.processed", "--ref", "gw-ms-test"]),
+    ).toThrow("--provider-id");
+    const refund = parseWebhookArgs([
+      "refund.processed",
+      "--ref",
+      "gw-ms-test",
+      "--provider-id",
+      "12345",
+    ]);
+    expect(JSON.parse(signedWebhook(refund, secret).body)).toMatchObject({
+      data: { id: 12345, status: "processed" },
+    });
+    expect(() =>
+      parseWebhookArgs([
+        "refund.processed",
+        "--ref",
+        "gw-ms-test",
+        "--provider-id",
+        "0",
+      ]),
+    ).toThrow("positive integer");
+  });
+
   it("replays identical bytes and signature for --dup", async () => {
     const request = vi
       .fn<typeof fetch>()
