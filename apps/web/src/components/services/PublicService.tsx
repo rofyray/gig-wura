@@ -115,7 +115,7 @@ export function PublicService({
     if (order) await payment.start(order.milestoneId);
   }
   function selectTier(key: string) {
-    if (paying) return;
+    if (purchaseBlocked) return;
     setTierKey(key);
     setCheckout(false);
     setOrder(null);
@@ -141,6 +141,16 @@ export function PublicService({
     ["initializing", "in_popup", "confirming", "still_confirming"].includes(
       payment.state,
     );
+  const purchaseBlocked =
+    paying || payment.state === "review" || payment.state === "funded";
+  const reviewStatus = payment.state === "review" && (
+    <div role="status" data-payment-state="review">
+      <p>{t("securepay.refunded")}</p>
+      <a className="gw-service-link" href="/wallet">
+        {t("payments.title")}
+      </a>
+    </div>
+  );
   const mediaUrl = (path: string) =>
     createClient().storage.from("service-media").getPublicUrl(path).data
       .publicUrl;
@@ -157,7 +167,7 @@ export function PublicService({
         <div className="gw-service-actions">
           <Button
             tone="money"
-            isDisabled={paying}
+            isDisabled={purchaseBlocked}
             onPress={() => {
               if (!signedIn) signIn();
               else void prepare();
@@ -327,12 +337,17 @@ export function PublicService({
               })}
             </p>
             <p>{t("securepay.momoPinWarning")}</p>
-            <Button tone="money" isDisabled={paying} onPress={() => void pay()}>
+            <Button
+              tone="money"
+              isDisabled={purchaseBlocked}
+              onPress={() => void pay()}
+            >
               {t("services.checkout.pay", {
                 amount: formatGHS(total.totalCharged),
               })}
             </Button>
             <p>{t("services.checkout.methods")}</p>
+            {reviewStatus}
           </Sheet>
         )}
         {[
@@ -352,6 +367,7 @@ export function PublicService({
             </p>
           </section>
         )}
+        {!checkout && reviewStatus}
         {payment.state === "failed" && (
           <p role="alert">{t("securepay.failed.title")}</p>
         )}
