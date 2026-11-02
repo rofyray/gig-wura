@@ -545,6 +545,27 @@
         "missing": "Finish these first: {items}",
         "submit": "Submit for review"
       }
+    },
+    "extra": {
+      "handleAvailable": "This profile link is available.",
+      "languageLevel": "Language level",
+      "marketRates": "Set your prices in Ghana cedis.",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "credentialExpired": "This credential has expired. Submit your renewed membership.",
+      "simulateCapture": "Complete test verification",
+      "returnDate": "Return date",
+      "role": "Role",
+      "organisation": "Organisation",
+      "startDate": "Start date",
+      "endDate": "End date (optional)",
+      "institution": "School or institution",
+      "qualification": "Qualification",
+      "issuer": "Issued by",
+      "exportRequested": "Your download is being prepared. We’ll email you when it is ready.",
+      "signOutAll": "Sign out on every device",
+      "inviteToJob": "Invite to a job",
+      "emailConfirmation": "Check your email and follow the link to confirm your account."
     }
   },
   "profile": {
@@ -1651,7 +1672,36 @@
       "confirm": "Type DELETE to confirm",
       "blocked": "Finish your active contracts and withdraw your balance first."
     },
-    "saved": "Settings saved"
+    "saved": "Settings saved",
+    "notificationTypes": {
+      "application_decided": "Profile review",
+      "verification_result": "Identity verification",
+      "proposal_received": "New proposals",
+      "proposal_status": "Proposal updates",
+      "offer_received": "New offers",
+      "offer_status": "Offer updates",
+      "contract_started": "New contracts",
+      "requirements_needed": "Project details needed",
+      "milestone_awaiting_funding": "Payments due",
+      "milestone_funded": "Payments received",
+      "delivery_submitted": "Work delivered",
+      "revision_requested": "Revision requests",
+      "auto_approve_reminder": "Approval reminders",
+      "milestone_released": "Payments released",
+      "funds_available": "Funds available",
+      "payout_sent": "Payouts sent",
+      "payout_failed": "Failed payouts",
+      "cycle_opened": "Monthly work",
+      "request_received": "New requests",
+      "request_status": "Request updates",
+      "dispute_update": "Dispute updates",
+      "review_received": "New reviews",
+      "message_received": "New messages",
+      "concierge_shortlist": "Recommended freelancers",
+      "account_status": "Account updates",
+      "credential_result": "Credential checks",
+      "credential_expiring": "Credential expiry"
+    }
   },
   "errors": {
     "generic": "Something went wrong on our side. Try again in a moment.",
@@ -1746,7 +1796,8 @@
     "dataExport": "Your GigWura data is ready",
     "footer": "n/a",
     "action": "Open GigWura",
-    "preferences": "Manage email preferences"
+    "preferences": "Manage email preferences",
+    "updateAvailable": "Open GigWura to see this update."
   },
   "sms": {
     "otp": "Your GigWura code is {code}. It expires in 5 minutes. Never share it. GigWura will never call to ask for it.",
@@ -2430,6 +2481,17 @@
         "title": "Team reporting support",
         "body": "I can collect agreed team updates and prepare a regular progress report. We will set the reporting schedule and how gaps are followed up."
       }
+    }
+  },
+  "badges": {
+    "explanations": {
+      "verified_id": "Ghana Card details and live selfie checked.",
+      "icag_member": "ICAG membership checked.",
+      "icag_practising": "ICAG practising licence checked.",
+      "acca": "ACCA membership checked.",
+      "cima": "CIMA membership checked.",
+      "citg": "CITG membership checked.",
+      "cimg": "CIMG membership checked."
     }
   }
 }
