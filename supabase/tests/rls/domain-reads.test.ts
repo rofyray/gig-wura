@@ -23,7 +23,13 @@ async function read(table: string, identity: typeof admin) {
   const row = rows.get(table)!;
   return identity
     .from(table)
-    .select(table === "jobs" ? "id,title,status" : "*")
+    .select(
+      table === "concierge_requests"
+        ? "id,client_id,status"
+        : table === "jobs"
+          ? "id,title,status"
+          : "*",
+    )
     .eq(row.column, row.id);
 }
 beforeAll(async () => {
