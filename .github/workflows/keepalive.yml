@@ -1,0 +1,34 @@
+name: Staging keepalive
+
+on:
+  schedule:
+    - cron: "41 6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: staging-keepalive
+  cancel-in-progress: false
+
+jobs:
+  keepalive:
+    if: vars.ENABLE_STAGING_KEEPALIVE == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    environment: staging
+    env:
+      SUPABASE_URL: ${{ vars.STAGING_SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+    steps:
+      - name: Read public taxonomy
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_URL" && test -n "$SUPABASE_ANON_KEY"
+          [[ "$SUPABASE_URL" == https://* ]]
+          curl --fail --silent --show-error --max-time 30 \
+            --header "apikey: $SUPABASE_ANON_KEY" \
+            --header "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            --output /dev/null \
+            "${SUPABASE_URL%/}/rest/v1/categories?select=id&limit=1"
