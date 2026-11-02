@@ -1786,7 +1786,10 @@
       "concierge_shortlist": "Recommended freelancers",
       "account_status": "Account updates",
       "credential_result": "Credential checks",
-      "credential_expiring": "Credential expiry"
+      "credential_expiring": "Credential expiry",
+      "job_invited": "Job invitations",
+      "job_stale_nudge": "Job reminders",
+      "job_status": "Job updates"
     }
   },
   "errors": {

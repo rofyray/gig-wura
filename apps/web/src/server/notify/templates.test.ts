@@ -223,3 +223,9 @@ it("includes a translated proposal decline reason without exposing internal reas
     canonicalParams("proposal_status", { status: "shortlisted" }).reason,
   ).toBe("");
 });
+
+it.each(notif_type)("has a settings label for notification %s", (type) => {
+  const label = t(`settings.notificationTypes.${type}`);
+  expect(label).toBeTruthy();
+  expect(label).not.toContain("settings.notificationTypes.");
+});
