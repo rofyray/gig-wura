@@ -64,10 +64,10 @@ export const clientProfiles = pgTable(
       .references((): AnyPgColumn => users.id, { onDelete: "restrict" }),
     name: text("name"),
     businessName: text("business_name"),
-    entityType: enums.entityType("entity_type").notNull(),
+    entityType: enums.entityType("entity_type"),
     industry: text("industry"),
     teamSize: text("team_size"),
-    region: enums.ghanaRegion("region").notNull(),
+    region: enums.ghanaRegion("region"),
     city: text("city"),
     links: jsonb("links"),
     verifiedPhone: boolean("verified_phone").notNull().default(false),
@@ -197,6 +197,8 @@ export const payoutMethods = pgTable(
     accountNumberHash: text("account_number_hash").notNull(),
     accountName: text("account_name").notNull(),
     recipientCode: text("recipient_code").notNull(),
+    heldForReview: boolean("held_for_review").notNull().default(false),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
     isDefault: boolean("is_default").notNull().default(false),
     verifiedAt: timestamp("verified_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -204,10 +206,9 @@ export const payoutMethods = pgTable(
       .defaultNow(),
   },
   (t) => [
-    unique("payout_methods_type_account_number_hash_key").on(
-      t.type,
-      t.accountNumberHash,
-    ),
+    uniqueIndex("payout_methods_active_owner_account_key")
+      .on(t.userId, t.type, t.accountNumberHash)
+      .where(sql`${t.deletedAt} is null`),
   ],
 ).enableRLS();
 

@@ -10,6 +10,7 @@ export type Task = typeof scheduledTasks.$inferSelect;
 export type TaskHandler = (task: Task, tx: Transaction) => Promise<void>;
 const handlers = new Map<TaskType, TaskHandler>();
 const referenceTables: Record<TaskType, string> = {
+  run_refund: "refunds",
   verify_payment: "payments",
   auto_approve: "milestones",
   remind_approval: "milestones",
