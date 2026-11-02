@@ -235,6 +235,13 @@ describe("runtime-role user services", () => {
   it("refreshes availability snapshots and resets expired away dates", () =>
     rolledBack(async (tx) => {
       const service = await complete(tx);
+      const serviceId = randomUUID();
+      await tx.execute(
+        sql`update public.freelancer_profiles set stats='{"rating_avg":4.8,"rating_count":12,"response_time_mins":45}'::jsonb where user_id=${uid}::uuid`,
+      );
+      await tx.execute(
+        sql`insert into public.services(id,freelancer_id,status,title,category_id,subcategory_id,gallery,tiers) values(${serviceId}::uuid,${uid}::uuid,'published','Public bookkeeping service','accounting-finance','bookkeeping','[{"path":"fixture/media.webp"}]','[{"key":"basic","name":"Basic","summary":"A scoped package","price_pesewas":5000,"delivery_days":7,"revisions":1,"features":["A report"]}]')`,
+      );
       await service.setAvailability(uid, {
         status: "away",
         returnDate: "2026-01-01",
@@ -251,6 +258,18 @@ describe("runtime-role user services", () => {
             .where(eq(freelancerProfiles.userId, uid))
         )[0]?.availability,
       ).toEqual({ status: "available" });
+      const [listing] = await tx.execute<{
+        freelancer_snapshot: Record<string, unknown>;
+      }>(
+        sql`select freelancer_snapshot from public.services where id=${serviceId}::uuid`,
+      );
+      expect(listing?.freelancer_snapshot).toMatchObject({
+        availability: { status: "available" },
+        languages: valid.languages,
+        rating: 4.8,
+        rating_count: 12,
+        response_time_mins: 45,
+      });
     }));
   it("binds step-up to the current user, session and purpose and consumes once", () =>
     rolledBack(async (tx) => {

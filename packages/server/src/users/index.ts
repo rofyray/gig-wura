@@ -586,10 +586,10 @@ export async function setProfilePublication(
     .where(eq(freelancerProfiles.userId, userId));
   await refreshProfileSnapshots(tx, userId);
 }
-/** Keeps the existing public listing projection current; P4 may extend its ranking fields. */
+/** Keeps public service identity, availability and ranking fields current. */
 export async function refreshProfileSnapshots(tx: Transaction, userId: string) {
   await tx.execute(
-    sql`update public.services s set freelancer_snapshot=jsonb_build_object('handle',f.handle,'display_name',u.display_name,'avatar_path',u.avatar_path,'badges',f.badges,'availability',f.availability,'region',f.region) from public.freelancer_profiles f join public.users u on u.id=f.user_id where s.freelancer_id=f.user_id and f.user_id=${userId}::uuid`,
+    sql`update public.services s set freelancer_snapshot=jsonb_build_object('handle',f.handle,'display_name',u.display_name,'avatar_path',u.avatar_path,'badges',f.badges,'availability',f.availability,'region',f.region,'languages',f.languages,'rating',coalesce(f.stats->'rating_avg',f.stats->'rating','0'::jsonb),'rating_count',coalesce(f.stats->'rating_count','0'::jsonb),'response_time_mins',f.stats->'response_time_mins') from public.freelancer_profiles f join public.users u on u.id=f.user_id where s.freelancer_id=f.user_id and f.user_id=${userId}::uuid`,
   );
 }
 export async function resetExpiredAvailability(

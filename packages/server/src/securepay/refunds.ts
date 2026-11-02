@@ -32,7 +32,7 @@ import { clock } from "../clock";
 import { activity, heldAmount, lockMilestone, paymentAlert } from "./records";
 export type RefundReason = {
   code: string;
-  requestedBy: string;
+  requestedBy: string | null;
   requestId: string;
   refundProcessingFee?: boolean;
 };

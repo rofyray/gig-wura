@@ -2663,7 +2663,7 @@ export type Database = {
           payment_id: string;
           paystack_refund_id: string | null;
           reason: string;
-          requested_by: string;
+          requested_by: string | null;
           status: Database["public"]["Enums"]["refund_status"];
           updated_at: string;
         };
@@ -2675,7 +2675,7 @@ export type Database = {
           payment_id: string;
           paystack_refund_id?: string | null;
           reason: string;
-          requested_by: string;
+          requested_by?: string | null;
           status?: Database["public"]["Enums"]["refund_status"];
           updated_at?: string;
         };
@@ -2687,7 +2687,7 @@ export type Database = {
           payment_id?: string;
           paystack_refund_id?: string | null;
           reason?: string;
-          requested_by?: string;
+          requested_by?: string | null;
           status?: Database["public"]["Enums"]["refund_status"];
           updated_at?: string;
         };

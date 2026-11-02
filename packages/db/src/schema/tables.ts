@@ -1029,9 +1029,9 @@ export const refunds = pgTable(
     reason: text("reason").notNull(),
     paystackRefundId: text("paystack_refund_id"),
     status: enums.refundStatus("status").notNull().default("queued"),
-    requestedBy: uuid("requested_by")
-      .notNull()
-      .references((): AnyPgColumn => users.id, { onDelete: "restrict" }),
+    requestedBy: uuid("requested_by").references((): AnyPgColumn => users.id, {
+      onDelete: "restrict",
+    }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

@@ -16,6 +16,44 @@ if (!["localhost", "127.0.0.1"].includes(new URL(url).hostname))
   throw new Error("Local database required");
 const { db, close } = createDatabase(url);
 afterAll(close);
+it("records a system expiry refund with no user actor and deduplicates its retry", () =>
+  rolledBack(db, async (tx) => {
+    const f = await paymentFixture(tx);
+    const init = await startFundingInTx(
+      tx,
+      f.clientId,
+      f.milestone.id,
+      providerFixture(),
+    );
+    const [payment] = await tx
+      .select()
+      .from(payments)
+      .where(eq(payments.reference, init.reference));
+    await applyVerifiedCharge(tx, init.reference, chargeFor(payment!));
+    const reason = {
+      code: "requirements_expired",
+      requestedBy: null,
+      requestId: `requirements:${f.contract.id}`,
+    };
+    const result = await refundMilestone(
+      tx,
+      f.milestone.id,
+      "remaining",
+      reason,
+    );
+    expect(
+      await refundMilestone(tx, f.milestone.id, "remaining", reason),
+    ).toEqual(result);
+    const rows = await tx
+      .select()
+      .from(refunds)
+      .where(eq(refunds.milestoneId, f.milestone.id));
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      requestedBy: null,
+      reason: "requirements_expired",
+    });
+  }));
 async function prepared(tx: Parameters<Parameters<typeof rolledBack>[1]>[0]) {
   const f = await paymentFixture(tx),
     init = await startFundingInTx(
