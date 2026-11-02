@@ -204,6 +204,10 @@ it("keeps every SQL enum in parity with shared types", async () => {
     { name: string; values: string[] }[]
   >`select typname as name,array_agg(enumlabel order by enumsortorder)::text[] as values from pg_enum join pg_type on pg_type.oid=enumtypid join pg_namespace n on n.oid=typnamespace where n.nspname='public' group by typname`;
   for (const row of rows)
-    expect(row.values, row.name).toEqual(enums[row.name as keyof typeof enums]);
+    // Additive PostgreSQL enum migrations append labels; domain types use string
+    // membership, never PostgreSQL enum ordering. Compare the complete value sets.
+    expect([...row.values].sort(), row.name).toEqual(
+      [...enums[row.name as keyof typeof enums]].sort(),
+    );
   expect(rows.length).toBe(Object.keys(enums).length - 2);
 });

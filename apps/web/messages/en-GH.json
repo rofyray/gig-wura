@@ -1081,8 +1081,8 @@
       "clear": "Clear all",
       "category": "Category",
       "price": "Price",
-      "priceMin": "Min",
-      "priceMax": "Max",
+      "priceMin": "Minimum price (GH₵)",
+      "priceMax": "Maximum price (GH₵)",
       "delivery": {
         "3": "Up to 3 days",
         "7": "Up to 7 days",

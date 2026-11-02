@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { getPostAuthRedirect } from "@gigwura/server/users/index";
 import { createClient } from "../../../lib/supabase/server";
 import { syncVerifiedContact } from "../../../server/auth/session";
@@ -18,7 +19,9 @@ export async function GET(request: Request) {
         destination.pathname =
           url.searchParams.get("next") === "reset"
             ? "/reset-password/confirm"
-            : await getPostAuthRedirect(data.user.id);
+            : (await cookies()).has("gw-auth-next")
+              ? "/onboarding/continue"
+              : await getPostAuthRedirect(data.user.id);
         destination.search = "";
       }
     } catch {

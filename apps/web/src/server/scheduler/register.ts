@@ -8,6 +8,7 @@ import {
   type TaskHandler,
 } from "@gigwura/server/scheduler/queue";
 import { dataRights } from "../users/dataRights";
+import { serviceRequirementsDeadline } from "@gigwura/server/services/requirements";
 
 const exportData: TaskHandler = (task, tx) =>
   dataRights().runExport(tx, task.refId);
@@ -19,6 +20,7 @@ async function dailyMaintenance(tx: Transaction) {
 }
 export function registerApplicationTasks() {
   registerKycTaskHandlers();
+  registerTaskHandler("requirements_deadline", serviceRequirementsDeadline);
   registerTaskHandler("data_export", exportData);
   registerTaskHandler("account_purge", purgeAccount);
   registerDailyMaintenance(dailyMaintenance);

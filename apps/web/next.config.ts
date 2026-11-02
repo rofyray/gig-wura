@@ -38,6 +38,16 @@ const config: NextConfig = {
         ],
       },
       {
+        source: "/onboarding/verify",
+        headers: [
+          {
+            key: "Permissions-Policy",
+            value:
+              'camera=(self "https://cdn.usesmileid.com"), microphone=(), geolocation=()',
+          },
+        ],
+      },
+      {
         source: "/api/data-export/:path*",
         headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
       },

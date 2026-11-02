@@ -2,6 +2,23 @@ import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import postgres from "postgres";
 import { test, expect } from "./fixtures/auth";
 
+test("delegates camera access to Smile only on the verification route", async ({
+  context,
+  asUser,
+}) => {
+  await asUser("adjoa");
+  const capture = await context.request.get("/onboarding/verify", {
+    maxRedirects: 0,
+  });
+  expect(capture.headers()["permissions-policy"]).toBe(
+    'camera=(self "https://cdn.usesmileid.com"), microphone=(), geolocation=()',
+  );
+  const home = await context.request.get("/");
+  expect(home.headers()["permissions-policy"]).toBe(
+    "camera=(self), microphone=(), geolocation=()",
+  );
+});
+
 test("private exports require the active owner and can be downloaded only once", async ({
   context,
   asUser,

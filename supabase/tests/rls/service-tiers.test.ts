@@ -195,3 +195,38 @@ it("keeps service drafts private and prevents owners from editing published list
     ).data,
   ).toEqual([{ id }]);
 });
+
+it("exposes public service fields without disclosing moderation through REST", async () => {
+  const moderation = { note: "Private review evidence", reviewedBy: owner.id };
+  const inserted = await admin
+    .from("services")
+    .insert({ ...draft(), status: "published", moderation })
+    .select("id")
+    .single<{ id: string }>();
+  expect(inserted.error).toBeNull();
+  const id = inserted.data!.id;
+  for (const client of [anonymous, owner.client]) {
+    const safe = await client
+      .from("services")
+      .select("id,title,tiers,min_price_pesewas")
+      .eq("id", id)
+      .single();
+    expect(safe.error).toBeNull();
+    expect(safe.data?.id).toBe(id);
+    for (const projection of ["*", "moderation", "id,moderation"]) {
+      const restricted = await client
+        .from("services")
+        .select(projection)
+        .eq("id", id);
+      expect(restricted.error?.code).toBe("42501");
+      expect(restricted.data).toBeNull();
+    }
+  }
+  const privateRead = await admin
+    .from("services")
+    .select("moderation")
+    .eq("id", id)
+    .single();
+  expect(privateRead.error).toBeNull();
+  expect(privateRead.data?.moderation).toEqual(moderation);
+});
