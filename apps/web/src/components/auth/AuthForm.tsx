@@ -8,6 +8,7 @@ import { Button, Input } from "@/ui/primitives";
 
 import { useAction, type Result } from "./useAction";
 import { Turnstile } from "./Turnstile";
+import { useTurnstileChallenge } from "./useTurnstileChallenge";
 export function AuthForm({
   signup = false,
   returnTo = null,
@@ -31,7 +32,7 @@ export function AuthForm({
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [captchaToken, setCaptchaToken] = useState("");
+  const captcha = useTurnstileChallenge();
   const [sent, setSent] = useState(false);
   const { pending, error, run } = useAction();
   return (
@@ -42,6 +43,8 @@ export function AuthForm({
         className="gw-flow-card gw-flow-stack"
         onSubmit={(e) => {
           e.preventDefault();
+          if (pending || captcha.waiting) return;
+          const captchaToken = captcha.consume();
           if (method === "phone")
             run(
               () =>
@@ -130,14 +133,14 @@ export function AuthForm({
             )}
           </>
         )}
-        <Turnstile onToken={setCaptchaToken} />
+        <Turnstile key={captcha.generation} onToken={captcha.onToken} />
         {error && (
           <p role="alert" className="gw-flow-error">
             {t(error)}
           </p>
         )}
         {sent && <p role="status">{t("onboarding.extra.emailConfirmation")}</p>}
-        <Button type="submit" isPending={pending}>
+        <Button type="submit" isPending={pending} isDisabled={captcha.waiting}>
           {t(
             method === "phone"
               ? "auth.signUp.withPhone"

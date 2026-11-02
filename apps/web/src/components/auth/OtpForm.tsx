@@ -8,6 +8,7 @@ import { Button, OtpInput } from "@/ui/primitives";
 
 import { useAction } from "./useAction";
 import { Turnstile } from "./Turnstile";
+import { useTurnstileChallenge } from "./useTurnstileChallenge";
 type Challenge = {
   phone: string;
   signup: boolean;
@@ -20,8 +21,8 @@ export function OtpForm() {
     router = useRouter();
   const [challenge, setChallenge] = useState<Challenge | null>(null),
     [code, setCode] = useState(""),
-    [now, setNow] = useState(() => Date.now()),
-    [captchaToken, setCaptchaToken] = useState("");
+    [now, setNow] = useState(() => Date.now());
+  const captcha = useTurnstileChallenge();
   const { pending, error, run } = useAction();
   useEffect(() => {
     try {
@@ -77,7 +78,7 @@ export function OtpForm() {
               onChange={setCode}
               isRequired
             />
-            <Turnstile onToken={setCaptchaToken} />
+            <Turnstile key={captcha.generation} onToken={captcha.onToken} />
             {error && (
               <p role="alert" className="gw-flow-error">
                 {t(error)}
@@ -88,8 +89,14 @@ export function OtpForm() {
             </Button>
             <Button
               tone="outline"
-              isDisabled={pending || remaining > 0 || challenge.requests >= 3}
-              onPress={() =>
+              isDisabled={
+                pending ||
+                captcha.waiting ||
+                remaining > 0 ||
+                challenge.requests >= 3
+              }
+              onPress={() => {
+                const captchaToken = captcha.consume();
                 run(
                   () =>
                     requestPhoneOtp({
@@ -106,8 +113,8 @@ export function OtpForm() {
                     setChallenge(next);
                     sessionStorage.setItem("gw-otp", JSON.stringify(next));
                   },
-                )
-              }
+                );
+              }}
             >
               {remaining
                 ? t("auth.otp.resendIn", { seconds: remaining })

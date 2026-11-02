@@ -16,6 +16,7 @@ import {
 import { useAction } from "@/components/auth/useAction";
 import { useStepUp } from "@/components/auth/useStepUp";
 import { Turnstile } from "@/components/auth/Turnstile";
+import { useTurnstileChallenge } from "@/components/auth/useTurnstileChallenge";
 import type { OnboardingData } from "@/components/onboarding/load";
 import { notif_type } from "@gigwura/shared/enums";
 export function Settings({
@@ -44,8 +45,8 @@ export function Settings({
     [phonePending, setPhonePending] = useState(false),
     [deleting, setDeleting] = useState(false),
     [confirmation, setConfirmation] = useState(""),
-    [message, setMessage] = useState(""),
-    [captchaToken, setCaptchaToken] = useState("");
+    [message, setMessage] = useState("");
+  const captcha = useTurnstileChallenge();
   const prior = user.notificationPrefs as {
     email?: Record<string, boolean>;
     sms?: { money_events?: boolean };
@@ -100,11 +101,11 @@ export function Settings({
           value={phone}
           onChange={setPhone}
         />
-        <Turnstile onToken={setCaptchaToken} />
+        <Turnstile key={captcha.generation} onToken={captcha.onToken} />
         <Button
           tone="outline"
-          isDisabled={pending || stepUp.state !== "idle"}
-          onPress={() => void stepUp.request(captchaToken || undefined)}
+          isDisabled={pending || captcha.waiting || stepUp.state !== "idle"}
+          onPress={() => void stepUp.request(captcha.consume())}
         >
           {t("common.action.edit")}
         </Button>

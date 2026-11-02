@@ -3,16 +3,7 @@ import { useNonce } from "@/components/auth/Nonce";
 import { useEffect, useState } from "react";
 export const SMILE_SCRIPT =
   "https://cdn.usesmileid.com/inline/v12/js/script.min.js";
-export interface SmileConfig {
-  token: string;
-  product: "biometric_kyc";
-  environment: "live" | "sandbox";
-  callback_url: string;
-  partner_details: { name: string; policy_url: string; theme_color: string };
-  onSuccess: (result: { job_id?: string }) => void;
-  onClose: () => void;
-  onError: (error: unknown) => void;
-}
+import type { SmileConfig } from "./smileContract";
 declare global {
   interface Window {
     SmileIdentity?: (config: SmileConfig) => void;

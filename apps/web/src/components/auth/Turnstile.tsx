@@ -27,13 +27,20 @@ export function Turnstile({ onToken }: { onToken: (token: string) => void }) {
   const key = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
   useEffect(() => {
     if (!key || !ready || !ref.current || !window.turnstile) return;
+    let active = true;
+    const emit = (token: string) => {
+      if (active) onToken(token);
+    };
     const id = window.turnstile.render(ref.current, {
       sitekey: key,
-      callback: onToken,
-      "expired-callback": () => onToken(""),
-      "error-callback": () => onToken(""),
+      callback: emit,
+      "expired-callback": () => emit(""),
+      "error-callback": () => emit(""),
     });
-    return () => window.turnstile?.remove(id);
+    return () => {
+      active = false;
+      window.turnstile?.remove(id);
+    };
   }, [key, ready, onToken]);
   if (!key) return null;
   return (

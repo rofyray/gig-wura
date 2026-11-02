@@ -8,6 +8,7 @@ import { Button, Checkbox, Input, Sheet } from "@/ui/primitives";
 import { useAction } from "@/components/auth/useAction";
 import { createClient } from "@/lib/supabase/browser";
 import { useSmileIdSdk } from "./useSmileIdSdk";
+import { createSmileCaptureConfig } from "./smileContract";
 type Session = {
   verificationId: string;
   token: string;
@@ -29,10 +30,12 @@ export function Verification({
   userId,
   name,
   environment,
+  partnerId,
 }: {
   userId: string;
   name: string;
   environment: "live" | "sandbox";
+  partnerId: string;
 }) {
   const {
     startVerification,
@@ -119,51 +122,56 @@ export function Verification({
     )
       return;
     launched.current = session.verificationId;
-    window.SmileIdentity?.({
-      token: session.token,
-      product: "biometric_kyc",
-      environment,
-      callback_url: `${location.origin}/api/webhooks/smileid`,
-      partner_details: {
-        name: "GigWura",
-        policy_url: `${location.origin}/legal/privacy`,
-        theme_color: "#23211E",
-      },
-      onSuccess: (result) => {
-        if (!result.job_id) {
+    window.SmileIdentity?.(
+      createSmileCaptureConfig({
+        token: session.token,
+        environment,
+        partnerId,
+        origin: location.origin,
+        verificationId: session.verificationId,
+        userId,
+        isCurrent: () => launched.current === session.verificationId,
+        submitted: (jobId) => {
+          submitted.current = true;
+          const job = {
+            verificationId: session.verificationId,
+            providerJobId: jobId,
+          };
+          setPendingJob(job);
+          setStep("checking");
+          run(
+            () =>
+              markSubmitted({
+                verificationId: session.verificationId,
+                providerJobId: jobId,
+              }),
+            () => {
+              setPendingJob(null);
+              setId("");
+              setStep("checking");
+              void refresh();
+            },
+          );
+        },
+        close,
+        error: () => {
+          setCameraError(true);
           setError("kyc.result.providerDown");
-          close();
-          return;
-        }
-        submitted.current = true;
-        const job = {
-          verificationId: session.verificationId,
-          providerJobId: result.job_id,
-        };
-        setPendingJob(job);
-        setStep("checking");
-        run(
-          () =>
-            markSubmitted({
-              verificationId: session.verificationId,
-              providerJobId: result.job_id,
-            }),
-          () => {
-            setPendingJob(null);
-            setId("");
-            setStep("checking");
-            void refresh();
-          },
-        );
-      },
-      onClose: close,
-      onError: () => {
-        setCameraError(true);
-        setError("kyc.result.providerDown");
-        close();
-      },
-    });
-  }, [sdk, step, session, environment, close, run, refresh, setError]);
+        },
+      }),
+    );
+  }, [
+    sdk,
+    step,
+    session,
+    environment,
+    partnerId,
+    userId,
+    close,
+    run,
+    refresh,
+    setError,
+  ]);
   const failure = status?.verification?.checks as
     { reason?: string } | undefined;
   return (
