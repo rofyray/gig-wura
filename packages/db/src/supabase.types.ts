@@ -3630,7 +3630,8 @@ export type Database = {
         | "suspicious_login"
         | "webhook_signature_failed"
         | "payment_anomaly"
-        | "kyc_spoof_detected";
+        | "kyc_spoof_detected"
+        | "provider_unavailable";
       service_billing: "one_off" | "monthly";
       service_status:
         | "draft"
@@ -4041,6 +4042,7 @@ export const Constants = {
         "webhook_signature_failed",
         "payment_anomaly",
         "kyc_spoof_detected",
+        "provider_unavailable",
       ],
       service_billing: ["one_off", "monthly"],
       service_status: [
