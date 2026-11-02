@@ -3,6 +3,11 @@ import createNextIntlPlugin from "next-intl/plugin";
 import { withSentryConfig } from "@sentry/nextjs";
 const config: NextConfig = {
   experimental: { authInterrupts: true },
+  logging: {
+    serverFunctions: false,
+    browserToTerminal: false,
+    incomingRequests: false,
+  },
   transpilePackages: ["@gigwura/shared", "@gigwura/server", "@gigwura/db"],
   poweredByHeader: false,
   headers() {

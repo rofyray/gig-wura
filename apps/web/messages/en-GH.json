@@ -1923,7 +1923,55 @@
       "next": "Next",
       "safety": "Safety event counts",
       "notes": "Admin notes",
-      "suspensionPending": "Suspension actions are temporarily unavailable."
+      "suspensionPending": "Suspension actions are temporarily unavailable.",
+      "mode": "Mode",
+      "application": "Application status",
+      "flagged": "Safety flags only",
+      "any": "Any",
+      "none": "None",
+      "profile": "Profile",
+      "handle": "Handle",
+      "badges": "Badges",
+      "contracts": "Contracts",
+      "wallet": "Wallet",
+      "payouts": "Payouts",
+      "reports": "Reports",
+      "identity": "Identity check",
+      "maskedId": "Masked ID",
+      "count": "Count",
+      "noteBody": "Add an internal note",
+      "addNote": "Add note",
+      "noteSaved": "Note added.",
+      "type": "Type",
+      "amount": "Amount",
+      "account": "Account",
+      "unknown": "Not available",
+      "inTransit": "In transit",
+      "reportStatus": {
+        "open": "Open",
+        "actioned": "Action taken",
+        "dismissed": "Dismissed"
+      },
+      "userStatus": {
+        "active": "Active",
+        "suspended": "Suspended",
+        "deleted": "Deleted"
+      },
+      "modes": {
+        "client": "Client",
+        "freelancer": "Freelancer"
+      },
+      "events": {
+        "contact_info_masked": "Contact details masked",
+        "rate_limited": "Rate limit reached",
+        "duplicate_id": "Duplicate ID",
+        "duplicate_payout_method": "Duplicate payout method",
+        "suspicious_login": "Suspicious login",
+        "webhook_signature_failed": "Invalid webhook signature",
+        "payment_anomaly": "Payment anomaly",
+        "kyc_spoof_detected": "Identity spoof detected",
+        "provider_unavailable": "Provider unavailable"
+      }
     },
     "auditViewer": {
       "title": "Audit log",
