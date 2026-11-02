@@ -1,6 +1,10 @@
 import { it, expect, vi } from "vitest";
 import { z } from "zod";
-import { createAction, type ActionDependencies } from "./action";
+import {
+  createAction,
+  createServiceAction,
+  type ActionDependencies,
+} from "./action";
 const dependencies = (): ActionDependencies => ({
   getSessionUser: vi.fn(() =>
     Promise.resolve({ id: "user", status: "active" as const }),
@@ -71,4 +75,52 @@ it("keeps a handled-error request alive until its asynchronous reporter finishes
   expect(returned).toBe(false);
   finishReporting();
   expect(await result).toEqual({ ok: false, errorKey: "errors.generic" });
+});
+
+it("runs parallel service-owned transactions without reserving outer connections", async () => {
+  const deps = dependencies();
+  const handler = vi.fn((input: string, ctx: { user: { id: string } }) =>
+    Promise.resolve(`${ctx.user.id}:${input}`),
+  );
+  const invoke = createServiceAction(deps)(z.string(), handler);
+  const results = await Promise.all(
+    Array.from({ length: 8 }, (_, i) => invoke(String(i))),
+  );
+  expect(results.every((result) => result.ok)).toBe(true);
+  expect(handler).toHaveBeenCalledTimes(8);
+  expect(deps.withTx).not.toHaveBeenCalled();
+});
+
+it("preserves service action validation, suspension, rate limits and error mapping", async () => {
+  const deps = dependencies();
+  const handler = vi.fn(() =>
+    Promise.reject(new Error("private provider payload")),
+  );
+  const invoke = createServiceAction(deps)(z.string(), handler, {
+    rateLimit: { key: "service", capacity: 1, refillPerSecond: 1 },
+  });
+  expect(await invoke(1)).toMatchObject({
+    ok: false,
+    errorKey: "errors.validation",
+  });
+  deps.getSessionUser = () =>
+    Promise.resolve({ id: "user", status: "suspended" });
+  expect(await invoke("input")).toMatchObject({
+    ok: false,
+    errorKey: "errors.suspended",
+  });
+  deps.getSessionUser = () => Promise.resolve({ id: "user", status: "active" });
+  deps.consumeRateLimit = () => Promise.resolve(false);
+  expect(await invoke("input")).toMatchObject({
+    ok: false,
+    errorKey: "errors.rateLimited",
+  });
+  expect(handler).not.toHaveBeenCalled();
+  deps.consumeRateLimit = () => Promise.resolve(true);
+  expect(await invoke("input")).toMatchObject({
+    ok: false,
+    errorKey: "errors.generic",
+  });
+  expect(deps.reportError).toHaveBeenCalledOnce();
+  expect(deps.withTx).not.toHaveBeenCalled();
 });
