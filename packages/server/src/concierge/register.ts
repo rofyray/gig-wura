@@ -6,6 +6,6 @@ export function registerConciergeNotifications(
 ) {
   registerNotificationTemplate("concierge_ops", (params) => ({
     subject: t("concierge.ops.title"),
-    text: `${t("concierge.ops.body")}\n${new URL(`/admin/concierge/${encodeURIComponent(String(params.requestId))}`, origin).href}`,
+    text: `${t("concierge.ops.body")}\n${new URL(`/admin/concierge?id=${encodeURIComponent(String(params.requestId))}`, origin).href}`,
   }));
 }

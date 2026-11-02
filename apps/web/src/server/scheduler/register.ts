@@ -13,6 +13,10 @@ import {
 } from "@gigwura/server/scheduler/queue";
 import { dataRights } from "../users/dataRights";
 import { serviceRequirementsDeadline } from "@gigwura/server/services/requirements";
+import {
+  ensureDiscoveryMaintenance,
+  registerDiscoveryTaskHandlers,
+} from "@gigwura/server/search/maintenance";
 
 const exportData: TaskHandler = (task, tx) =>
   dataRights().runExport(tx, task.refId);
@@ -25,9 +29,13 @@ async function dailyMaintenance(tx: Transaction) {
 export async function registerApplicationTasks() {
   registerKycTaskHandlers();
   registerJobTaskHandlers();
+  registerDiscoveryTaskHandlers();
   registerTaskHandler("requirements_deadline", serviceRequirementsDeadline);
   registerTaskHandler("data_export", exportData);
   registerTaskHandler("account_purge", purgeAccount);
   registerDailyMaintenance(dailyMaintenance);
-  await getDatabase().transaction(ensureJobMaintenance);
+  await getDatabase().transaction(async (tx) => {
+    await ensureJobMaintenance(tx);
+    await ensureDiscoveryMaintenance(tx);
+  });
 }

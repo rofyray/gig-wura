@@ -9,6 +9,8 @@ export async function register() {
     init(telemetryOptions());
     const { configurePayments } = await import("./server/payments/configure");
     configurePayments();
+    const { configureConcierge } = await import("./server/concierge/configure");
+    configureConcierge();
     await import("./server/notify/configure");
   }
 }

@@ -31,7 +31,6 @@ export default async function Page() {
         <ConciergeForm
           action={createRequestAction}
           guest={!user}
-          siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null}
           nonce={h.get("x-nonce") ?? ""}
           categories={tax.categories.map((c) => ({
             id: c.id,

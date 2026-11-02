@@ -15,7 +15,7 @@ test("landing, category, search URL filters, ranking and mobile accessibility", 
     "Your skills. Your work. Your rules.",
   );
   await page.screenshot({
-    path: "/private/tmp/l-dis-landing.png",
+    path: test.info().outputPath("l-dis-landing.png"),
     fullPage: true,
   });
   await page
@@ -76,7 +76,7 @@ test("landing, category, search URL filters, ranking and mobile accessibility", 
     ),
   ).toBe(true);
   await page.screenshot({
-    path: "/private/tmp/l-dis-mobile.png",
+    path: test.info().outputPath("l-dis-mobile.png"),
     fullPage: true,
   });
 });

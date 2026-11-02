@@ -1,4 +1,5 @@
 import "server-only";
+import { recomputeRanking } from "../search/index";
 import { z } from "zod";
 import { and, eq, gt, sql } from "drizzle-orm";
 import {
@@ -80,6 +81,7 @@ export async function writeBadgeSnapshots(
       freelancerSnapshot: sql`coalesce(${proposals.freelancerSnapshot},'{}'::jsonb) || jsonb_build_object('badges',${JSON.stringify(badges)}::jsonb)`,
     })
     .where(eq(proposals.freelancerId, userId));
+  await recomputeRanking(userId, tx);
 }
 export function createCredentialService(options: KycDependencies = {}) {
   const db = () => options.db ?? getDatabase(),

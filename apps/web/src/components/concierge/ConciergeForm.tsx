@@ -1,5 +1,8 @@
 "use client";
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState } from "react";
+import { Turnstile } from "../auth/Turnstile";
+import { NonceProvider } from "../auth/Nonce";
+import { useTurnstileChallenge } from "../auth/useTurnstileChallenge";
 import { useTranslations } from "next-intl";
 type Result =
   | {
@@ -11,48 +14,26 @@ type Result =
     }
   | { ok: false; errorKey: string }
   | null;
-type Turnstile = {
-  render: (container: HTMLElement, options: { sitekey: string }) => string;
-  remove: (id: string) => void;
-};
 export function ConciergeForm({
   action,
   categories,
   guest,
-  siteKey,
   nonce,
 }: {
   action: (previous: unknown, form: FormData) => Promise<Exclude<Result, null>>;
   categories: { id: string; name: string }[];
   guest: boolean;
-  siteKey: string | null;
   nonce: string;
 }) {
-  const t = useTranslations(),
-    [state, submit, pending] = useActionState(action, null),
-    captcha = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!guest || !siteKey || !captcha.current) return;
-    let widget: string | undefined;
-    const script = document.createElement("script");
-    script.src =
-      "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-    script.async = true;
-    script.nonce = nonce;
-    script.onload = () => {
-      const api = (window as Window & { turnstile?: Turnstile }).turnstile;
-      if (api && captcha.current)
-        widget = api.render(captcha.current, { sitekey: siteKey });
-    };
-    document.head.appendChild(script);
-    return () => {
-      if (widget)
-        (window as Window & { turnstile?: Turnstile }).turnstile?.remove(
-          widget,
-        );
-      script.remove();
-    };
-  }, [guest, siteKey, nonce]);
+  const t = useTranslations();
+  const captcha = useTurnstileChallenge();
+  const [state, submit, pending] = useActionState(
+    async (previous: Result, form: FormData) => {
+      if (guest) form.set("cf-turnstile-response", captcha.consume() ?? "");
+      return action(previous, form);
+    },
+    null,
+  );
   if (state?.ok)
     return (
       <div className="dis-card" role="status">
@@ -145,7 +126,11 @@ export function ConciergeForm({
           ))}
         </select>
       </label>
-      {guest && <div ref={captcha} />}{" "}
+      {guest && (
+        <NonceProvider nonce={nonce}>
+          <Turnstile key={captcha.generation} onToken={captcha.onToken} />
+        </NonceProvider>
+      )}
       {state && !state.ok && (
         <p className="dis-error" role="alert">
           {t(state.errorKey)}
@@ -155,7 +140,7 @@ export function ConciergeForm({
         className="gw-button"
         data-tone="primary"
         type="submit"
-        disabled={pending}
+        disabled={pending || (guest && captcha.waiting)}
       >
         {t(pending ? "common.label.saving" : "concierge.submit")}
       </button>
