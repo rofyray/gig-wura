@@ -22,9 +22,9 @@ type RightsRequest = {
   status: "pending" | "ready" | "done" | "failed";
   storage_path: string | null;
   token_hash: string | null;
-  expires_at: Date | null;
-  consumed_at: Date | null;
-  created_at: Date;
+  expires_at: string | null;
+  consumed_at: string | null;
+  created_at: string;
 };
 async function lockedUser(tx: Transaction, userId: string) {
   const [user] = await tx
@@ -48,7 +48,7 @@ export async function deletionBlockers(tx: Transaction, userId: string) {
     .map(([reason]) => reason);
 }
 export function createDataRights(deps: {
-  db?: Database;
+  db?: Database | Transaction;
   storage: ExportStorage;
   sendReady: (
     tx: Transaction,
@@ -102,7 +102,7 @@ export function createDataRights(deps: {
             sql`select id,title,state,type,created_at,updated_at from public.contracts where client_id=${id}::uuid or freelancer_id=${id}::uuid`,
           ),
           tx.execute(
-            sql`select m.id,m.conversation_id,m.sender_id,m.created_at from public.messages m join public.conversation_participants p on p.conversation_id=m.conversation_id where p.user_id=${id}::uuid`,
+            sql`select m.id,m.conversation_id,m.sender_id,m.created_at from public.messages m join public.conversations c on c.id=m.conversation_id where c.user_a=${id}::uuid or c.user_b=${id}::uuid`,
           ),
           tx.execute(
             sql`select id,contract_id,milestone_id,status,amount_pesewas,created_at from public.payments where client_id=${id}::uuid`,
@@ -150,7 +150,7 @@ export function createDataRights(deps: {
       );
       if (!request?.expires_at) throw new DomainError("FORBIDDEN");
       return hashIdentifier(
-        `export:${userId}:${requestId}:${request.expires_at.toISOString()}`,
+        `export:${userId}:${requestId}:${new Date(request.expires_at).toISOString()}`,
       );
     },
     async downloadExport(userId: string, requestId: string, token: string) {
@@ -165,7 +165,7 @@ export function createDataRights(deps: {
           request.status !== "ready" ||
           request.consumed_at ||
           !request.expires_at ||
-          request.expires_at <= now() ||
+          new Date(request.expires_at) <= now() ||
           !request.storage_path?.startsWith(`${userId}/`) ||
           !request.token_hash
         )
@@ -223,7 +223,10 @@ export function createDataRights(deps: {
         sql`select * from public.data_rights_requests where id=${requestId}::uuid and kind='deletion' for update`,
       );
       if (!request || request.status !== "pending") return;
-      if (request.created_at.getTime() + 30 * 86400000 > now().getTime())
+      if (
+        new Date(request.created_at).getTime() + 30 * 86400000 >
+        now().getTime()
+      )
         throw new Error("Account retention window has not elapsed");
       const user = await lockedUser(tx, request.user_id);
       if (
@@ -262,16 +265,16 @@ export function createDataRights(deps: {
         sql`delete from public.step_up_tokens where user_id=${user.id}::uuid`,
       );
       await tx.execute(
-        sql`update public.messages set body=null,attachments='[]' where sender_id=${user.id}::uuid`,
+        sql`update public.messages set body='',attachments='[]' where sender_id=${user.id}::uuid`,
       );
       await tx.execute(
-        sql`update public.services set status='archived',description=null,gallery='[]',freelancer_snapshot=jsonb_build_object('display_name',${user.displayName}) where freelancer_id=${user.id}::uuid`,
+        sql`update public.services set status='archived',description=null,gallery='[]',freelancer_snapshot=jsonb_build_object('display_name',${user.displayName}::text) where freelancer_id=${user.id}::uuid`,
       );
       await tx.execute(
-        sql`update public.jobs set client_snapshot=jsonb_build_object('display_name',${user.displayName}) where client_id=${user.id}::uuid`,
+        sql`update public.jobs set client_snapshot=jsonb_build_object('display_name',${user.displayName}::text) where client_id=${user.id}::uuid`,
       );
       await tx.execute(
-        sql`update public.proposals set freelancer_snapshot=jsonb_build_object('display_name',${user.displayName}) where freelancer_id=${user.id}::uuid`,
+        sql`update public.proposals set freelancer_snapshot=jsonb_build_object('display_name',${user.displayName}::text) where freelancer_id=${user.id}::uuid`,
       );
       await tx.execute(
         sql`update public.payout_methods set account_name=${user.displayName},account_number_masked='[deleted]' where user_id=${user.id}::uuid`,
@@ -285,10 +288,12 @@ export function createDataRights(deps: {
     },
     async pruneExports(tx: Transaction) {
       const rows = await tx.execute<RightsRequest>(
-        sql`select * from public.data_rights_requests where kind='export' and storage_path is not null and expires_at<=${now().toISOString()}::timestamptz for update skip locked`,
+        sql`select * from public.data_rights_requests where kind='export' and ((storage_path is not null and expires_at<=${now().toISOString()}::timestamptz) or (status='pending' and created_at<${new Date(now().getTime() - 7 * 86400000).toISOString()}::timestamptz)) for update skip locked`,
       );
       for (const row of rows) {
-        if (row.storage_path) await deps.storage.remove([row.storage_path]);
+        await deps.storage.remove([
+          row.storage_path ?? `${row.user_id}/${row.id}.json`,
+        ]);
         await tx.execute(
           sql`update public.data_rights_requests set storage_path=null,token_hash=null,status='done' where id=${row.id}::uuid`,
         );

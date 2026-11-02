@@ -9,6 +9,7 @@ import {
   type Transaction,
 } from "@gigwura/db";
 import { z } from "zod";
+import { freelancerProfileDraftSchema } from "@gigwura/shared/schemas/profiles";
 import { handleSchema, portfolioSchema } from "./validation";
 const profileSchema = z.object({
   user_id: z.uuid(),
@@ -47,6 +48,9 @@ const profileSchema = z.object({
     return_date: z.string().optional(),
     message: z.string().optional(),
   }),
+  experience: freelancerProfileDraftSchema.shape.experience,
+  education: freelancerProfileDraftSchema.shape.education,
+  certifications: freelancerProfileDraftSchema.shape.certifications,
   badges: z.array(
     z.object({
       type: z.string(),
@@ -62,7 +66,7 @@ export async function getPublicProfile(
   const parsed = handleSchema.safeParse(handle);
   if (!parsed.success) return null;
   const rows = await db.execute(
-    sql`select user_id,handle,display_name,avatar_path,headline,bio,region,city,languages,category_ids,subcategory_ids,skills,tools,hourly_guide_pesewas,project_from_pesewas,monthly_from_pesewas,availability,badges from public.public_freelancer_profiles where handle=${parsed.data} limit 1`,
+    sql`select user_id,handle,display_name,avatar_path,headline,bio,region,city,languages,category_ids,subcategory_ids,skills,tools,hourly_guide_pesewas,project_from_pesewas,monthly_from_pesewas,availability,experience,education,certifications,badges from public.public_freelancer_profiles where handle=${parsed.data} limit 1`,
   );
   if (!rows[0]) return null;
   const profile = profileSchema.parse(rows[0]);

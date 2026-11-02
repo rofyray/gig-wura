@@ -206,6 +206,13 @@ export function createUserServices(
             !["draft", "changes_requested"].includes(profile.applicationStatus)
           )
             throw new DomainError("FORBIDDEN");
+          if (
+            profile.applicationStatus === "approved" &&
+            containsContactInfo(
+              `${values.headline ?? profile.headline} ${values.bio ?? profile.bio}`,
+            )
+          )
+            throw new DomainError("VALIDATION");
           const { availability, ...rest } = values;
           await tx
             .update(freelancerProfiles)
@@ -382,6 +389,12 @@ export function createUserServices(
           !decision.overrideReason
         )
           throw new DomainError("VALIDATION");
+        if (
+          decision.decision === "approved" &&
+          profile.kycStatus !== "verified" &&
+          !scopes.includes("super")
+        )
+          throw new DomainError("FORBIDDEN");
         const at = new Date().toISOString();
         const availability = z
           .object({ status: z.string() })

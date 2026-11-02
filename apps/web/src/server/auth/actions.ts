@@ -8,7 +8,7 @@ import {
   stepUpPurposes,
 } from "@gigwura/server/auth/index";
 import { createClient } from "../../lib/supabase/server";
-import { withVerifiedAuth } from "./session";
+import { withVerifiedAuth, syncVerifiedContact } from "./session";
 const captcha = z.string().min(1).max(4096).optional();
 const credentials = z.strictObject({
   email: z.email(),
@@ -114,6 +114,7 @@ export async function verifyPhoneOtp(input: unknown) {
       type: "sms",
     });
     if (error) throw new DomainError("VALIDATION");
+    await syncVerifiedContact();
     return { redirect: "/onboarding" };
   });
 }
@@ -244,6 +245,27 @@ export async function signOutAll() {
     const client = await createClient();
     const { error } = await client.auth.signOut({ scope: "global" });
     if (error) throw new DomainError("UNAUTHENTICATED");
+    return {};
+  });
+}
+
+export async function verifyPhoneChange(input: unknown) {
+  return safe(async () => {
+    const value = z
+      .strictObject({ phone: z.string(), code: z.string().regex(/^\d{6}$/) })
+      .parse(input);
+    const client = await createClient();
+    const prior = await client.auth.getUser();
+    if (prior.error || !prior.data.user)
+      throw new DomainError("UNAUTHENTICATED");
+    const { data, error } = await client.auth.verifyOtp({
+      phone: normalizePhone(value.phone),
+      token: value.code,
+      type: "phone_change",
+    });
+    if (error || data.user?.id !== prior.data.user.id)
+      throw new DomainError("VALIDATION");
+    await syncVerifiedContact();
     return {};
   });
 }

@@ -10,7 +10,13 @@ import {
   profilePatchSchema,
 } from "@gigwura/server/users/validation";
 import { action } from "../../lib/action";
-import { withVerifiedAuth } from "../auth/session";
+import {
+  notificationPreferencesSchema,
+  updateNotificationPrefs,
+} from "@gigwura/server/users/settings";
+import { dataRights } from "./dataRights";
+import { createClient } from "../../lib/supabase/server";
+import { withVerifiedAuth, getSessionUser } from "../auth/session";
 import { userServices } from "./service";
 const empty = z.strictObject({});
 const choose = action(modesSchema, async (input, { tx, user }) =>
@@ -104,4 +110,53 @@ const availability = action(availabilitySchema, async (input, { tx, user }) => {
 });
 export async function setAvailability(input: unknown) {
   return withVerifiedAuth(() => availability(input));
+}
+
+const savePreferences = action(
+  notificationPreferencesSchema,
+  async (input, { tx, user }) => updateNotificationPrefs(user.id, input, tx),
+);
+export async function updatePreferences(input: unknown) {
+  return withVerifiedAuth(() => savePreferences(input));
+}
+export async function requestDataExport() {
+  return withVerifiedAuth(async () => {
+    const user = await getSessionUser();
+    if (!user || user.status !== "active")
+      return { ok: false as const, errorKey: "errors.sessionExpired" };
+    return {
+      ok: true as const,
+      data: await dataRights().requestDataExport(user.id),
+    };
+  });
+}
+export async function getDataExportLink(input: unknown) {
+  return withVerifiedAuth(async () => {
+    const parsed = z.uuid().safeParse(input);
+    if (!parsed.success)
+      return { ok: false as const, errorKey: "errors.validation" };
+    const user = await getSessionUser();
+    if (!user || user.status !== "active")
+      return { ok: false as const, errorKey: "errors.sessionExpired" };
+    const token = await dataRights().exportToken(user.id, parsed.data);
+    return {
+      ok: true as const,
+      data: {
+        url: `/api/data-export/${parsed.data}?token=${encodeURIComponent(token)}`,
+      },
+    };
+  });
+}
+export async function requestAccountDeletion() {
+  return withVerifiedAuth(async () => {
+    const user = await getSessionUser();
+    if (!user || user.status !== "active")
+      return { ok: false as const, errorKey: "errors.sessionExpired" };
+    const result = await dataRights().requestAccountDeletion(user.id);
+    if (result.ok) {
+      const client = await createClient();
+      await client.auth.signOut({ scope: "global" });
+    }
+    return result;
+  });
 }

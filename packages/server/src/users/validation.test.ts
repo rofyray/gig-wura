@@ -59,3 +59,9 @@ it("recognizes contact details without treating normal professional prose as con
     ),
   ).toBe(false);
 });
+
+it("preserves omitted wizard sections instead of replacing them with schema defaults", () => {
+  expect(profilePatchSchema.parse({ headline: "New headline" })).toEqual({
+    headline: "New headline",
+  });
+});
