@@ -290,3 +290,75 @@ it("applies every public marketplace filter without weakening the common visibil
       (await searchServices({ q: "');drop table services;--" }, tx)).items,
     ).toHaveLength(0);
   }));
+it("normalizes malformed owner-written language JSON before public projections", async () =>
+  rolledBack(db, async (tx) => {
+    const id = await person(tx);
+    const headline = "Languages" + id.replaceAll("-", "");
+    await tx
+      .update(freelancerProfiles)
+      .set({ headline })
+      .where(eq(freelancerProfiles.userId, id));
+    await tx.insert(services).values({
+      freelancerId: id,
+      title: headline,
+      gallery: [{ kind: "image", path: "fixture.webp" }],
+      slug: "languages-" + id,
+      categoryId: "accounting-finance",
+      subcategoryId: "bookkeeping",
+      status: "published",
+      tiers: [
+        {
+          key: "basic",
+          name: "Basic",
+          summary: "Books",
+          price_pesewas: 10000,
+          delivery_days: 7,
+          revisions: 1,
+          features: ["Books"],
+        },
+      ],
+    });
+    const cases = [
+      { raw: {}, expected: [] },
+      { raw: null, expected: [] },
+      { raw: "en", expected: [] },
+      {
+        raw: [
+          null,
+          "en",
+          1,
+          [],
+          {},
+          { code: 1 },
+          { code: "invalid" },
+          { code: "en", level: {} },
+          { code: "tw", level: "Fluent", private: "hidden" },
+        ],
+        expected: [{ code: "en" }, { code: "tw", level: "Fluent" }],
+      },
+    ];
+    for (const { raw, expected } of cases) {
+      await tx.execute(
+        sql`select set_config('request.jwt.claims',${JSON.stringify({ sub: id, role: "authenticated" })},true)`,
+      );
+      await tx.execute(sql`set local role authenticated`);
+      const changed = await tx.execute(
+        sql`update public.freelancer_profiles set languages=${JSON.stringify(raw)}::jsonb where user_id=${id}::uuid returning user_id`,
+      );
+      expect(changed).toHaveLength(1);
+      await tx.execute(sql`reset role`);
+      await tx.execute(sql`set local role service_role`);
+      expect(
+        (await searchFreelancers({ q: headline }, tx)).items[0]?.languages,
+      ).toEqual(expected);
+      expect(
+        (await searchServices({ q: headline }, tx)).items[0]?.freelancer
+          .languages,
+      ).toEqual(expected);
+      const { publicFreelancerCards } = await import("./index");
+      expect((await publicFreelancerCards([id], tx))[0]?.languages).toEqual(
+        expected,
+      );
+      await tx.execute(sql`reset role`);
+    }
+  }));

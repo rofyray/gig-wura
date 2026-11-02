@@ -1,5 +1,6 @@
 import { Filters } from "./Filters";
-import { notFound } from "next/navigation";
+import { CategoryFilters } from "./CategoryFilters";
+import { notFound, redirect } from "next/navigation";
 import { getT } from "@/lib/i18n";
 import {
   searchServices,
@@ -35,6 +36,23 @@ export async function Results({
   const filters = parsed;
   const talent = params.type === "freelancers",
     tax = await serviceTaxonomy();
+  if (
+    filters.category &&
+    filters.sub &&
+    !tax.subcategories.some(
+      (s) => s.id === filters.sub && s.categoryId === filters.category,
+    )
+  ) {
+    const normalized = new URLSearchParams(
+      Object.entries(params).filter(
+        (entry): entry is [string, string] =>
+          typeof entry[1] === "string" &&
+          entry[0] !== "sub" &&
+          entry[0] !== "page",
+      ),
+    );
+    redirect(`/search?${normalized}`);
+  }
   const [result, user] = await Promise.all([
     talent ? searchFreelancers(filters) : searchServices(filters),
     getSessionUser(),
@@ -108,7 +126,16 @@ export async function Results({
     <>
       <div className="dis-title">
         <h1>{heading ?? t("discover.browse.title")}</h1>
-        <SearchBox initial={filters.q} suggest={suggestAction} />
+        <SearchBox
+          initial={filters.q}
+          suggest={suggestAction}
+          context={Object.fromEntries(
+            Object.entries(params).filter(
+              (entry): entry is [string, string] =>
+                typeof entry[1] === "string",
+            ),
+          )}
+        />
       </div>
       <nav className="dis-tabs">
         <a
@@ -158,20 +185,23 @@ export async function Results({
               name="type"
               value={talent ? "freelancers" : "services"}
             />
-            {select(
-              "category",
-              t("discover.filters.category"),
-              tax.categories.map((c) => ({ value: c.id, label: t(c.nameKey) })),
-            )}
-            {select(
-              "sub",
-              t("services.editor.subcategory"),
-              tax.subcategories
-                .filter(
-                  (s) => !filters.category || s.categoryId === filters.category,
-                )
-                .map((s) => ({ value: s.id, label: t(s.nameKey) })),
-            )}
+            <CategoryFilters
+              key={`${filters.category ?? ""}/${filters.sub ?? ""}`}
+              initialCategory={filters.category ?? ""}
+              initialSub={filters.sub ?? ""}
+              categoryLabel={t("discover.filters.category")}
+              subLabel={t("services.editor.subcategory")}
+              anyLabel={t("discover.filters.any")}
+              categories={tax.categories.map((c) => ({
+                value: c.id,
+                label: t(c.nameKey),
+              }))}
+              subcategories={tax.subcategories.map((s) => ({
+                value: s.id,
+                category: s.categoryId,
+                label: t(s.nameKey),
+              }))}
+            />
             {(["minPrice", "maxPrice"] as const).map((name) => (
               <label className="dis-field" key={name}>
                 {t(

@@ -55,6 +55,12 @@ export default async function Page({
                 freelancerId={p.id}
                 action={messageConciergeAction}
               />
+              <MessageButton
+                id={id}
+                freelancerId={p.id}
+                action={messageConciergeAction}
+                intent="offer"
+              />
             </section>
           ))}
       </div>

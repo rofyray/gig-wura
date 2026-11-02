@@ -7,6 +7,7 @@ import {
   type Database,
   type Transaction,
 } from "@gigwura/db";
+import { language_code } from "@gigwura/shared/enums";
 import { DomainError } from "@gigwura/shared/errors";
 import { currentAuthContext } from "../auth/context";
 import { readBadges } from "../kyc/access";
@@ -61,7 +62,10 @@ function profileFilters(v: SearchFilters) {
  and (${v.minRating ?? null}::numeric is null or coalesce((fp.stats->>'rating_avg')::numeric,0)>=${v.minRating ?? null})`;
 }
 const freelancerJson = sql`jsonb_build_object('id',fp.user_id,'handle',fp.handle,'name',u.display_name,'avatar',u.avatar_path,
- 'headline',fp.headline,'region',fp.region,'languages',coalesce((select jsonb_agg(jsonb_build_object('code',l->>'code','level',l->>'level')) from jsonb_array_elements(fp.languages) l),'[]'::jsonb),
+ 'headline',fp.headline,'region',fp.region,'languages',coalesce((select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('code',l->>'code','level',case when jsonb_typeof(l->'level')='string' then left(l->>'level',120) end))) from jsonb_array_elements(case when jsonb_typeof(fp.languages)='array' then fp.languages else '[]'::jsonb end) l where jsonb_typeof(l)='object' and jsonb_typeof(l->'code')='string' and l->>'code' in (${sql.join(
+   language_code.map((code) => sql`${code}`),
+   sql`, `,
+ )})),'[]'::jsonb),
  'badges',coalesce((select jsonb_agg(jsonb_build_object('type',b->>'type')) from jsonb_array_elements(fp.badges) b where b->>'expires_at' is null or (b->>'expires_at')::timestamptz>now()),'[]'::jsonb),
  'rating',coalesce((fp.stats->>'rating_avg')::numeric,0),'ratingCount',coalesce((fp.stats->>'rating_count')::int,0),
  'price',fp.project_from_pesewas,'availability',fp.availability->>'status','verified',fp.kyc_status='verified')`;

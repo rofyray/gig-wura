@@ -5,8 +5,10 @@ type Suggestion = { id: string; label: string; href: string };
 export function SearchBox({
   initial = "",
   suggest,
+  context = {},
 }: {
   initial?: string;
+  context?: Record<string, string>;
   suggest: (q: string) => Promise<Suggestion[]>;
 }) {
   const t = useTranslations(),
@@ -33,6 +35,11 @@ export function SearchBox({
   return (
     <div className="dis-search-wrap">
       <form action="/search" className="dis-search" role="search">
+        {Object.entries(context)
+          .filter(([key]) => key !== "q" && key !== "page")
+          .map(([key, value]) => (
+            <input key={key} type="hidden" name={key} value={value} />
+          ))}
         <label className="gw-sr-only" htmlFor={id}>
           {t("discover.search.placeholder")}
         </label>

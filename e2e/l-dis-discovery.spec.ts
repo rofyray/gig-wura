@@ -174,3 +174,120 @@ test("signed-in concierge persists a request, shows its reference, and protects 
     await db.from("notifications").delete().eq("user_id", ops.id);
   }
 });
+test("search preserves talent filters and resets pagination", async ({
+  page,
+}) => {
+  await page.goto("/browse/talent?region=greater-accra&verified=true&page=2");
+  await page.locator("form[role=search] input[name=q]").fill("bookkeeping");
+  await page.locator("form[role=search]").getByRole("button").click();
+  const url = new URL(page.url());
+  expect(url.pathname).toBe("/search");
+  expect(Object.fromEntries(url.searchParams)).toMatchObject({
+    q: "bookkeeping",
+    type: "freelancers",
+    region: "greater-accra",
+    verified: "true",
+  });
+  expect(url.searchParams.has("page")).toBe(false);
+});
+for (const javaScriptEnabled of [true, false]) {
+  test(`category changes clear incompatible subcategories with JavaScript ${javaScriptEnabled}`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ javaScriptEnabled });
+    try {
+      const page = await context.newPage();
+      await page.goto("/search?category=accounting-finance&sub=bookkeeping");
+      if (
+        !(await page
+          .locator(".dis-filters")
+          .evaluate((e) => (e as HTMLDetailsElement).open))
+      )
+        await page.getByText("Filters", { exact: true }).click();
+      await page
+        .locator("select[name=category]")
+        .selectOption("digital-marketing");
+      if (javaScriptEnabled) {
+        await expect(page.locator("select[name=sub]")).toHaveValue("");
+        await expect(
+          page.locator("select[name=sub] option[value=bookkeeping]"),
+        ).toHaveCount(0);
+      }
+      await page.locator(".dis-filter-form").getByRole("button").click();
+      await expect(page.locator("select[name=category]")).toHaveValue(
+        "digital-marketing",
+      );
+      await expect(page.locator("select[name=sub]")).toHaveValue("");
+      expect(new URL(page.url()).searchParams.get("sub") ?? "").toBe("");
+      await expect(
+        page.locator("select[name=sub] option[value=bookkeeping]"),
+      ).toHaveCount(0);
+    } finally {
+      await context.close();
+    }
+  });
+}
+test("concierge shortlist exposes message and sends an offer request with its reference", async ({
+  page,
+  asUser,
+  db,
+}) => {
+  const freelancer = await asUser("efua");
+  const client = await asUser("adjoa");
+  const inserted = await db
+    .from("concierge_requests")
+    .insert({
+      client_id: client.id,
+      contact: { email: client.email },
+      need: "Monthly books for my retail business",
+      status: "sent",
+      shortlist: [
+        { freelancerId: freelancer.id, addedAt: new Date().toISOString() },
+      ],
+    })
+    .select("id")
+    .single();
+  expect(inserted.error).toBeNull();
+  const id = inserted.data!.id;
+  let conversation = "";
+  try {
+    await page.goto(`/concierge/${id}`);
+    await expect(
+      page.getByRole("button", { name: "Message", exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Request an offer", exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/messages\/[0-9a-f-]{36}$/);
+    conversation = page.url().split("/").at(-1)!;
+    const messages = await db
+      .from("messages")
+      .select("body")
+      .eq("conversation_id", conversation);
+    expect(messages.error).toBeNull();
+    expect(messages.data).toHaveLength(1);
+    expect(messages.data![0]!.body).toContain(
+      "GW-" + id.replaceAll("-", "").slice(0, 12).toUpperCase(),
+    );
+  } finally {
+    // Resolve the pair even if an assertion failed after the action committed.
+    const pairs = await db
+      .from("conversations")
+      .select("id")
+      .or(`user_a.eq.${client.id},user_b.eq.${client.id}`);
+    for (const pair of pairs.data ?? []) {
+      await db.from("message_reads").delete().eq("conversation_id", pair.id);
+      await db.from("messages").delete().eq("conversation_id", pair.id);
+      await db.from("conversations").delete().eq("id", pair.id);
+    }
+    await db
+      .from("notification_outbox")
+      .delete()
+      .in("user_id", [client.id, freelancer.id]);
+    await db
+      .from("notifications")
+      .delete()
+      .in("user_id", [client.id, freelancer.id]);
+    await db.from("concierge_requests").delete().eq("id", id);
+  }
+});
