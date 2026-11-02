@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, expect, it, vi } from "vitest";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import {
+  auditLogs,
   payments,
   createDatabase,
   users,
@@ -18,7 +19,13 @@ import {
   type Transaction,
 } from "@gigwura/db";
 import { rolledBack, paymentFixture } from "../securepay/fixtures";
-import { saveJobDraft, submitJob, closeJob, inviteToJob } from "./service";
+import {
+  saveJobDraft,
+  submitJob,
+  closeJob,
+  inviteToJob,
+  reviewPublishedJob,
+} from "./service";
 import {
   submitProposal,
   withdrawProposal,
@@ -31,6 +38,8 @@ import { createOfferFromProposalTx } from "../proposals/offers";
 import { getAvailableJob, publicJob } from "./queries";
 import { staleJobNudge } from "./tasks";
 import { clock } from "../clock";
+import { activeUser } from "./common";
+import { withAuthContext, type AuthContext } from "../auth/context";
 import type { Task } from "../scheduler/queue";
 const url = process.env.DATABASE_URL!;
 if (!url || !["127.0.0.1", "localhost"].includes(new URL(url).hostname))
@@ -437,4 +446,362 @@ it("auto-opens only after verified phone and an authoritative successful client 
       review_required: true,
     });
     expect(opened.proposalCap).toBe(25);
+  }));
+
+it("full draft replacement clears optional values instead of retaining old database values", async () =>
+  rolledBack(db, async (tx) => {
+    const f = await fixture(tx);
+    const [template] = await tx.execute<{ id: string }>(
+      sql`select id from templates where kind='job' limit 1`,
+    );
+    const draft = await saveJobDraft(tx, f.client, {
+      ...f.input,
+      startBy: "2030-01-15",
+      durationDays: 30,
+      locationRegion: "greater-accra",
+      templateId: template!.id,
+    });
+    const cleared = await saveJobDraft(tx, f.client, f.input, draft.id);
+    expect(cleared).toMatchObject({
+      startBy: null,
+      durationDays: null,
+      locationRegion: null,
+      templateId: null,
+    });
+  }));
+
+function adminContext(userId: string, scopes: string[]): AuthContext {
+  return {
+    userId,
+    sessionId: randomUUID(),
+    amr: [],
+    emailVerified: true,
+    phoneVerified: true,
+    appMetadata: { role: "admin", admin_scopes: scopes },
+  };
+}
+it("published job review requires moderation scope, keeps or closes legally, audits, and rejects replay", async () =>
+  rolledBack(db, async (tx) => {
+    const f = await fixture(tx),
+      adminId = await actor(tx);
+    await tx
+      .update(jobs)
+      .set({ moderation: { automatic: true, review_required: true } })
+      .where(eq(jobs.id, f.job.id));
+    await expect(
+      withAuthContext(adminContext(adminId, ["support"]), () =>
+        reviewPublishedJob(
+          tx,
+          f.job.id,
+          "keep",
+          [],
+          "Checked the job",
+          adminId,
+        ),
+      ),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(
+      withAuthContext(
+        { ...adminContext(adminId, ["moderation"]), appMetadata: {} },
+        () =>
+          reviewPublishedJob(
+            tx,
+            f.job.id,
+            "close",
+            [],
+            "Checked the job",
+            adminId,
+          ),
+      ),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await withAuthContext(adminContext(adminId, ["moderation"]), async () => {
+      const kept = await reviewPublishedJob(
+        tx,
+        f.job.id,
+        "keep",
+        ["checked"],
+        "Checked the job",
+        adminId,
+      );
+      expect(kept.status).toBe("open");
+      expect(kept.moderation).toMatchObject({
+        automatic: true,
+        review_required: false,
+        review_decision: "keep",
+      });
+      await expect(
+        reviewPublishedJob(tx, f.job.id, "close", [], "Repeat review", adminId),
+      ).rejects.toMatchObject({ code: "ILLEGAL_TRANSITION" });
+      const draft = await saveJobDraft(tx, f.client, f.input);
+      await tx
+        .update(jobs)
+        .set({
+          status: "open",
+          moderation: { automatic: true, review_required: true },
+        })
+        .where(eq(jobs.id, draft.id));
+      const proposalRow = await submitProposal(
+        tx,
+        f.freelancer,
+        proposal(draft.id),
+      );
+      const closed = await reviewPublishedJob(
+        tx,
+        draft.id,
+        "close",
+        ["suspicious_request"],
+        "Review found suspicious work",
+        adminId,
+      );
+      expect(closed).toMatchObject({
+        status: "closed",
+        moderation: { review_required: false, review_decision: "close" },
+      });
+      expect(
+        (
+          await tx
+            .select()
+            .from(proposals)
+            .where(eq(proposals.id, proposalRow.id))
+        )[0]?.status,
+      ).toBe("closed");
+      const messages = await tx
+        .select()
+        .from(notifications)
+        .where(eq(notifications.userId, f.freelancer));
+      expect(messages.some((n) => n.type === "proposal_status")).toBe(true);
+      await expect(
+        reviewPublishedJob(tx, draft.id, "keep", [], "Repeat review", adminId),
+      ).rejects.toMatchObject({ code: "ILLEGAL_TRANSITION" });
+      const audits = await tx
+        .select()
+        .from(auditLogs)
+        .where(eq(auditLogs.actorId, adminId));
+      expect(audits).toHaveLength(2);
+      expect(audits.map((a) => a.action)).toEqual([
+        "job.review_published",
+        "job.review_published",
+      ]);
+      expect(audits[0]?.before).toEqual({
+        status: "open",
+        review_required: true,
+      });
+      expect(audits[1]?.after).toMatchObject({
+        status: "closed",
+        review_required: false,
+        decision: "close",
+      });
+    });
+  }));
+
+function signal() {
+  let resolve!: () => void;
+  const promise = new Promise<void>((r) => {
+    resolve = r;
+  });
+  return { promise, resolve };
+}
+async function committedFixture(
+  run: (
+    f: Awaited<ReturnType<typeof fixture>>,
+    secondJobId: string,
+  ) => Promise<void>,
+) {
+  const f = await db.transaction(fixture);
+  let secondJobId = "";
+  try {
+    const second = await db.transaction(async (tx) => {
+      const row = await saveJobDraft(tx, f.client, f.input);
+      await tx.update(jobs).set({ status: "open" }).where(eq(jobs.id, row.id));
+      return row;
+    });
+    secondJobId = second.id;
+    await run(f, second.id);
+  } finally {
+    const ids = [f.client, f.freelancer, f.other],
+      jobIds = [f.job.id, secondJobId].filter(Boolean);
+    await db.delete(jobInvites).where(inArray(jobInvites.jobId, jobIds));
+    await db.delete(proposals).where(inArray(proposals.jobId, jobIds));
+    await db
+      .delete(scheduledTasks)
+      .where(inArray(scheduledTasks.refId, jobIds));
+    await db.delete(jobs).where(inArray(jobs.id, jobIds));
+    await db
+      .delete(notificationOutbox)
+      .where(inArray(notificationOutbox.userId, ids));
+    await db.delete(notifications).where(inArray(notifications.userId, ids));
+    await db
+      .delete(proposalAllowances)
+      .where(inArray(proposalAllowances.userId, ids));
+    await db
+      .delete(freelancerProfiles)
+      .where(inArray(freelancerProfiles.userId, ids));
+    await db.delete(users).where(inArray(users.id, ids));
+    await db.execute(sql`delete from auth.users where id in ${ids}`);
+  }
+}
+it("concurrent client invite and freelancer application on different jobs do not deadlock authorization or FK reads", async () =>
+  committedFixture(async (f, secondJobId) => {
+    const ready = signal();
+    let entered = 0;
+    async function barrier() {
+      if (++entered === 2) ready.resolve();
+      await ready.promise;
+    }
+    const results = await Promise.allSettled([
+      db.transaction(async (tx) => {
+        await tx.execute(sql`set local statement_timeout='5s'`);
+        await activeUser(tx, f.freelancer, "freelancer");
+        await barrier();
+        return submitProposal(tx, f.freelancer, proposal(f.job.id));
+      }),
+      db.transaction(async (tx) => {
+        await tx.execute(sql`set local statement_timeout='5s'`);
+        await activeUser(tx, f.client, "client");
+        await barrier();
+        return inviteToJob(tx, f.client, secondJobId, f.freelancer);
+      }),
+    ]);
+    expect(results.map((r) => r.status)).toEqual(["fulfilled", "fulfilled"]);
+    expect(
+      await db.select().from(proposals).where(eq(proposals.jobId, f.job.id)),
+    ).toHaveLength(1);
+    expect(
+      await db
+        .select()
+        .from(jobInvites)
+        .where(eq(jobInvites.jobId, secondJobId)),
+    ).toHaveLength(1);
+  }));
+it("concurrent applications on different jobs still serialize the last monthly allowance", async () =>
+  committedFixture(async (f, secondJobId) => {
+    await db
+      .insert(proposalAllowances)
+      .values({
+        userId: f.freelancer,
+        period: clock.now().toISOString().slice(0, 7),
+        used: 29,
+        limit: 30,
+      });
+    const ready = signal();
+    let entered = 0;
+    const results = await Promise.allSettled(
+      [f.job.id, secondJobId].map((jobId) =>
+        db.transaction(async (tx) => {
+          await tx.execute(sql`set local statement_timeout='5s'`);
+          await activeUser(tx, f.freelancer, "freelancer");
+          if (++entered === 2) ready.resolve();
+          await ready.promise;
+          return submitProposal(tx, f.freelancer, proposal(jobId));
+        }),
+      ),
+    );
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect(results.find((r) => r.status === "rejected")).toMatchObject({
+      reason: { code: "PROPOSAL_ALLOWANCE_EXCEEDED" },
+    });
+    expect(
+      (
+        await db
+          .select()
+          .from(proposalAllowances)
+          .where(eq(proposalAllowances.userId, f.freelancer))
+      )[0]?.used,
+    ).toBe(30);
+  }));
+it("authorization holds suspension until commit and waits for an earlier suspension before checking status", async () =>
+  committedFixture(async (f) => {
+    const authorized = signal(),
+      releaseAuthorization = signal(),
+      updaterStarted = signal();
+    let readerPid = 0,
+      updaterPid = 0;
+    const reader = db.transaction(async (tx) => {
+      await tx.execute(sql`set local statement_timeout='5s'`);
+      readerPid = (
+        await tx.execute<{ pid: number }>(sql`select pg_backend_pid() as pid`)
+      )[0]!.pid;
+      await activeUser(tx, f.freelancer);
+      authorized.resolve();
+      await releaseAuthorization.promise;
+    });
+    await authorized.promise;
+    const updater = db.transaction(async (tx) => {
+      await tx.execute(sql`set local statement_timeout='5s'`);
+      updaterPid = (
+        await tx.execute<{ pid: number }>(sql`select pg_backend_pid() as pid`)
+      )[0]!.pid;
+      updaterStarted.resolve();
+      await tx
+        .update(users)
+        .set({ status: "suspended" })
+        .where(eq(users.id, f.freelancer));
+    });
+    try {
+      await updaterStarted.promise;
+      await expect
+        .poll(
+          async () =>
+            (
+              await db.execute<{ blockers: number[] }>(
+                sql`select pg_blocking_pids(${updaterPid}) as blockers`,
+              )
+            )[0]!.blockers,
+        )
+        .toContain(readerPid);
+    } finally {
+      releaseAuthorization.resolve();
+      await Promise.all([reader, updater]);
+    }
+    await expect(
+      db.transaction((tx) => activeUser(tx, f.freelancer)),
+    ).rejects.toMatchObject({ code: "SUSPENDED" });
+    await db
+      .update(users)
+      .set({ status: "active" })
+      .where(eq(users.id, f.freelancer));
+    const suspended = signal(),
+      releaseSuspension = signal(),
+      readerStarted = signal();
+    const first = db.transaction(async (tx) => {
+      await tx.execute(sql`set local statement_timeout='5s'`);
+      updaterPid = (
+        await tx.execute<{ pid: number }>(sql`select pg_backend_pid() as pid`)
+      )[0]!.pid;
+      await tx
+        .update(users)
+        .set({ status: "suspended" })
+        .where(eq(users.id, f.freelancer));
+      suspended.resolve();
+      await releaseSuspension.promise;
+    });
+    await suspended.promise;
+    const second = db.transaction(async (tx) => {
+      await tx.execute(sql`set local statement_timeout='5s'`);
+      readerPid = (
+        await tx.execute<{ pid: number }>(sql`select pg_backend_pid() as pid`)
+      )[0]!.pid;
+      readerStarted.resolve();
+      return activeUser(tx, f.freelancer);
+    });
+    const outcome = Promise.allSettled([first, second]);
+    try {
+      await readerStarted.promise;
+      await expect
+        .poll(
+          async () =>
+            (
+              await db.execute<{ blockers: number[] }>(
+                sql`select pg_blocking_pids(${readerPid}) as blockers`,
+              )
+            )[0]!.blockers,
+        )
+        .toContain(updaterPid);
+    } finally {
+      releaseSuspension.resolve();
+    }
+    expect((await outcome)[1]).toMatchObject({
+      status: "rejected",
+      reason: { code: "SUSPENDED" },
+    });
   }));

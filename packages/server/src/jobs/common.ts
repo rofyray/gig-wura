@@ -41,7 +41,9 @@ export async function activeUser(
     .select()
     .from(users)
     .where(eq(users.id, idSchema.parse(userId)))
-    .for("update");
+    // Authorize against a stable status without serializing independent actions.
+    // SHARE permits other authorization/FK reads but blocks suspension updates.
+    .for("share");
   if (!user || user.status !== "active") throw new DomainError("SUSPENDED");
   if (
     (mode === "client" && !user.isClient) ||

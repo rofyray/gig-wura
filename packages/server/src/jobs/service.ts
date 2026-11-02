@@ -68,6 +68,11 @@ export async function saveJobDraft(
     await validateJobAttachments(tx, jobId, clientId, input.attachments);
   const values = {
     ...input,
+    // This is a full draft replacement; Drizzle omits undefined update values.
+    startBy: input.startBy ?? null,
+    durationDays: input.durationDays ?? null,
+    locationRegion: input.locationRegion ?? null,
+    templateId: input.templateId ?? null,
     updatedAt: clock.now(),
     lastClientActivityAt: clock.now(),
   };
@@ -262,6 +267,54 @@ export async function moderateJob(
     note,
   });
   return updated;
+}
+
+/** Reviews D-020 auto-open jobs without adding an illegal open → rejected edge. */
+export async function reviewPublishedJob(
+  tx: Transaction,
+  jobId: string,
+  decision: "keep" | "close",
+  reasonCodes: string[],
+  note: string,
+  adminId: string,
+) {
+  z.enum(["keep", "close"]).parse(decision);
+  z.array(z.string().max(100)).max(10).parse(reasonCodes);
+  z.string().max(2000).parse(note);
+  const scopes = await requireAdminScope(adminId, "moderation", tx);
+  const job = await lockedJob(tx, jobId);
+  const moderation = z
+    .record(z.string(), z.unknown())
+    .catch({})
+    .parse(job.moderation);
+  if (job.status !== "open" || moderation.review_required !== true)
+    throw new DomainError("ILLEGAL_TRANSITION");
+  if (decision === "close") await endJob(tx, jobId, "closed");
+  const [reviewed] = await tx
+    .update(jobs)
+    .set({
+      moderation: {
+        ...moderation,
+        review_required: false,
+        review_decision: decision,
+        reason_codes: reasonCodes,
+        note,
+        reviewed_at: clock.now().toISOString(),
+      },
+      updatedAt: clock.now(),
+    })
+    .where(eq(jobs.id, jobId))
+    .returning();
+  await writeAudit(
+    tx,
+    { adminId, scopes },
+    "job.review_published",
+    { table: "jobs", id: jobId },
+    { status: job.status, review_required: true },
+    { status: reviewed!.status, review_required: false, decision, reasonCodes },
+    note,
+  );
+  return reviewed!;
 }
 
 export async function endJob(

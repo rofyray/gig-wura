@@ -223,7 +223,7 @@ test("L-JOB unfinished local draft survives reload and a saved server draft can 
     await expect
       .poll(() =>
         page.evaluate(
-          (id) => localStorage.getItem(`gigwura:job-draft:${id}`),
+          (id) => localStorage.getItem(`gigwura:job-draft:v1:${id}:new`),
           client.id,
         ),
       )
@@ -249,6 +249,180 @@ test("L-JOB unfinished local draft survives reload and a saved server draft can 
     await expect(page.getByLabel("Job title", { exact: true })).toHaveValue(
       "Bookkeeping for my neighborhood shop",
     );
+  } finally {
+    const rows = await db.from("jobs").select("id").eq("client_id", client.id);
+    await cleanup(
+      db,
+      (rows.data ?? []).map((r) => r.id),
+      [client.id],
+    );
+  }
+});
+
+test("L-JOB saved drafts recover offline edits from their own mirror without replacing a different job", async ({
+  page,
+  asUser,
+  db,
+}) => {
+  const client = await asUser("adjoa");
+  try {
+    await page.goto("/jobs/new");
+    const title = page.getByLabel("Job title", { exact: true });
+    await title.fill("Original bookkeeping draft title");
+    await page
+      .getByLabel("Describe the work", { exact: true })
+      .fill(
+        "Organize our shop records and prepare a clear summary of monthly sales, costs, and outstanding customer payments.",
+      );
+    await page.getByRole("button", { name: "Save draft", exact: true }).click();
+    await expect
+      .poll(
+        async () =>
+          (await db.from("jobs").select("id").eq("client_id", client.id)).data
+            ?.length,
+      )
+      .toBe(1);
+    await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+    const { data: source } = await db
+      .from("jobs")
+      .select("id,category_id,subcategory_id,description")
+      .eq("client_id", client.id)
+      .single();
+    const secondId = randomUUID();
+    const second = await db.from("jobs").insert({
+      id: secondId,
+      client_id: client.id,
+      title: "A different job kept separate",
+      description: source!.description,
+      category_id: source!.category_id,
+      subcategory_id: source!.subcategory_id,
+      status: "draft",
+      budget_min_pesewas: 100000,
+      budget_max_pesewas: 100000,
+    });
+    expect(second.error).toBeNull();
+    await page.goto(`/jobs/${source!.id}/edit`);
+    await page.route("**/*", (route) =>
+      route.request().method() === "POST"
+        ? route.abort("failed")
+        : route.continue(),
+    );
+    await title.fill("Bookkeeping changed while offline");
+    const mirrorKey = `gigwura:job-draft:v1:${client.id}:${source!.id}`;
+    await expect
+      .poll(() => page.evaluate((key) => localStorage.getItem(key), mirrorKey))
+      .toContain("Bookkeeping changed while offline");
+    await page.reload();
+    await expect(title).toHaveValue("Bookkeeping changed while offline");
+    await page.goto(`/jobs/${secondId}/edit`);
+    await expect(title).toHaveValue("A different job kept separate");
+    await page.goto(`/jobs/${source!.id}/edit`);
+    await expect(title).toHaveValue("Bookkeeping changed while offline");
+    await page.unroute("**/*");
+    await page.getByRole("button", { name: "Save draft", exact: true }).click();
+    await expect
+      .poll(
+        async () =>
+          (await db.from("jobs").select("title").eq("id", source!.id).single())
+            .data?.title,
+      )
+      .toBe("Bookkeeping changed while offline");
+    await expect
+      .poll(() =>
+        page.evaluate(
+          (key) =>
+            (JSON.parse(localStorage.getItem(key)!) as { dirty: boolean })
+              .dirty,
+          mirrorKey,
+        ),
+      )
+      .toBe(false);
+    await db
+      .from("jobs")
+      .update({ title: "Newer saved title from another session" })
+      .eq("id", source!.id);
+    await page.reload();
+    await expect(title).toHaveValue("Newer saved title from another session");
+  } finally {
+    const rows = await db.from("jobs").select("id").eq("client_id", client.id);
+    await cleanup(
+      db,
+      (rows.data ?? []).map((r) => r.id),
+      [client.id],
+    );
+  }
+});
+
+test("L-JOB skills preserve typed spaces and commas and cleared timing stays empty after reopening", async ({
+  page,
+  asUser,
+  db,
+}) => {
+  const client = await asUser("adjoa");
+  try {
+    await page.goto("/jobs/new");
+    await page
+      .getByLabel("Job title", { exact: true })
+      .fill("Bookkeeping and tax preparation help");
+    await page
+      .getByLabel("Describe the work", { exact: true })
+      .fill(
+        "Organize our shop records and prepare a clear summary of monthly sales, costs, and outstanding customer payments.",
+      );
+    const skills = page.getByLabel("Skills needed", { exact: true });
+    await skills.pressSequentially("Microsoft Excel, Tax preparation");
+    await expect(skills).toHaveValue("Microsoft Excel, Tax preparation");
+    await page
+      .getByRole("button", { name: "Budget and timing", exact: true })
+      .click();
+    const date = page.getByLabel("When should work start?", { exact: true });
+    const duration = page.locator('input[type="number"]');
+    await date.fill("2030-01-15");
+    await duration.fill("30");
+    await page.getByRole("button", { name: "Save draft", exact: true }).click();
+    await expect
+      .poll(
+        async () =>
+          (
+            await db
+              .from("jobs")
+              .select("skills,start_by,duration_days")
+              .eq("client_id", client.id)
+              .single()
+          ).data,
+      )
+      .toMatchObject({
+        skills: ["Microsoft Excel", "Tax preparation"],
+        start_by: "2030-01-15",
+        duration_days: 30,
+      });
+    const row = await db
+      .from("jobs")
+      .select("id")
+      .eq("client_id", client.id)
+      .single();
+    await date.fill("");
+    await duration.fill("");
+    await page.getByRole("button", { name: "Save draft", exact: true }).click();
+    await expect
+      .poll(
+        async () =>
+          (
+            await db
+              .from("jobs")
+              .select("start_by,duration_days")
+              .eq("id", row.data!.id)
+              .single()
+          ).data,
+      )
+      .toEqual({ start_by: null, duration_days: null });
+    await page.goto(`/jobs/${row.data!.id}/edit`);
+    await expect(skills).toHaveValue("Microsoft Excel, Tax preparation");
+    await page
+      .getByRole("button", { name: "Budget and timing", exact: true })
+      .click();
+    await expect(date).toHaveValue("");
+    await expect(duration).toHaveValue("");
   } finally {
     const rows = await db.from("jobs").select("id").eq("client_id", client.id);
     await cleanup(

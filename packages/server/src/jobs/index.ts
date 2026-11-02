@@ -2,6 +2,7 @@ export {
   saveJobDraft,
   submitJob,
   moderateJob,
+  reviewPublishedJob,
   closeJob,
   cancelJob,
   markJobFilled,

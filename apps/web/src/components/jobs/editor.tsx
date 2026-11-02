@@ -21,6 +21,18 @@ const localDraftSchema = jobDraftSchema.safeExtend({
   title: z.string().max(100),
   description: z.string().max(5000),
 });
+const draftMirrorSchema = z.object({
+  version: z.literal(1),
+  draft: localDraftSchema,
+  jobId: z.uuid().nullable(),
+  skillsText: z.string(),
+  dirty: z.boolean(),
+});
+const parseSkills = (text: string) =>
+  text
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
 type Taxonomy = { id: string; categoryId: string; nameKey: string };
 type Template = { id: string; titleKey: string; body: unknown };
 export function JobEditor({
@@ -62,30 +74,55 @@ export function JobEditor({
     attachments: [],
   };
   const [draft, setDraft] = useState(initialDraft ?? initial),
+    [skillsText, setSkillsText] = useState(
+      (initialDraft?.skills ?? []).join(", "),
+    ),
     [hydrated, setHydrated] = useState(false),
     [step, setStep] = useState(0),
     [jobId, setJobId] = useState<string | null>(initialId ?? null),
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState(""),
     [errors, setErrors] = useState<Record<string, string>>({});
-  const saved = useRef(""),
+  const saved = useRef(initialDraft ? JSON.stringify(initialDraft) : ""),
     saving = useRef<Promise<string | null>>(Promise.resolve(null)),
     latest = useRef(draft),
+    latestSkills = useRef(skillsText),
     draftId = useRef<string | null>(initialId ?? null);
-  const key = `gigwura:job-draft:${userId}`;
-  useEffect(() => {
-    if (initialId) {
-      setHydrated(true);
-      return;
+  const mirrorKey = (id: string | null) =>
+    `gigwura:job-draft:v1:${userId}:${id ?? "new"}`;
+  const key = mirrorKey(initialId ?? null);
+  function mirror(value: JobDraft, id: string | null) {
+    try {
+      const stored = JSON.stringify({
+        version: 1,
+        draft: value,
+        jobId: id,
+        skillsText: latestSkills.current,
+        dirty:
+          JSON.stringify({
+            ...value,
+            skills: parseSkills(latestSkills.current),
+          }) !== saved.current,
+      });
+      localStorage.setItem(key, stored);
+      if (id) localStorage.setItem(mirrorKey(id), stored);
+    } catch {
+      /* Keep the form usable without local storage. */
     }
+  }
+  useEffect(() => {
     try {
       const stored = localStorage.getItem(key);
       if (stored) {
-        const parsed = z
-          .object({ draft: localDraftSchema, jobId: z.uuid().nullable() })
-          .safeParse(JSON.parse(stored));
-        if (parsed.success) {
+        const parsed = draftMirrorSchema.safeParse(JSON.parse(stored));
+        if (
+          parsed.success &&
+          (!initialId || (parsed.data.jobId === initialId && parsed.data.dirty))
+        ) {
           setDraft(parsed.data.draft);
+          latest.current = parsed.data.draft;
+          setSkillsText(parsed.data.skillsText);
+          latestSkills.current = parsed.data.skillsText;
           setJobId(parsed.data.jobId);
           draftId.current = parsed.data.jobId;
         }
@@ -97,7 +134,8 @@ export function JobEditor({
     }
   }, [key, initialId]);
   async function persist(value: JobDraft, manual = false) {
-    const result = jobDraftSchema.safeParse(value);
+    const candidate = { ...value, skills: parseSkills(latestSkills.current) };
+    const result = jobDraftSchema.safeParse(candidate);
     if (!result.success) {
       if (manual)
         setErrors(
@@ -112,14 +150,14 @@ export function JobEditor({
     }
     if (manual) setBusy(true);
     const operation = saving.current.then(async () => {
-      if (saved.current === JSON.stringify(value) && draftId.current) {
+      if (saved.current === JSON.stringify(candidate) && draftId.current) {
         if (manual) setBusy(false);
         return draftId.current;
       }
       setMessage("common.label.saving");
       try {
         const response = await saveDraft({
-          draft: value,
+          draft: candidate,
           ...(draftId.current ? { jobId: draftId.current } : {}),
         });
         if (!response.ok) {
@@ -128,15 +166,9 @@ export function JobEditor({
         }
         draftId.current = response.data.id;
         setJobId(response.data.id);
-        saved.current = JSON.stringify(value);
-        try {
-          localStorage.setItem(
-            key,
-            JSON.stringify({ draft: value, jobId: response.data.id }),
-          );
-        } catch {
-          /* Saving remains successful when browser storage is unavailable. */
-        }
+        saved.current = JSON.stringify(candidate);
+        // An older in-flight save must not overwrite edits made while it ran.
+        mirror(latest.current, response.data.id);
         setMessage("common.label.saved");
         return response.data.id;
       } catch {
@@ -152,19 +184,13 @@ export function JobEditor({
   useEffect(() => {
     if (!hydrated) return;
     latest.current = draft;
-    try {
-      localStorage.setItem(
-        key,
-        JSON.stringify({ draft, jobId: draftId.current }),
-      );
-    } catch {
-      /* Keep the form usable without local storage. */
-    }
+    mirror(draft, draftId.current);
     const timer = setTimeout(() => {
-      if (JSON.stringify(draft) !== saved.current) void persist(draft);
+      const candidate = { ...draft, skills: parseSkills(latestSkills.current) };
+      if (JSON.stringify(candidate) !== saved.current) void persist(draft);
     }, 800);
     return () => clearTimeout(timer);
-  }, [draft, key, hydrated]);
+  }, [draft, skillsText, key, hydrated]);
   function update<K extends keyof JobDraft>(field: K, value: JobDraft[K]) {
     setDraft((d) => ({ ...d, [field]: value }));
     setErrors((e) => ({ ...e, [field]: "" }));
@@ -181,6 +207,7 @@ export function JobEditor({
     if (result.ok) {
       try {
         localStorage.removeItem(key);
+        localStorage.removeItem(mirrorKey(id));
       } catch {
         /* The server already saved the job. */
       }
@@ -239,7 +266,11 @@ export function JobEditor({
                       categoryId: body.data.categoryId,
                       subcategoryId: body.data.subcategoryId,
                     }));
-                  else setDraft(initial);
+                  else {
+                    setDraft(initial);
+                    setSkillsText("");
+                    latestSkills.current = "";
+                  }
                 }}
               >
                 <option value="">{t("jobs.post.templates.blank")}</option>
@@ -297,16 +328,13 @@ export function JobEditor({
           </label>
           <Input
             label={t("jobs.post.skills")}
-            value={draft.skills.join(", ")}
-            onChange={(v) =>
-              update(
-                "skills",
-                v
-                  .split(",")
-                  .map((s) => s.trim())
-                  .filter(Boolean),
-              )
-            }
+            value={skillsText}
+            onChange={(value) => {
+              latestSkills.current = value;
+              setSkillsText(value);
+              setErrors((e) => ({ ...e, skills: "" }));
+            }}
+            onBlur={() => update("skills", parseSkills(latestSkills.current))}
             {...error("skills")}
           />
         </>
