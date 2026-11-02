@@ -1,6 +1,6 @@
 import "server-only";
-import { and, eq, isNull, or } from "drizzle-orm";
-import { contractRequests } from "@gigwura/db";
+import { and, eq, isNull, or, inArray } from "drizzle-orm";
+import { contractRequests, disputes } from "@gigwura/db";
 import { registerTaskHandler, type TaskHandler } from "../scheduler";
 import { serviceRequirementsDeadline } from "../services/requirements";
 import { expireOffer } from "./offers";
@@ -10,6 +10,7 @@ import { lockWork } from "./common";
 import { notify } from "../notify";
 import { serviceConfig } from "../services";
 import { shiftDays } from "./terms";
+import { effectiveWorkState } from "./work-state";
 import { clock } from "../clock";
 export const contractTaskHandlers = {
   expire_offer: async (task, tx) => {
@@ -23,7 +24,7 @@ export const contractTaskHandlers = {
     const { c, m } = await lockWork(tx, task.refId),
       config = await serviceConfig(tx);
     if (
-      m.state !== "submitted" ||
+      (await effectiveWorkState(tx, m)) !== "submitted" ||
       !m.autoApproveAt ||
       m.autoApproveAt <= clock.now() ||
       task.runAt >= m.autoApproveAt ||
@@ -45,7 +46,21 @@ export const contractTaskHandlers = {
         ),
       )
       .limit(1);
-    if (request) return;
+    const [dispute] = await tx
+      .select({ id: disputes.id })
+      .from(disputes)
+      .where(
+        and(
+          eq(disputes.milestoneId, m.id),
+          inArray(disputes.state, [
+            "open",
+            "awaiting_response",
+            "under_review",
+          ]),
+        ),
+      )
+      .limit(1);
+    if (request || dispute) return;
     await notify(tx, c.clientId, "auto_approve_reminder", {
       contractId: c.id,
       milestoneId: m.id,

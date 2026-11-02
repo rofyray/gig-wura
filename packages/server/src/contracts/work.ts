@@ -6,6 +6,7 @@ import {
   milestones,
   deliveries,
   contractRequests,
+  disputes,
   type Database,
   type Transaction,
 } from "@gigwura/db";
@@ -27,6 +28,7 @@ import {
   contractMessage,
 } from "./common";
 import { refreshContractStats } from "./stats";
+import { effectiveWorkState, remainingHeld } from "./work-state";
 import { monthlySchema, shiftDays } from "./terms";
 export async function submitDelivery(
   freelancerId: string,
@@ -43,7 +45,9 @@ export async function submitDelivery(
       throw new DomainError("FORBIDDEN");
     if (
       !["active", "paused"].includes(c.state) ||
-      !["funded", "revision_requested"].includes(m.state)
+      !["funded", "revision_requested"].includes(
+        await effectiveWorkState(tx, m),
+      )
     )
       throw new DomainError("ILLEGAL_TRANSITION");
     await validateAttachments(tx, freelancerId, c.id, input.files);
@@ -118,6 +122,9 @@ export async function advanceContract(tx: Transaction, contractId: string) {
   const { c, ms } = await lockContract(tx, contractId);
   if (!["active", "paused"].includes(c.state)) return;
   const terminal = ["released", "refunded", "partially_refunded", "cancelled"];
+  for (const m of ms)
+    if (m.state === "partially_refunded" && (await remainingHeld(tx, m.id)) > 0)
+      return;
   if (c.type === "milestones") {
     const next = ms.find((m) => !terminal.includes(m.state));
     if (next?.state === "scheduled") {
@@ -180,9 +187,10 @@ export async function approveDeliveryTx(
     (!actorId || (await activeParticipant(tx, actorId, c)) !== "client")
   )
     throw new DomainError("FORBIDDEN");
+  const workState = await effectiveWorkState(tx, m);
   if (
     actor === "auto" &&
-    (m.state !== "submitted" ||
+    (workState !== "submitted" ||
       !m.autoApproveAt ||
       m.autoApproveAt > clock.now() ||
       (task && task.runAt.getTime() !== m.autoApproveAt.getTime()))
@@ -202,12 +210,22 @@ export async function approveDeliveryTx(
       ),
     )
     .limit(1);
-  if (request) {
+  const [dispute] = await tx
+    .select({ id: disputes.id })
+    .from(disputes)
+    .where(
+      and(
+        eq(disputes.milestoneId, m.id),
+        inArray(disputes.state, ["open", "awaiting_response", "under_review"]),
+      ),
+    )
+    .limit(1);
+  if (request || dispute) {
     if (actor === "auto") return;
     throw new DomainError("ILLEGAL_TRANSITION");
   }
   if (m.state === "released") return;
-  if (!["active", "paused"].includes(c.state) || m.state !== "submitted")
+  if (!["active", "paused"].includes(c.state) || workState !== "submitted")
     throw new DomainError("ILLEGAL_TRANSITION");
   const [delivery] = await tx
     .select()
@@ -232,6 +250,11 @@ export async function approveDeliveryTx(
     actorId ? { id: actorId, role: "client" } : { role: "system" },
     { milestoneId, title: m.title },
   );
+  if (m.state === "partially_refunded")
+    await tx
+      .update(milestones)
+      .set({ state: "submitted" })
+      .where(eq(milestones.id, m.id));
   await releaseMilestone(tx, milestoneId, actor);
   await contractMessage(tx, c.id, "milestone_released", {
     milestoneId,
@@ -259,7 +282,10 @@ export async function requestRevision(
     const { c, m } = await lockWork(tx, milestoneId);
     if ((await activeParticipant(tx, clientId, c)) !== "client")
       throw new DomainError("FORBIDDEN");
-    if (!["active", "paused"].includes(c.state) || m.state !== "submitted")
+    if (
+      !["active", "paused"].includes(c.state) ||
+      (await effectiveWorkState(tx, m)) !== "submitted"
+    )
       throw new DomainError("ILLEGAL_TRANSITION");
     if (m.revisionsUsed >= c.revisionsPerDelivery)
       throw new DomainError("REVISIONS_EXHAUSTED");

@@ -22,6 +22,7 @@ import { DomainError } from "@gigwura/shared/errors";
 import { fundingBreakdown, releaseBreakdown } from "@gigwura/shared/fees";
 import { contract_state } from "@gigwura/shared/enums";
 import { clock } from "../clock";
+import { effectiveWorkState, remainingHeld } from "./work-state";
 import { availableActions } from "./states";
 const optionsSchema = z.object({
   role: z.enum(["client", "freelancer"]).optional(),
@@ -95,7 +96,12 @@ export async function getContractHeader(
     : [];
   return {
     contract,
-    currentMilestone: currentMilestone ?? null,
+    currentMilestone: currentMilestone
+      ? {
+          ...currentMilestone,
+          state: await effectiveWorkState(db, currentMilestone),
+        }
+      : null,
     counterpart: counterpart!,
     role:
       uid === contract.clientId ? ("client" as const) : ("freelancer" as const),
@@ -130,17 +136,34 @@ export async function getContractView(
     .orderBy(desc(receipts.issuedAt));
   return {
     ...header,
-    milestones: rows.map((m) => ({
-      ...m,
-      funding: fundingBreakdown(m.amountPesewas, c.processingFeeBps),
-      release: releaseBreakdown(m.amountPesewas, c.platformFeeBps),
-      receiptId:
-        receiptRows.find(
-          (r) => r.paymentId === m.paymentId && r.kind === "payment",
-        )?.id ?? null,
-      latestDelivery: history.find((d) => d.milestoneId === m.id) ?? null,
-      availableActions: availableActions(c, m, header.role),
-    })),
+    milestones: await Promise.all(
+      rows.map(async (m) => {
+        const workState = await effectiveWorkState(db, m),
+          held = await remainingHeld(db, m.id),
+          priorFee = m.platformFeePesewas ?? 0,
+          priorGross = (m.releasedToFreelancerPesewas ?? 0) + priorFee;
+        return {
+          ...m,
+          workState,
+          approvalToFreelancerPesewas:
+            held -
+            (releaseBreakdown(priorGross + held, c.platformFeeBps).platformFee -
+              priorFee),
+          funding: fundingBreakdown(m.amountPesewas, c.processingFeeBps),
+          release: releaseBreakdown(m.amountPesewas, c.platformFeeBps),
+          receiptId:
+            receiptRows.find(
+              (r) => r.paymentId === m.paymentId && r.kind === "payment",
+            )?.id ?? null,
+          latestDelivery: history.find((d) => d.milestoneId === m.id) ?? null,
+          availableActions: availableActions(
+            c,
+            { ...m, state: workState },
+            header.role,
+          ),
+        };
+      }),
+    ),
   };
 }
 export async function getContractTab(
@@ -207,18 +230,26 @@ export async function listNeedsYou(
     )
     .orderBy(contracts.updatedAt)
     .limit(100);
-  const workItems = work.flatMap(({ c, m }) =>
-    availableActions(c, m, c.clientId === uid ? "client" : "freelancer")
-      .filter((action) =>
-        ["requirements", "fund", "deliver", "approve"].includes(action),
-      )
-      .map((action) => ({
-        id: `${m.id}:${action}`,
-        kind: action,
-        title: m.title,
-        href: `/workroom/${c.id}?tab=${action === "requirements" ? "requirements" : action === "fund" ? "milestones" : "deliveries"}`,
-      })),
-  );
+  const workItems = (
+    await Promise.all(
+      work.map(async ({ c, m }) =>
+        availableActions(
+          c,
+          { ...m, state: await effectiveWorkState(db, m) },
+          c.clientId === uid ? "client" : "freelancer",
+        )
+          .filter((action) =>
+            ["requirements", "fund", "deliver", "approve"].includes(action),
+          )
+          .map((action) => ({
+            id: `${m.id}:${action}`,
+            kind: action,
+            title: m.title,
+            href: `/workroom/${c.id}?tab=${action === "requirements" ? "requirements" : action === "fund" ? "milestones" : "deliveries"}`,
+          })),
+      ),
+    )
+  ).flat();
   const sent = await db
     .select()
     .from(offers)

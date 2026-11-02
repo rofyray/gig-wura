@@ -26,6 +26,9 @@ import {
   acceptOffer,
   endContract,
   getContractFiles,
+  getContractView,
+  advanceContract,
+  effectiveWorkState,
   submitDelivery,
   requestRevision,
   approveDelivery,
@@ -35,6 +38,7 @@ import {
   resumeRetainer,
   cancelRetainer,
 } from "./index";
+import { refundMilestone, applyRefundResultInTx } from "../securepay/refunds";
 import { contractTaskHandlers } from "./tasks";
 import { clock } from "../clock";
 import { rolledBack, providerFixture, chargeFor } from "../securepay/fixtures";
@@ -595,22 +599,20 @@ it("file pagination preserves tied microsecond timestamps without dropping attac
       .where(eq(milestones.contractId, contractId))
       .orderBy(milestones.seq);
     for (let i = 0; i < 27; i++)
-      await tx
-        .insert(deliveries)
-        .values({
-          contractId,
-          milestoneId: m!.id,
-          message: "File pagination fixture",
-          files: [
-            {
-              path: `contracts/${contractId}/${randomUUID()}.pdf`,
-              name: `File ${i}.pdf`,
-              mime: "application/pdf",
-              size: 100,
-            },
-          ],
-          createdAt: sql`'2026-11-02T12:00:00.123456Z'::timestamptz`,
-        });
+      await tx.insert(deliveries).values({
+        contractId,
+        milestoneId: m!.id,
+        message: "File pagination fixture",
+        files: [
+          {
+            path: `contracts/${contractId}/${randomUUID()}.pdf`,
+            name: `File ${i}.pdf`,
+            mime: "application/pdf",
+            size: 100,
+          },
+        ],
+        createdAt: sql`'2026-11-02T12:00:00.123456Z'::timestamptz`,
+      });
     const first = await getContractFiles(f.clientId, contractId, undefined, tx);
     expect(first.files).toHaveLength(25);
     expect(first.nextCursor).toBeTruthy();
@@ -626,3 +628,132 @@ it("file pagination preserves tied microsecond timestamps without dropping attac
       new Set([...first.files, ...second.files].map((f) => f.path)).size,
     ).toBe(27);
   }));
+
+it.each(["funded", "submitted", "revision_requested"] as const)(
+  "accepted partial refund at %s preserves work and holds the next milestone until residual approval",
+  (stage) =>
+    rolledBack(db, async (tx) => {
+      const f = await fixture(tx),
+        offer = await sendOffer(
+          f.freelancerId,
+          { source: "custom_offer", clientId: f.clientId, terms },
+          tx,
+        ),
+        { contractId } = await acceptOffer(f.clientId, offer.id, tx);
+      const ms = await tx
+          .select()
+          .from(milestones)
+          .where(eq(milestones.contractId, contractId))
+          .orderBy(milestones.seq),
+        m = ms[0]!,
+        next = ms[1]!;
+      await fund(tx, f.clientId, m.id);
+      if (stage !== "funded")
+        await submitDelivery(
+          f.freelancerId,
+          m.id,
+          { message: "The full reconciled accounts are ready" },
+          tx,
+        );
+      if (stage === "revision_requested")
+        await requestRevision(
+          f.clientId,
+          m.id,
+          "Please correct the closing balance",
+          tx,
+        );
+      const [request] = await tx
+        .insert(contractRequests)
+        .values({
+          contractId,
+          milestoneId: m.id,
+          type: "refund_milestone",
+          amountPesewas: 35000,
+          requestedBy: f.clientId,
+          reasonCode: "other",
+          status: "accepted",
+          respondBy: new Date(),
+        })
+        .returning();
+      const refund = await refundMilestone(tx, m.id, 35000, {
+        code: "other",
+        requestedBy: f.clientId,
+        requestId: request!.id,
+      });
+      await applyRefundResultInTx(
+        tx,
+        refund.refundId,
+        "processed",
+        `local-${refund.refundId}`,
+      );
+      const [partial] = await tx
+        .select()
+        .from(milestones)
+        .where(eq(milestones.id, m.id));
+      expect(partial!.state).toBe("partially_refunded");
+      expect(await effectiveWorkState(tx, partial!)).toBe(stage);
+      await advanceContract(tx, contractId);
+      expect(
+        (
+          await tx.select().from(milestones).where(eq(milestones.id, next.id))
+        )[0]!.state,
+      ).toBe("scheduled");
+      if (stage === "submitted") {
+        await expect(
+          submitDelivery(
+            f.freelancerId,
+            m.id,
+            { message: "Do not overwrite submitted work" },
+            tx,
+          ),
+        ).rejects.toMatchObject({ code: "ILLEGAL_TRANSITION" });
+        const tasks = await tx
+            .select()
+            .from(scheduledTasks)
+            .where(eq(scheduledTasks.refId, m.id)),
+          old = tasks.find((t) => t.type === "auto_approve")!;
+        const fresh = new Date(old.runAt.getTime() + 5 * 86400000);
+        await tx
+          .update(milestones)
+          .set({ autoApproveAt: fresh })
+          .where(eq(milestones.id, m.id));
+        vi.spyOn(clock, "now").mockReturnValue(fresh);
+        await contractTaskHandlers.auto_approve(old, tx);
+        expect(
+          (
+            await tx.select().from(milestones).where(eq(milestones.id, m.id))
+          )[0]!.state,
+        ).toBe("partially_refunded");
+        expect(
+          (await getContractView(f.clientId, contractId, tx)).milestones[0]!
+            .approvalToFreelancerPesewas,
+        ).toBe(58500);
+        await contractTaskHandlers.auto_approve({ ...old, runAt: fresh }, tx);
+      } else {
+        await submitDelivery(
+          f.freelancerId,
+          m.id,
+          { message: "The remaining work is ready for review" },
+          tx,
+        );
+        const view = await getContractView(f.clientId, contractId, tx);
+        expect(view.milestones[0]!.approvalToFreelancerPesewas).toBe(58500);
+        await approveDelivery(f.clientId, m.id, tx);
+      }
+      const [released] = await tx
+        .select()
+        .from(milestones)
+        .where(eq(milestones.id, m.id));
+      expect(released).toMatchObject({
+        state: "released",
+        refundedPesewas: 35000,
+        releasedToFreelancerPesewas: 58500,
+        platformFeePesewas: 6500,
+      });
+      expect(
+        (
+          await tx.select().from(milestones).where(eq(milestones.id, next.id))
+        )[0]!.state,
+      ).toBe("awaiting_funding");
+    }),
+);
