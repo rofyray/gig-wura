@@ -31,10 +31,10 @@ export function notificationHref(type: NotifType, params: NotificationParams) {
   if (params.contractId)
     return `/workroom/${encodeURIComponent(params.contractId)}`;
   if (type.startsWith("payout") || type === "funds_available") return "/wallet";
-  if (type.startsWith("credential") || type === "verification_result")
-    return "/settings/verification";
-  if (type === "application_decided" || type === "account_status")
-    return "/settings/profile";
+  if (type === "verification_result") return "/onboarding/verify";
+  if (type.startsWith("credential")) return "/profile/edit";
+  if (type === "application_decided") return "/onboarding/status";
+  if (type === "account_status") return "/settings";
   return "/notifications";
 }
 const subjectKeys: Partial<Record<NotifType, string>> = {

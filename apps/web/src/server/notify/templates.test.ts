@@ -6,6 +6,7 @@ import fragment from "../../../messages/fragments/l-msg.json";
 import { notif_type } from "@gigwura/shared/enums";
 import {
   NOTIF_TEMPLATES,
+  notificationHref,
   renderNotification,
 } from "@gigwura/server/notify/templates";
 import { canonicalParams, smsAllowed } from "@gigwura/server/notify/outbox";
@@ -40,6 +41,17 @@ const params = {
   preview: "Please check",
   contractId: "contract-id",
 };
+it("routes identity and account notifications to the implemented screens", () => {
+  expect(notificationHref("verification_result", {})).toBe(
+    "/onboarding/verify",
+  );
+  expect(notificationHref("credential_result", {})).toBe("/profile/edit");
+  expect(notificationHref("credential_expiring", {})).toBe("/profile/edit");
+  expect(notificationHref("application_decided", {})).toBe(
+    "/onboarding/status",
+  );
+  expect(notificationHref("account_status", {})).toBe("/settings");
+});
 it.each(notif_type)(
   "renders %s with plain text, escaped HTML and preferences link",
   (type) => {
