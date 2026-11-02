@@ -1157,7 +1157,7 @@
       "verified": "Identity verification",
       "recency": "Recent activity",
       "credentialBonus": "Professional credential bonus",
-      "explanation": "Ratings count for 40%, completed contracts 20%, reply speed 15%, on-time delivery 10%, identity verification 10% and recent activity 5%. A professional credential adds up to 5 percentage points, with the total capped at 100%. Limited availability reduces the score by 5%."
+      "explanation": "Ratings count for {rating}%, completed contracts {volume}%, reply speed {response}%, on-time delivery {onTime}%, identity verification {verified}% and recent activity {recency}%. A professional credential adds up to {bonus} percentage points, with the total capped at 100%. Limited availability reduces the score by {limitedPenalty}%."
     }
   },
   "concierge": {
@@ -2219,7 +2219,27 @@
       "select": "Select",
       "remove": "Remove",
       "assignedTo": "Assigned to",
-      "assignToMe": "Assign to me"
+      "assignToMe": "Assign to me",
+      "submitted": "Submitted",
+      "expired": "Expired",
+      "response": "Response",
+      "statement": "Statement",
+      "deliveries": "Deliveries",
+      "clientRefund": "Client refund",
+      "freelancerGross": "Freelancer allocation",
+      "freelancerNet": "Freelancer receives",
+      "platformFee": "Platform fee",
+      "split": "Preview a decision",
+      "rationale": "Decision rationale",
+      "refundProcessingFee": "Refund the processing fee",
+      "irreversible": "This decision cannot be reversed.",
+      "evidenceFile": "Open attachment",
+      "noResponse": "No response received yet.",
+      "reportTarget": "Reported item",
+      "reportReason": "Report reason",
+      "reportDetails": "Reporter details",
+      "systemMessage": "System update",
+      "stage": "Stage"
     },
     "statistics": {
       "users": {
@@ -2262,6 +2282,17 @@
       "payment24h": "Payments in the last 24 hours",
       "payment7d": "Payments in the last 7 days",
       "payouts": "Payouts"
+    },
+    "safetyFlags": {
+      "contact_info_masked": "Contact information shared",
+      "rate_limited": "Rate limit reached",
+      "duplicate_id": "ID used by another account",
+      "duplicate_payout_method": "Payout account shared",
+      "suspicious_login": "Unusual sign-in",
+      "webhook_signature_failed": "Invalid provider signature",
+      "payment_anomaly": "Payment needs review",
+      "kyc_spoof_detected": "Identity spoof detected",
+      "provider_unavailable": "Verification provider unavailable"
     }
   },
   "legal": {
