@@ -10,7 +10,7 @@ export async function POST(request: Request) {
     return Response.json({ errorKey: "errors.forbidden" }, { status: 401 });
   try {
     configurePayments();
-    registerApplicationTasks();
+    await registerApplicationTasks();
     return Response.json({ status: "ok", ...(await sweep()) });
   } catch (error) {
     createLogger(crypto.randomUUID())("sweeper.unavailable", { error });

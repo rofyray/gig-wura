@@ -1,5 +1,9 @@
 import "server-only";
-import { type Transaction } from "@gigwura/db";
+import { getDatabase, type Transaction } from "@gigwura/db";
+import {
+  registerJobTaskHandlers,
+  ensureJobMaintenance,
+} from "@gigwura/server/jobs/tasks";
 import { registerKycTaskHandlers } from "@gigwura/server/kyc/index";
 import { resetExpiredAvailability } from "@gigwura/server/users/index";
 import { registerDailyMaintenance } from "@gigwura/server/scheduler/foundation";
@@ -18,10 +22,12 @@ async function dailyMaintenance(tx: Transaction) {
   await resetExpiredAvailability(tx);
   await dataRights().pruneExports(tx);
 }
-export function registerApplicationTasks() {
+export async function registerApplicationTasks() {
   registerKycTaskHandlers();
+  registerJobTaskHandlers();
   registerTaskHandler("requirements_deadline", serviceRequirementsDeadline);
   registerTaskHandler("data_export", exportData);
   registerTaskHandler("account_purge", purgeAccount);
   registerDailyMaintenance(dailyMaintenance);
+  await getDatabase().transaction(ensureJobMaintenance);
 }

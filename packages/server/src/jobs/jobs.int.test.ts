@@ -36,7 +36,7 @@ import {
 } from "../proposals/service";
 import { createOfferFromProposalTx } from "../proposals/offers";
 import { getAvailableJob, publicJob } from "./queries";
-import { staleJobNudge } from "./tasks";
+import { ensureJobMaintenance, resetAllowances, staleJobNudge } from "./tasks";
 import { clock } from "../clock";
 import { activeUser } from "./common";
 import { withAuthContext, type AuthContext } from "../auth/context";
@@ -46,6 +46,46 @@ if (!url || !["127.0.0.1", "localhost"].includes(new URL(url).hostname))
   throw new Error("Local database required");
 const { db, close } = createDatabase(url);
 afterAll(close);
+it("seeds monthly allowance maintenance once and schedules its next period", async () =>
+  rolledBack(db, async (tx) => {
+    const now = new Date("2040-11-15T12:00:00Z");
+    const mockedClock = vi.spyOn(clock, "now").mockReturnValue(now);
+    try {
+      await ensureJobMaintenance(tx);
+      await ensureJobMaintenance(tx);
+      const rows = await tx
+        .select()
+        .from(scheduledTasks)
+        .where(
+          and(
+            eq(scheduledTasks.type, "reset_allowances"),
+            eq(scheduledTasks.runAt, new Date("2040-11-01T00:00:00Z")),
+          ),
+        );
+      expect(rows).toHaveLength(1);
+      await resetAllowances(rows[0]!, tx);
+      const next = await tx
+        .select()
+        .from(scheduledTasks)
+        .where(
+          and(
+            eq(scheduledTasks.type, "reset_allowances"),
+            eq(scheduledTasks.runAt, new Date("2040-12-01T00:00:00Z")),
+          ),
+        );
+      expect(next).toHaveLength(1);
+      mockedClock.mockReturnValue(new Date("2040-12-15T12:00:00Z"));
+      await ensureJobMaintenance(tx);
+      expect(
+        await tx
+          .select()
+          .from(scheduledTasks)
+          .where(eq(scheduledTasks.dedupeKey, next[0]!.dedupeKey)),
+      ).toHaveLength(1);
+    } finally {
+      mockedClock.mockRestore();
+    }
+  }));
 async function actor(tx: Transaction, freelancer = false) {
   const id = randomUUID();
   await tx.execute(
@@ -675,14 +715,12 @@ it("concurrent client invite and freelancer application on different jobs do not
   }));
 it("concurrent applications on different jobs still serialize the last monthly allowance", async () =>
   committedFixture(async (f, secondJobId) => {
-    await db
-      .insert(proposalAllowances)
-      .values({
-        userId: f.freelancer,
-        period: clock.now().toISOString().slice(0, 7),
-        used: 29,
-        limit: 30,
-      });
+    await db.insert(proposalAllowances).values({
+      userId: f.freelancer,
+      period: clock.now().toISOString().slice(0, 7),
+      used: 29,
+      limit: 30,
+    });
     const ready = signal();
     let entered = 0;
     const results = await Promise.allSettled(

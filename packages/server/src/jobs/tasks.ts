@@ -12,6 +12,20 @@ import {
 import { jobConfig, lockedJob, shiftedDate } from "./common";
 import { endJob } from "./service";
 
+/** Idempotent initial monthly seed; subsequent periods are scheduled by the handler. */
+export async function ensureJobMaintenance(tx: Transaction) {
+  const month = structuredClone(clock.now());
+  month.setUTCDate(1);
+  month.setUTCHours(0, 0, 0, 0);
+  await enqueueTask(
+    tx,
+    "reset_allowances",
+    "00000000-0000-4000-8000-000000000001",
+    month,
+    month.getTime(),
+  );
+}
+
 export async function staleJobNudge(task: Task, tx: Transaction) {
   const job = await lockedJob(tx, task.refId);
   if (job.status !== "open") return;
