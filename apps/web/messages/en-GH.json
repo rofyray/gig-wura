@@ -895,7 +895,10 @@
       "body": "No money was taken. Check your balance or try another method."
     },
     "cancelled": "You closed the payment window. Nothing was charged.",
-    "badge": "SecurePay protected"
+    "badge": "SecurePay protected",
+    "cancelledPending": "You closed the payment window. If you approved a payment, we’ll confirm it and notify you.",
+    "unavailable": "We can’t confirm this payment right now. Check your payments before trying again.",
+    "refunded": "This payment needs a refund or review. Check your payments for updates."
   },
   "jobs": {
     "post": {
@@ -1384,7 +1387,9 @@
       "body": "Payouts are usually sent within minutes. MoMo payouts are free.",
       "otp": "For your safety, enter the code we sent to {phone}.",
       "done": "{amount} is on its way to {method}.",
-      "minimum": "You can withdraw once you have at least {amount} available."
+      "minimum": "You can withdraw once you have at least {amount} available.",
+      "processing": "A payout is already being sent. Wait for it to finish before withdrawing again.",
+      "queued": "Your withdrawal is queued. You can follow it in payout history."
     },
     "autoPayout": "Send money to me automatically when it's available",
     "split": {
@@ -1424,7 +1429,18 @@
       "makeDefault": "Make default",
       "otp": "Enter the code we sent to {phone} to add this account.",
       "added": "Payout account added. We sent you a confirmation.",
-      "duplicate": "This account is already linked to another GigWura profile. Our team will review it."
+      "duplicate": "This account is already linked to another GigWura profile. Our team will review it.",
+      "check": "Check account name",
+      "review": "This account is saved. Payouts will wait while our team checks it."
+    },
+    "paidOut": {
+      "label": "Paid out"
+    },
+    "tip": {
+      "bankForLarge": "For larger payouts, use a bank account to avoid MoMo wallet limits."
+    },
+    "otp": {
+      "hint": "Enter the code sent to your verified phone or email."
     }
   },
   "payments": {
@@ -1456,7 +1472,12 @@
     "total": "Total",
     "whtNote": "If your business withholds tax on payments for services, that's handled by your business under GRA rules. GigWura doesn't withhold tax.",
     "download": "Download PDF",
-    "footer": "GigWura · gigwura.com · Questions? Message us on WhatsApp."
+    "footer": "GigWura · gigwura.com · Questions? Message us on WhatsApp.",
+    "list": {
+      "title": "Receipts",
+      "empty": "Your receipts will show here.",
+      "filter": "Receipt type"
+    }
   },
   "messages": {
     "title": "Messages",
@@ -1864,6 +1885,10 @@
     },
     "messages": {
       "blocked": "You can’t send messages to this conversation."
+    },
+    "contract": {
+      "fundedWorkOutstanding": "Finish or resolve the funded work before ending this contract.",
+      "revisionsExhausted": "All included revisions have been used."
     }
   },
   "email": {
