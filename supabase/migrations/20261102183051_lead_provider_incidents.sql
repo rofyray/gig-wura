@@ -1,0 +1,1 @@
+ALTER TYPE "public"."safety_event_type" ADD VALUE 'provider_unavailable';

@@ -408,7 +408,7 @@
     },
     "otp": {
       "title": "Enter the code",
-      "body": "We sent a 6-digit code to {phone}. It expires in 10 minutes.",
+      "body": "We sent a 6-digit code to {phone}. It expires in 5 minutes.",
       "resend": "Send a new code",
       "resendIn": "You can ask for a new code in {seconds}s",
       "wrongNumber": "Wrong number? <link>Change it</link>",
@@ -1743,7 +1743,7 @@
     "footer": "n/a"
   },
   "sms": {
-    "otp": "Your GigWura code is {code}. It expires in 10 minutes. Never share it. GigWura will never call to ask for it.",
+    "otp": "Your GigWura code is {code}. It expires in 5 minutes. Never share it. GigWura will never call to ask for it.",
     "paymentReceived": "GigWura: Payment of GHS {amount} for \"{title}\" is in SecurePay. Work can start.",
     "payoutSent": "GigWura: GHS {amount} sent to your {network} {masked}. Check your wallet for details.",
     "disputeDecided": "GigWura: A decision has been made on \"{title}\". Open the Workroom to see it.",
