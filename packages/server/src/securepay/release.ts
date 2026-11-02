@@ -207,6 +207,7 @@ export async function applyDisputeSplit(
     toClientPesewas: number;
     decidedBy: string;
     disputeId: string;
+    refundProcessingFee?: boolean;
   },
 ) {
   const { m } = await lockMilestone(tx, milestoneId);
@@ -214,11 +215,13 @@ export async function applyDisputeSplit(
     refund = pesewas(split.toClientPesewas),
     held = await heldAmount(tx, m.id);
   if (!split.disputeId || !split.decidedBy) throw new DomainError("VALIDATION");
+  if (split.refundProcessingFee && !refund) throw new DomainError("VALIDATION");
   const intent = `dispute:${split.disputeId}`;
   const refundReason = {
     code: "dispute_split",
     requestedBy: split.decidedBy,
     requestId: intent,
+    refundProcessingFee: split.refundProcessingFee ?? false,
   };
   const [priorRelease] = await tx
     .select()
@@ -264,11 +267,7 @@ export async function applyDisputeSplit(
   if (release + refund !== held || held <= 0)
     throw new DomainError("AMOUNT_OUT_OF_RANGE");
   const refundResult = refund
-    ? await refundMilestone(tx, m.id, refund, {
-        code: "dispute_split",
-        requestedBy: split.decidedBy,
-        requestId: `dispute:${split.disputeId}`,
-      })
+    ? await refundMilestone(tx, m.id, refund, refundReason)
     : undefined;
   const releaseResult = release
     ? await releaseAmount(tx, m.id, release, "admin", intent, refund)
