@@ -2541,5 +2541,9 @@
       "citg": "CITG membership checked.",
       "cimg": "CIMG membership checked."
     }
+  },
+  "support": {
+    "whatsappPrefill": "Hi GigWura, I need help.",
+    "whatsappReference": "Reference: {reference}"
   }
 }
