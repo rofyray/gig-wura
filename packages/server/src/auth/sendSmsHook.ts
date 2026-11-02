@@ -114,7 +114,7 @@ export function createSmsHook(options: {
       const [counts] = await tx
         .select({
           day: sql<number>`count(*)::int`,
-          ten: sql<number>`count(*) filter(where ${smsLog.createdAt} >= ${new Date(now.getTime() - 600000)} and ${smsLog.toHash}=${toHash} and ${smsLog.template}='otp')::int`,
+          ten: sql<number>`count(*) filter(where ${smsLog.createdAt} >= ${new Date(now.getTime() - 600000).toISOString()} and ${smsLog.toHash}=${toHash} and ${smsLog.template}='otp')::int`,
           phone: sql<number>`count(*) filter(where ${smsLog.toHash}=${toHash} and ${smsLog.template}='otp')::int`,
         })
         .from(smsLog)
@@ -131,16 +131,14 @@ export function createSmsHook(options: {
         sql`select public.consume_rate_limit(${`otp:${toHash}:10m`},3,${3 / 600}) and public.consume_rate_limit(${`otp:${toHash}:1d`},10,${10 / 86400}) as allowed`,
       );
       if (!limit?.allowed) return "limited";
-      await tx
-        .insert(smsLog)
-        .values({
-          id,
-          toHash,
-          template: "otp",
-          provider: adapter.name,
-          status: "reserved",
-          createdAt: now,
-        });
+      await tx.insert(smsLog).values({
+        id,
+        toHash,
+        template: "otp",
+        provider: adapter.name,
+        status: "reserved",
+        createdAt: now,
+      });
       return "send";
     });
     if (reservation === "duplicate") return Response.json({});

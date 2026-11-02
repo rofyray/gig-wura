@@ -6,6 +6,7 @@ import {
   reviews,
   services,
   type Database,
+  type Transaction,
 } from "@gigwura/db";
 import { z } from "zod";
 import { handleSchema, portfolioSchema } from "./validation";
@@ -23,9 +24,24 @@ const profileSchema = z.object({
   subcategory_ids: z.array(z.string()).nullable(),
   skills: z.array(z.string()).nullable(),
   tools: z.array(z.string()).nullable(),
-  hourly_guide_pesewas: z.number().nullable(),
-  project_from_pesewas: z.number().nullable(),
-  monthly_from_pesewas: z.number().nullable(),
+  hourly_guide_pesewas: z.coerce
+    .number()
+    .int()
+    .nonnegative()
+    .max(Number.MAX_SAFE_INTEGER)
+    .nullable(),
+  project_from_pesewas: z.coerce
+    .number()
+    .int()
+    .nonnegative()
+    .max(Number.MAX_SAFE_INTEGER)
+    .nullable(),
+  monthly_from_pesewas: z.coerce
+    .number()
+    .int()
+    .nonnegative()
+    .max(Number.MAX_SAFE_INTEGER)
+    .nullable(),
   availability: z.object({
     status: z.enum(["available", "limited", "away"]),
     return_date: z.string().optional(),
@@ -41,7 +57,7 @@ const profileSchema = z.object({
 });
 export async function getPublicProfile(
   handle: string,
-  db: Database = getDatabase(),
+  db: Database | Transaction = getDatabase(),
 ) {
   const parsed = handleSchema.safeParse(handle);
   if (!parsed.success) return null;

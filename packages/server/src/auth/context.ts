@@ -8,7 +8,10 @@ export interface AuthContext {
   stepUpToken?: string;
   emailVerified: boolean;
   phoneVerified: boolean;
-  appMetadata: { role?: string; admin_scopes?: string[] };
+  appMetadata: {
+    role?: string | undefined;
+    admin_scopes?: string[] | undefined;
+  };
 }
 const context = new AsyncLocalStorage<AuthContext>();
 /** Populate only after Auth verifies the user and JWT; never from action input. */

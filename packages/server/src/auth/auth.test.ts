@@ -2,11 +2,7 @@ import { createHmac, randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { normalizePhone } from "./phone";
 import { hasRecentOtp } from "./stepUp";
-import {
-  currentAuthContext,
-  withAuthContext,
-  type AuthContext,
-} from "./context";
+import { currentAuthContext, withAuthContext } from "./context";
 import { verifySmsHook } from "./sendSmsHook";
 const now = new Date("2026-11-02T12:00:00Z");
 const key = Buffer.alloc(32, 7);

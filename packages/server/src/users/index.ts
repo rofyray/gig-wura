@@ -424,21 +424,17 @@ export function createUserServices(
               },
             })
             .where(eq(users.id, userId));
-        await tx
-          .insert(auditLogs)
-          .values({
-            actorId: adminId,
-            scopes,
-            action: `application.${decision.decision}`,
-            targetTable: "freelancer_profiles",
-            targetId: userId,
-            before: { status: profile.applicationStatus },
-            after: { status: decision.decision },
-            reason:
-              decision.overrideReason ??
-              decision.reasons.join(",") ??
-              "approved",
-          });
+        await tx.insert(auditLogs).values({
+          actorId: adminId,
+          scopes,
+          action: `application.${decision.decision}`,
+          targetTable: "freelancer_profiles",
+          targetId: userId,
+          before: { status: profile.applicationStatus },
+          after: { status: decision.decision },
+          reason:
+            decision.overrideReason ?? decision.reasons.join(",") ?? "approved",
+        });
         await notify(
           tx,
           userId,
