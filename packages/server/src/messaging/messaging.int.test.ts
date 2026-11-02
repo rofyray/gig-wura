@@ -241,11 +241,12 @@ it("contract conversation is unique, unmasks pair and authenticates real attachm
     }),
   ).rejects.toMatchObject({ code: "FORBIDDEN" });
   const signed = await uploads.signContractUpload(a.id, {
-    contractId: contract!.id,
+    contractId: contract!.id.toUpperCase(),
     fileName: "work.pdf",
     size: 5,
     mime: "application/pdf",
   });
+  expect(signed.path.startsWith(`${contract!.id}/${a.id}/`)).toBe(true);
   const upload = await a.client.storage
     .from("contract-files")
     .uploadToSignedUrl(signed.path, signed.token, Buffer.from("%PDF-"), {

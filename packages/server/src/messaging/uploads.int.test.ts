@@ -55,24 +55,29 @@ it("finalizes at most 200 uploads, allows replacement, and prevents cross-contra
   for (let offset = 0; offset < 199; offset += 10) {
     const batch = await Promise.all(
       Array.from({ length: Math.min(10, 199 - offset) }, (_, index) =>
-        upload(`${ids[0]}/${a.id}/${offset + index}.pdf`),
+        upload(
+          `${(offset + index) % 2 === 0 ? ids[0]!.toUpperCase() : ids[0]}/${a.id}/${offset + index}.pdf`,
+        ),
       ),
     );
     for (const result of batch) expect(result.error).toBeNull();
   }
   const race = await Promise.all([
     upload(`${ids[0]}/${a.id}/race-a.pdf`),
-    upload(`${ids[0]}/${a.id}/race-b.pdf`),
+    upload(`${ids[0]!.toUpperCase()}/${a.id}/race-b.pdf`),
   ]);
   expect(race.filter((result) => !result.error)).toHaveLength(1);
   expect((await upload(`${ids[0]}/${a.id}/201.pdf`)).error).not.toBeNull();
-  expect((await upload(`${ids[0]}/${a.id}/0.pdf`, true)).error).toBeNull();
+  expect(
+    (await upload(`${ids[0]!.toUpperCase()}/${a.id}/0.pdf`, true)).error,
+  ).toBeNull();
   const source = `${ids[1]}/${a.id}/${randomUUID()}.pdf`;
   expect((await upload(source)).error).toBeNull();
   expect(
-    (await bucket.move(source, `${ids[0]}/${a.id}/moved.pdf`)).error,
+    (await bucket.move(source, `${ids[0]!.toUpperCase()}/${a.id}/moved.pdf`))
+      .error,
   ).not.toBeNull();
-  const previous = `${ids[0]}/${a.id}/0.pdf`,
+  const previous = `${ids[0]!.toUpperCase()}/${a.id}/0.pdf`,
     renamed = `${ids[0]}/${a.id}/renamed.pdf`;
   expect((await bucket.move(previous, renamed)).error).toBeNull();
   paths.delete(previous);
@@ -88,7 +93,7 @@ it("finalizes at most 200 uploads, allows replacement, and prevents cross-contra
   );
   await expect(
     uploads.signContractUpload(a.id, {
-      contractId: ids[0]!,
+      contractId: ids[0]!.toUpperCase(),
       fileName: "over.pdf",
       mime: "application/pdf",
       size: 5,
