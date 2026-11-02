@@ -429,3 +429,23 @@ it("orders system messages by insertion time inside an older caller transaction"
     expect(row?.ordered).toBe(true);
   });
 });
+
+it("preserves concierge provenance when reopening a pair conversation", async () => {
+  const conciergeRequestId = randomUUID();
+  const row = await getOrCreatePairConversation(
+    a.id,
+    outsider.id,
+    { conciergeRequestId },
+    db,
+  );
+  conversationIds.push(row.id);
+  expect(row.context).toEqual({ conciergeRequestId });
+  const reopened = await getOrCreatePairConversation(
+    outsider.id,
+    a.id,
+    undefined,
+    db,
+  );
+  expect(reopened.id).toBe(row.id);
+  expect(reopened.context).toEqual({ conciergeRequestId });
+});

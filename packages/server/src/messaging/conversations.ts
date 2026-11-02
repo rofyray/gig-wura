@@ -14,6 +14,7 @@ const contextSchema = z.strictObject({
   jobId: idSchema.optional(),
   serviceId: idSchema.optional(),
   proposalId: idSchema.optional(),
+  conciergeRequestId: idSchema.optional(),
 });
 export function sortedPair(a: string, b: string) {
   a = idSchema.parse(a).toLowerCase();

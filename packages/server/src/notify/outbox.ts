@@ -87,6 +87,8 @@ export function canonicalParams(
       amount: formatGHS(params.amount),
       amountCedis: fromPesewas(params.amount),
     };
+  if (type === "proposal_status")
+    return { ...params, reason: params.reason ?? "" };
   if (type === "account_status")
     return { ...params, status: params.status ?? params.state ?? "" };
   if (type === "application_decided")

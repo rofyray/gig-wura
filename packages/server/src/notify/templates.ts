@@ -26,6 +26,8 @@ export function notificationHref(type: NotifType, params: NotificationParams) {
     params.requestId
   )
     return `/settings/privacy?requestId=${encodeURIComponent(params.requestId)}`;
+  if (type === "concierge_shortlist" && params.requestId)
+    return `/concierge/${encodeURIComponent(params.requestId)}`;
   if (params.conversationId)
     return `/messages/${encodeURIComponent(params.conversationId)}`;
   if (params.contractId)
@@ -130,6 +132,7 @@ export function renderNotification(
     state: "",
     decision: "",
     result: "",
+    reason: "",
     type: "",
     ...params,
   };

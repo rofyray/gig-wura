@@ -194,3 +194,32 @@ it("email rendering never loads or validates the SMS template", () => {
   expect(result.text).toContain("Fix `SUM`");
   expect(result.smsText).toBeUndefined();
 });
+
+it("links a concierge shortlist to its owner-protected request", () => {
+  expect(
+    notificationHref("concierge_shortlist", { requestId: "request-1" }),
+  ).toBe("/concierge/request-1");
+  expect(
+    notificationHref("concierge_shortlist", { requestId: "//elsewhere.test" }),
+  ).toBe("/concierge/%2F%2Felsewhere.test");
+});
+
+it("includes a translated proposal decline reason without exposing internal reason codes", () => {
+  const values = canonicalParams("proposal_status", {
+    job: "Bookkeeping",
+    status: "declined",
+    reason: "timing",
+  });
+  const notice = renderNotification(
+    "proposal_status",
+    values,
+    (key, params) => t(key as Parameters<typeof t>[0], params),
+    "https://gigwura.test",
+    "email",
+  );
+  expect(notice.text).toContain("The timing didn't work for the client.");
+  expect(notice.text).not.toContain("reason:");
+  expect(
+    canonicalParams("proposal_status", { status: "shortlisted" }).reason,
+  ).toBe("");
+});
