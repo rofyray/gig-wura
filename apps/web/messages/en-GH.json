@@ -1722,6 +1722,9 @@
     },
     "application": {
       "verifyFirst": "Verify your identity before submitting your application."
+    },
+    "messages": {
+      "blocked": "You can’t send messages to this conversation."
     }
   },
   "email": {
