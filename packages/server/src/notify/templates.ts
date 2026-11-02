@@ -84,6 +84,7 @@ const requiredParams: Partial<Record<NotifType, string[]>> = {
   request_status: ["title"],
   dispute_update: ["title"],
   review_received: ["name", "title"],
+  review_prompt: ["name", "title"],
   message_received: ["name", "preview"],
   credential_result: ["body"],
   credential_expiring: ["body", "date"],
