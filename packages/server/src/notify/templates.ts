@@ -30,6 +30,8 @@ export function notificationHref(type: NotifType, params: NotificationParams) {
     return `/concierge/${encodeURIComponent(params.requestId)}`;
   if (params.conversationId)
     return `/messages/${encodeURIComponent(params.conversationId)}`;
+  if ((type === "offer_received" || type === "offer_status") && params.offerId)
+    return `/messages/offers/${encodeURIComponent(params.offerId)}`;
   if (params.contractId)
     return `/workroom/${encodeURIComponent(params.contractId)}`;
   if (type === "proposal_status") return "/proposals";

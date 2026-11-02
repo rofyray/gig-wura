@@ -28,6 +28,7 @@ const params = {
   days: 2,
   count: 2,
   number: 1,
+  cycle: 2,
   body: "ICAG",
   preview: "Please check",
   contractId: "contract-id",
@@ -219,4 +220,31 @@ it.each(notif_type)("has a settings label for notification %s", (type) => {
   const label = t(`settings.notificationTypes.${type}`);
   expect(label).toBeTruthy();
   expect(label).not.toContain("settings.notificationTypes.");
+});
+
+it("retainer cancellation names the final cycle and links to its workroom", () => {
+  const result = renderNotification(
+    "retainer_cancelled",
+    params,
+    (key, values) => t(key as Parameters<typeof t>[0], values),
+    "https://gigwura.test",
+    "email",
+  );
+  expect(result.text).toContain("Monthly books ends after month 2.");
+  expect(result.text).toContain("/workroom/contract-id");
+});
+
+it("routes offer notifications to participant-guarded acceptance", () => {
+  expect(
+    notificationHref("offer_received", { offerId: "offer-1", jobId: "job-1" }),
+  ).toBe("/messages/offers/offer-1");
+  expect(notificationHref("offer_status", { offerId: "//external.test" })).toBe(
+    "/messages/offers/%2F%2Fexternal.test",
+  );
+  expect(
+    notificationHref("offer_received", {
+      offerId: "offer-1",
+      conversationId: "pair-1",
+    }),
+  ).toBe("/messages/pair-1");
 });
