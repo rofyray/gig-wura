@@ -259,6 +259,11 @@ export const ledger_tx_type = [
 ] as const;
 export type LedgerTxType = (typeof ledger_tx_type)[number];
 export const notif_type = [
+  "contract_completed",
+  "contract_ended",
+  "retainer_paused",
+  "retainer_resumed",
+  "retainer_cancelled",
   "application_decided",
   "verification_result",
   "proposal_received",

@@ -58,6 +58,11 @@ const subjectKeys: Partial<Record<NotifType, string>> = {
   request_received: "requestReceived",
 };
 const requiredParams: Partial<Record<NotifType, string[]>> = {
+  contract_completed: ["title"],
+  contract_ended: ["title"],
+  retainer_paused: ["title"],
+  retainer_resumed: ["title"],
+  retainer_cancelled: ["title", "cycle"],
   job_invited: ["job"],
   job_stale_nudge: ["job"],
   job_status: ["job"],
