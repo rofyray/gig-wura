@@ -121,6 +121,41 @@ it("restricts credential insertion to safe submitted fields", async () => {
     (await other.client.from("credentials").insert(payload)).error,
   ).not.toBeNull();
 });
+it("binds credential evidence to the submitter's safe storage path", async () => {
+  const payload = {
+    user_id: owner.id,
+    body: "ICAG",
+    member_number: "path-test",
+  };
+  expect(
+    (
+      await owner.client.from("credentials").insert({
+        ...payload,
+        evidence_path: `${owner.id}/credential.pdf`,
+      })
+    ).error,
+  ).toBeNull();
+  for (const path of [
+    `${other.id}/credential.pdf`,
+    `${owner.id}/../credential.pdf`,
+    `${owner.id}/./credential.pdf`,
+    `${owner.id}//credential.pdf`,
+    `${owner.id}/`,
+    `${owner.id}/folder\\credential.pdf`,
+    `${owner.id}/https:credential.pdf`,
+    `${owner.id}/%2e%2e/${other.id}/proof.pdf`,
+    `${owner.id}/%2E./${other.id}/proof.pdf`,
+    `${owner.id}/%2f${other.id}/proof.pdf`,
+    `${owner.id}/proof.pdf?download=other`,
+    `${owner.id}/proof.pdf#other`,
+    `${owner.id}/\nproof.pdf`,
+  ]) {
+    const result = await owner.client
+      .from("credentials")
+      .insert({ ...payload, evidence_path: path });
+    expect(result.error?.code, path).toBe("23514");
+  }
+});
 it("prevents block ownership forgery", async () => {
   expect(
     (

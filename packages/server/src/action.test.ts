@@ -51,3 +51,24 @@ it("hides unknown errors", async () => {
   });
   expect(deps.reportError).toHaveBeenCalledOnce();
 });
+it("keeps a handled-error request alive until its asynchronous reporter finishes", async () => {
+  const deps = dependencies();
+  let finishReporting!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    finishReporting = resolve;
+  });
+  deps.getSessionUser = () => Promise.reject(new Error("provider failure"));
+  deps.reportError = vi.fn(() => pending);
+  let returned = false;
+  const result = createAction(deps)(
+    z.string(),
+    vi.fn(),
+  )("input").then((value) => {
+    returned = true;
+    return value;
+  });
+  await vi.waitFor(() => expect(deps.reportError).toHaveBeenCalledOnce());
+  expect(returned).toBe(false);
+  finishReporting();
+  expect(await result).toEqual({ ok: false, errorKey: "errors.generic" });
+});

@@ -13,6 +13,8 @@
         "APP_BASE_URL",
         "CRON_SECRET",
         "HASH_PEPPER",
+        "SENTRY_DSN",
+        "VERCEL_ENV",
         "KYC_PROVIDER",
         "SMS_DRIVER",
         "EMAIL_DRIVER",

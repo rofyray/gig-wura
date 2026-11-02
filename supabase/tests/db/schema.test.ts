@@ -138,6 +138,66 @@ it("contains each declared column", async () => {
         `${table}.${column}`,
       ).toBe(true);
 });
+it("publishes only the three V1 realtime tables", async () => {
+  const tables = await sql<
+    { tablename: string }[]
+  >`select tablename from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' order by tablename`;
+  expect(tables.map((row) => row.tablename)).toEqual([
+    "messages",
+    "milestones",
+    "notifications",
+  ]);
+});
+it("provides the V1 browse, inbox, money and operational queue indexes", async () => {
+  const indexes = await sql<
+    { tablename: string; indexdef: string }[]
+  >`select tablename,indexdef from pg_indexes where schemaname='public'`;
+  const required: [string, string[], string?][] = [
+    ["services", ["status", "category_id", "published_at"]],
+    ["services", ["status", "subcategory_id", "min_price_pesewas"]],
+    ["services", ["freelancer_id", "status"]],
+    ["services", ["search"], "gin"],
+    ["services", ["title", "gin_trgm_ops"], "gin"],
+    ["freelancer_profiles", ["published", "ranking_score"]],
+    ["freelancer_profiles", ["category_ids"], "gin"],
+    ["freelancer_profiles", ["skills"], "gin"],
+    ["freelancer_profiles", ["search"], "gin"],
+    ["freelancer_profiles", ["handle", "gin_trgm_ops"], "gin"],
+    ["jobs", ["status", "visibility", "category_id", "published_at"]],
+    ["jobs", ["client_id", "created_at"]],
+    ["jobs", ["search"], "gin"],
+    ["proposals", ["job_id", "status", "created_at"]],
+    ["proposals", ["freelancer_id", "created_at"]],
+    ["contracts", ["client_id", "updated_at"]],
+    ["contracts", ["freelancer_id", "updated_at"]],
+    ["milestones", ["contract_id", "seq"]],
+    ["milestones", ["state"]],
+    ["scheduled_tasks", ["status", "run_at", "WHERE", "pending"]],
+    ["payouts", ["user_id", "created_at"]],
+    ["payouts", ["status", "created_at"]],
+    ["payments", ["contract_id", "created_at"]],
+    ["payments", ["reference", "UNIQUE"]],
+    ["conversations", ["user_a", "updated_at"]],
+    ["conversations", ["user_b", "updated_at"]],
+    ["messages", ["conversation_id", "created_at"]],
+    ["notifications", ["user_id", "created_at", "WHERE", "read_at IS NULL"]],
+    ["reviews", ["reviewee_id", "status", "published_at"]],
+    ["disputes", ["state", "target_decision_at"]],
+    ["reports", ["status", "created_at"]],
+    ["concierge_requests", ["status", "created_at"]],
+  ];
+  for (const [table, fragments, method = "btree"] of required) {
+    expect(
+      indexes.some(
+        (index) =>
+          index.tablename === table &&
+          index.indexdef.includes(`USING ${method}`) &&
+          fragments.every((fragment) => index.indexdef.includes(fragment)),
+      ),
+      `${table}: ${fragments.join(", ")}`,
+    ).toBe(true);
+  }
+});
 it("keeps every SQL enum in parity with shared types", async () => {
   const rows = await sql<
     { name: string; values: string[] }[]

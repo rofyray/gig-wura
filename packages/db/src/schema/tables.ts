@@ -306,7 +306,20 @@ export const credentials = pgTable(
       .notNull()
       .defaultNow(),
   },
-  () => [],
+  (t) => [
+    check(
+      "credentials_evidence_owner_check",
+      sql`${t.evidencePath} is null or (
+      char_length(${t.evidencePath}) <= 1024
+      and ${t.evidencePath} like ${t.userId}::text || '/%'
+      and ${t.evidencePath} !~ '/($|/)'
+      and ${t.evidencePath} !~ '(^|/)\\.{1,2}(/|$)'
+      and position(':' in ${t.evidencePath}) = 0
+      and position(chr(92) in ${t.evidencePath}) = 0
+      and ${t.evidencePath} !~ '[%?#[:cntrl:]]'
+    )`,
+    ),
+  ],
 ).enableRLS();
 
 export const categories = pgTable(
