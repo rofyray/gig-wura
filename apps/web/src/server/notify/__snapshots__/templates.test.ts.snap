@@ -2,328 +2,328 @@
 
 exports[`renders account_status with plain text, escaped HTML and preferences link 1`] = `
 {
-  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Account update</h1><p>There&#39;s an update on your account.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings/notifications?type=account_status">Manage email preferences</a></p></main></body></html>",
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Account update</h1><p>There&#39;s an update on your account.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
   "subject": "Account update",
   "text": "There's an update on your account.
 
 Open GigWura: https://gigwura.test/workroom/contract-id
 
-Manage email preferences: https://gigwura.test/settings/notifications?type=account_status",
+Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;
 
 exports[`renders application_decided with plain text, escaped HTML and preferences link 1`] = `
 {
-  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Your profile review is done</h1><p>See the result of your review.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings/notifications?type=application_decided">Manage email preferences</a></p></main></body></html>",
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Your profile review is done</h1><p>See the result of your review.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
   "subject": "Your profile review is done",
   "text": "See the result of your review.
 
 Open GigWura: https://gigwura.test/workroom/contract-id
 
-Manage email preferences: https://gigwura.test/settings/notifications?type=application_decided",
+Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;
 
 exports[`renders auto_approve_reminder with plain text, escaped HTML and preferences link 1`] = `
 {
-  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">2 days left to review &quot;Monthly books&quot;</h1><p>&quot;Monthly books&quot; will be approved automatically on 5 November unless you ask for changes.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings/notifications?type=auto_approve_reminder">Manage email preferences</a></p></main></body></html>",
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">2 days left to review &quot;Monthly books&quot;</h1><p>&quot;Monthly books&quot; will be approved automatically on 5 November unless you ask for changes.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
   "subject": "2 days left to review "Monthly books"",
   "text": ""Monthly books" will be approved automatically on 5 November unless you ask for changes.
 
 Open GigWura: https://gigwura.test/workroom/contract-id
 
-Manage email preferences: https://gigwura.test/settings/notifications?type=auto_approve_reminder",
+Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;
 
 exports[`renders concierge_shortlist with plain text, escaped HTML and preferences link 1`] = `
 {
-  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Your shortlist is ready</h1><p>We picked 2 freelancers for your request.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings/notifications?type=concierge_shortlist">Manage email preferences</a></p></main></body></html>",
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Your shortlist is ready</h1><p>We picked 2 freelancers for your request.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
   "subject": "Your shortlist is ready",
   "text": "We picked 2 freelancers for your request.
 
 Open GigWura: https://gigwura.test/workroom/contract-id
 
-Manage email preferences: https://gigwura.test/settings/notifications?type=concierge_shortlist",
+Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;
 
 exports[`renders contract_started with plain text, escaped HTML and preferences link 1`] = `
 {
-  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Contract started</h1><p>&quot;Monthly books&quot; with Ama has started.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings/notifications?type=contract_started">Manage email preferences</a></p></main></body></html>",
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Contract started</h1><p>&quot;Monthly books&quot; with Ama has started.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
   "subject": "Contract started",
   "text": ""Monthly books" with Ama has started.
 
 Open GigWura: https://gigwura.test/workroom/contract-id
 
-Manage email preferences: https://gigwura.test/settings/notifications?type=contract_started",
+Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;
 
 exports[`renders credential_expiring with plain text, escaped HTML and preferences link 1`] = `
 {
-  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Your credential expires soon</h1><p>Your ICAG credential expires on 5 November. Upload a current document to keep your badge.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings/notifications?type=credential_expiring">Manage email preferences</a></p></main></body></html>",
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Your credential expires soon</h1><p>Your ICAG credential expires on 5 November. Upload a current document to keep your badge.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
   "subject": "Your credential expires soon",
   "text": "Your ICAG credential expires on 5 November. Upload a current document to keep your badge.
 
 Open GigWura: https://gigwura.test/workroom/contract-id
 
-Manage email preferences: https://gigwura.test/settings/notifications?type=credential_expiring",
+Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;
 
 exports[`renders credential_result with plain text, escaped HTML and preferences link 1`] = `
 {
-  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Credential review update</h1><p>Open your credential review for details.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings/notifications?type=credential_result">Manage email preferences</a></p></main></body></html>",
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Credential review update</h1><p>Open your credential review for details.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
   "subject": "Credential review update",
   "text": "Open your credential review for details.
 
 Open GigWura: https://gigwura.test/workroom/contract-id
 
-Manage email preferences: https://gigwura.test/settings/notifications?type=credential_result",
+Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;
 
 exports[`renders cycle_opened with plain text, escaped HTML and preferences link 1`] = `
 {
-  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Month 1 of &quot;Monthly books&quot; is ready</h1><p>Month 1 of &quot;Monthly books&quot; starts on 5 November. Pay 50 to continue.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings/notifications?type=cycle_opened">Manage email preferences</a></p></main></body></html>",
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Month 1 of &quot;Monthly books&quot; is ready</h1><p>Month 1 of &quot;Monthly books&quot; starts on 5 November. Pay 50 to continue.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
   "subject": "Month 1 of "Monthly books" is ready",
   "text": "Month 1 of "Monthly books" starts on 5 November. Pay 50 to continue.
 
 Open GigWura: https://gigwura.test/workroom/contract-id
 
-Manage email preferences: https://gigwura.test/settings/notifications?type=cycle_opened",
+Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;
 
 exports[`renders delivery_submitted with plain text, escaped HTML and preferences link 1`] = `
 {
-  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">&quot;Monthly books&quot; has been delivered</h1><p>Ama delivered &quot;Monthly books&quot;. Review it by 5 November.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings/notifications?type=delivery_submitted">Manage email preferences</a></p></main></body></html>",
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">&quot;Monthly books&quot; has been delivered</h1><p>Ama delivered &quot;Monthly books&quot;. Review it by 5 November.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
   "subject": ""Monthly books" has been delivered",
   "text": "Ama delivered "Monthly books". Review it by 5 November.
 
 Open GigWura: https://gigwura.test/workroom/contract-id
 
-Manage email preferences: https://gigwura.test/settings/notifications?type=delivery_submitted",
+Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;
 
 exports[`renders dispute_update with plain text, escaped HTML and preferences link 1`] = `
 {
-  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Dispute update</h1><p>There&#39;s an update on &quot;Monthly books&quot;.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings/notifications?type=dispute_update">Manage email preferences</a></p></main></body></html>",
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Dispute update</h1><p>There&#39;s an update on &quot;Monthly books&quot;.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
   "smsText": "GigWura: A decision has been made on "Monthly books". Open the Workroom to see it.",
   "subject": "Dispute update",
   "text": "There's an update on "Monthly books".
 
 Open GigWura: https://gigwura.test/workroom/contract-id
 
-Manage email preferences: https://gigwura.test/settings/notifications?type=dispute_update",
+Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;
 
 exports[`renders funds_available with plain text, escaped HTML and preferences link 1`] = `
 {
-  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Money available</h1><p>50 is available to withdraw.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings/notifications?type=funds_available">Manage email preferences</a></p></main></body></html>",
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Money available</h1><p>50 is available to withdraw.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
   "subject": "Money available",
   "text": "50 is available to withdraw.
 
 Open GigWura: https://gigwura.test/workroom/contract-id
 
-Manage email preferences: https://gigwura.test/settings/notifications?type=funds_available",
+Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;
 
 exports[`renders message_received with plain text, escaped HTML and preferences link 1`] = `
 {
-  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">New message</h1><p>Ama: Please check</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings/notifications?type=message_received">Manage email preferences</a></p></main></body></html>",
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">New message</h1><p>Ama: Please check</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
   "subject": "New message",
   "text": "Ama: Please check
 
 Open GigWura: https://gigwura.test/workroom/contract-id
 
-Manage email preferences: https://gigwura.test/settings/notifications?type=message_received",
+Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;
 
 exports[`renders milestone_awaiting_funding with plain text, escaped HTML and preferences link 1`] = `
 {
-  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Ready for payment</h1><p>Pay 50 for &quot;Monthly books&quot; to keep the work going.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings/notifications?type=milestone_awaiting_funding">Manage email preferences</a></p></main></body></html>",
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Ready for payment</h1><p>Pay 50 for &quot;Monthly books&quot; to keep the work going.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
   "subject": "Ready for payment",
   "text": "Pay 50 for "Monthly books" to keep the work going.
 
 Open GigWura: https://gigwura.test/workroom/contract-id
 
-Manage email preferences: https://gigwura.test/settings/notifications?type=milestone_awaiting_funding",
+Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;
 
 exports[`renders milestone_funded with plain text, escaped HTML and preferences link 1`] = `
 {
-  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Payment received for &quot;Monthly books&quot;</h1><p>50 for &quot;Monthly books&quot; is in SecurePay.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings/notifications?type=milestone_funded">Manage email preferences</a></p></main></body></html>",
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Payment received for &quot;Monthly books&quot;</h1><p>50 for &quot;Monthly books&quot; is in SecurePay.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
   "smsText": "GigWura: Payment of GHS 50 for "Monthly books" is in SecurePay. Work can start.",
   "subject": "Payment received for "Monthly books"",
   "text": "50 for "Monthly books" is in SecurePay.
 
 Open GigWura: https://gigwura.test/workroom/contract-id
 
-Manage email preferences: https://gigwura.test/settings/notifications?type=milestone_funded",
+Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;
 
 exports[`renders milestone_released with plain text, escaped HTML and preferences link 1`] = `
 {
-  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">You&#39;ve been paid</h1><p>Ama approved &quot;Monthly books&quot;. 50 is clearing in your wallet.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings/notifications?type=milestone_released">Manage email preferences</a></p></main></body></html>",
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">You&#39;ve been paid</h1><p>Ama approved &quot;Monthly books&quot;. 50 is clearing in your wallet.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
   "subject": "You've been paid",
   "text": "Ama approved "Monthly books". 50 is clearing in your wallet.
 
 Open GigWura: https://gigwura.test/workroom/contract-id
 
-Manage email preferences: https://gigwura.test/settings/notifications?type=milestone_released",
+Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;
 
 exports[`renders offer_received with plain text, escaped HTML and preferences link 1`] = `
 {
-  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Ama sent you an offer</h1><p>Ama sent you an offer for &quot;Monthly books&quot;. It expires on 5 November.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings/notifications?type=offer_received">Manage email preferences</a></p></main></body></html>",
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Ama sent you an offer</h1><p>Ama sent you an offer for &quot;Monthly books&quot;. It expires on 5 November.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
   "subject": "Ama sent you an offer",
   "text": "Ama sent you an offer for "Monthly books". It expires on 5 November.
 
 Open GigWura: https://gigwura.test/workroom/contract-id
 
-Manage email preferences: https://gigwura.test/settings/notifications?type=offer_received",
+Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;
 
 exports[`renders offer_status with plain text, escaped HTML and preferences link 1`] = `
 {
-  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Offer updated</h1><p>Ama didn&#39;t respond to &quot;Monthly books&quot; in time.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings/notifications?type=offer_status">Manage email preferences</a></p></main></body></html>",
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Offer updated</h1><p>Ama didn&#39;t respond to &quot;Monthly books&quot; in time.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
   "subject": "Offer updated",
   "text": "Ama didn't respond to "Monthly books" in time.
 
 Open GigWura: https://gigwura.test/workroom/contract-id
 
-Manage email preferences: https://gigwura.test/settings/notifications?type=offer_status",
+Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;
 
 exports[`renders payout_failed with plain text, escaped HTML and preferences link 1`] = `
 {
-  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Your payout didn&#39;t go through</h1><p>We couldn&#39;t send 50 to MTN. Check your payout account.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings/notifications?type=payout_failed">Manage email preferences</a></p></main></body></html>",
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Your payout didn&#39;t go through</h1><p>We couldn&#39;t send 50 to MTN. Check your payout account.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
   "smsText": "GigWura: Your payout did not go through. Check your payout account in your wallet.",
   "subject": "Your payout didn't go through",
   "text": "We couldn't send 50 to MTN. Check your payout account.
 
 Open GigWura: https://gigwura.test/workroom/contract-id
 
-Manage email preferences: https://gigwura.test/settings/notifications?type=payout_failed",
+Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;
 
 exports[`renders payout_sent with plain text, escaped HTML and preferences link 1`] = `
 {
-  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">50 is on its way</h1><p>50 was sent to MTN.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings/notifications?type=payout_sent">Manage email preferences</a></p></main></body></html>",
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">50 is on its way</h1><p>50 was sent to MTN.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
   "smsText": "GigWura: GHS 50 sent to your MTN ***4567. Check your wallet for details.",
   "subject": "50 is on its way",
   "text": "50 was sent to MTN.
 
 Open GigWura: https://gigwura.test/workroom/contract-id
 
-Manage email preferences: https://gigwura.test/settings/notifications?type=payout_sent",
+Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;
 
 exports[`renders proposal_received with plain text, escaped HTML and preferences link 1`] = `
 {
-  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">New proposal for &quot;Bookkeeping&quot;</h1><p>Ama sent a proposal for &quot;Bookkeeping&quot;.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings/notifications?type=proposal_received">Manage email preferences</a></p></main></body></html>",
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">New proposal for &quot;Bookkeeping&quot;</h1><p>Ama sent a proposal for &quot;Bookkeeping&quot;.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
   "subject": "New proposal for "Bookkeeping"",
   "text": "Ama sent a proposal for "Bookkeeping".
 
 Open GigWura: https://gigwura.test/workroom/contract-id
 
-Manage email preferences: https://gigwura.test/settings/notifications?type=proposal_received",
+Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;
 
 exports[`renders proposal_status with plain text, escaped HTML and preferences link 1`] = `
 {
-  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Update on your proposal</h1><p>&quot;Bookkeeping&quot; has closed.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings/notifications?type=proposal_status">Manage email preferences</a></p></main></body></html>",
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Update on your proposal</h1><p>&quot;Bookkeeping&quot; has closed.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
   "subject": "Update on your proposal",
   "text": ""Bookkeeping" has closed.
 
 Open GigWura: https://gigwura.test/workroom/contract-id
 
-Manage email preferences: https://gigwura.test/settings/notifications?type=proposal_status",
+Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;
 
 exports[`renders request_received with plain text, escaped HTML and preferences link 1`] = `
 {
-  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Request on &quot;Monthly books&quot;</h1><p>Ama sent a request on &quot;Monthly books&quot;. Reply by 5 November.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings/notifications?type=request_received">Manage email preferences</a></p></main></body></html>",
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Request on &quot;Monthly books&quot;</h1><p>Ama sent a request on &quot;Monthly books&quot;. Reply by 5 November.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
   "subject": "Request on "Monthly books"",
   "text": "Ama sent a request on "Monthly books". Reply by 5 November.
 
 Open GigWura: https://gigwura.test/workroom/contract-id
 
-Manage email preferences: https://gigwura.test/settings/notifications?type=request_received",
+Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;
 
 exports[`renders request_status with plain text, escaped HTML and preferences link 1`] = `
 {
-  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Request updated</h1><p>Your request on &quot;Monthly books&quot; was updated.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings/notifications?type=request_status">Manage email preferences</a></p></main></body></html>",
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Request updated</h1><p>Your request on &quot;Monthly books&quot; was updated.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
   "subject": "Request updated",
   "text": "Your request on "Monthly books" was updated.
 
 Open GigWura: https://gigwura.test/workroom/contract-id
 
-Manage email preferences: https://gigwura.test/settings/notifications?type=request_status",
+Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;
 
 exports[`renders requirements_needed with plain text, escaped HTML and preferences link 1`] = `
 {
-  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Ama needs a few details</h1><p>Answer the questions for &quot;Monthly books&quot; so work can begin.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings/notifications?type=requirements_needed">Manage email preferences</a></p></main></body></html>",
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Ama needs a few details</h1><p>Answer the questions for &quot;Monthly books&quot; so work can begin.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
   "subject": "Ama needs a few details",
   "text": "Answer the questions for "Monthly books" so work can begin.
 
 Open GigWura: https://gigwura.test/workroom/contract-id
 
-Manage email preferences: https://gigwura.test/settings/notifications?type=requirements_needed",
+Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;
 
 exports[`renders review_received with plain text, escaped HTML and preferences link 1`] = `
 {
-  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">New review</h1><p>Ama reviewed your work on &quot;Monthly books&quot;.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings/notifications?type=review_received">Manage email preferences</a></p></main></body></html>",
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">New review</h1><p>Ama reviewed your work on &quot;Monthly books&quot;.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
   "subject": "New review",
   "text": "Ama reviewed your work on "Monthly books".
 
 Open GigWura: https://gigwura.test/workroom/contract-id
 
-Manage email preferences: https://gigwura.test/settings/notifications?type=review_received",
+Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;
 
 exports[`renders revision_requested with plain text, escaped HTML and preferences link 1`] = `
 {
-  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Changes requested</h1><p>Ama asked for changes to &quot;Monthly books&quot;.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings/notifications?type=revision_requested">Manage email preferences</a></p></main></body></html>",
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Changes requested</h1><p>Ama asked for changes to &quot;Monthly books&quot;.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
   "subject": "Changes requested",
   "text": "Ama asked for changes to "Monthly books".
 
 Open GigWura: https://gigwura.test/workroom/contract-id
 
-Manage email preferences: https://gigwura.test/settings/notifications?type=revision_requested",
+Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;
 
 exports[`renders verification_result with plain text, escaped HTML and preferences link 1`] = `
 {
-  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Your ID check: ID check update</h1><p>We couldn&#39;t verify your ID. See what to do next.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings/notifications?type=verification_result">Manage email preferences</a></p></main></body></html>",
+  "html": "<html><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#17251c"><main style="max-width:560px;margin:auto"><h1 style="font-size:24px">Your ID check: ID check update</h1><p>We couldn&#39;t verify your ID. See what to do next.</p><p><a style="color:#18543c" href="https://gigwura.test/workroom/contract-id">Open GigWura</a></p><p style="font-size:12px"><a href="https://gigwura.test/settings#notifications">Manage email preferences</a></p></main></body></html>",
   "subject": "Your ID check: ID check update",
   "text": "We couldn't verify your ID. See what to do next.
 
 Open GigWura: https://gigwura.test/workroom/contract-id
 
-Manage email preferences: https://gigwura.test/settings/notifications?type=verification_result",
+Manage email preferences: https://gigwura.test/settings#notifications",
 }
 `;

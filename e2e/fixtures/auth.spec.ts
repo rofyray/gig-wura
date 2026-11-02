@@ -77,7 +77,7 @@ test("create-admin CLI preserves account metadata and sets only app claims", asy
   );
   expect(stderr).toBe("");
   expect(stdout).toBe(
-    "Local admin access updated. Sign in again to obtain fresh claims.\n",
+    "Admin access updated. Sign in again to obtain fresh claims.\n",
   );
   const result = await db.auth.admin.getUserById(actor.id);
   expect(result.error).toBeNull();

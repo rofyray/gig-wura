@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
 import { randomUUID } from "node:crypto";
 import { localSupabaseConfig } from "../scripts/local-only";
+test.use({ trace: "off", screenshot: "off", video: "off" });
 const config = localSupabaseConfig();
 const admin = createClient(config.url, config.serviceRoleKey, {
   auth: { persistSession: false, autoRefreshToken: false },

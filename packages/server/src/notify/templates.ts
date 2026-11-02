@@ -31,10 +31,10 @@ export function notificationHref(type: NotifType, params: NotificationParams) {
   if (params.contractId)
     return `/workroom/${encodeURIComponent(params.contractId)}`;
   if (type.startsWith("payout") || type === "funds_available") return "/wallet";
-  if (type.startsWith("credential") || type === "verification_result")
-    return "/settings/verification";
-  if (type === "application_decided" || type === "account_status")
-    return "/settings/profile";
+  if (type === "verification_result") return "/onboarding/verify";
+  if (type.startsWith("credential")) return "/profile/edit";
+  if (type === "application_decided") return "/onboarding/status";
+  if (type === "account_status") return "/settings";
   return "/notifications";
 }
 const subjectKeys: Partial<Record<NotifType, string>> = {
@@ -153,7 +153,7 @@ export function renderNotification(
     ? t(NOTIF_TEMPLATES[type].bodyKey, values)
     : t("email.updateAvailable", {});
   const href = new URL(notificationHref(type, params), origin).href;
-  const settings = new URL(`/settings/notifications?type=${type}`, origin).href;
+  const settings = new URL("/settings#notifications", origin).href;
   const action = t("email.action", values),
     preferences = t("email.preferences", values);
   const text = `${body}\n\n${action}: ${href}\n\n${preferences}: ${settings}`;
