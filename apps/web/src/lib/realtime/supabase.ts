@@ -46,9 +46,30 @@ export function supabaseTransport(client: SupabaseClient<Database>): Transport {
           },
         );
       }
-      channel.subscribe((state) =>
-        status(state === REALTIME_SUBSCRIBE_STATES.SUBSCRIBED),
-      );
+      // A joined WebSocket is not necessarily a live Postgres subscription.
+      // Older servers can ignore the wait option; their system event is the
+      // authoritative readiness signal and also reports replication failures.
+      let joined = false;
+      let replicationReady = false;
+      channel.on("system", {}, (payload: unknown) => {
+        if (
+          !payload ||
+          typeof payload !== "object" ||
+          !("extension" in payload) ||
+          payload.extension !== "postgres_changes" ||
+          !("status" in payload)
+        )
+          return;
+        replicationReady = payload.status === "ok";
+        if (joined || !replicationReady) status(joined && replicationReady);
+      });
+      channel.subscribe((state) => {
+        joined = state === REALTIME_SUBSCRIBE_STATES.SUBSCRIBED;
+        if (!joined) {
+          replicationReady = false;
+          status(false);
+        } else if (replicationReady) status(true);
+      });
       return async () => {
         await client.removeChannel(channel);
       };

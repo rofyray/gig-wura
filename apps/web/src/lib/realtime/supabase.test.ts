@@ -25,7 +25,7 @@ it("waits for replication readiness, filters INSERT/UPDATE and removes only its 
   expect(client.channel).toHaveBeenCalledWith("gigwura:messages:conversation", {
     config: { postgres_changes_options: { wait: true } },
   });
-  expect(channel.on).toHaveBeenCalledTimes(2);
+  expect(channel.on).toHaveBeenCalledTimes(3);
   expect(channel.on).toHaveBeenNthCalledWith(
     1,
     "postgres_changes",
@@ -48,9 +48,31 @@ it("waits for replication readiness, filters INSERT/UPDATE and removes only its 
     },
     expect.any(Function),
   );
+  const system = channel.on.mock.calls.find(
+    ([event]) => event === "system",
+  )?.[2] as (payload: unknown) => void;
+  system({ extension: "postgres_changes", status: "ok" });
+  expect(status).not.toHaveBeenCalled();
   state(REALTIME_SUBSCRIBE_STATES.SUBSCRIBED);
+  expect(status).toHaveBeenLastCalledWith(true);
+  state(REALTIME_SUBSCRIBE_STATES.CLOSED);
+  status.mockClear();
+  state(REALTIME_SUBSCRIBE_STATES.SUBSCRIBED);
+  expect(status).not.toHaveBeenCalled();
+  system({ extension: "system", status: "ok" });
+  expect(status).not.toHaveBeenCalled();
+  system({ extension: "postgres_changes", status: "ok" });
+  expect(status).toHaveBeenLastCalledWith(true);
+  system({ extension: "postgres_changes", status: "error" });
+  expect(status).toHaveBeenLastCalledWith(false);
+  system({ extension: "postgres_changes", status: "ok" });
+  expect(status).toHaveBeenLastCalledWith(true);
   state(REALTIME_SUBSCRIBE_STATES.CHANNEL_ERROR);
-  expect(status.mock.calls).toEqual([[true], [false]]);
+  expect(status).toHaveBeenLastCalledWith(false);
+  state(REALTIME_SUBSCRIBE_STATES.SUBSCRIBED);
+  expect(status).toHaveBeenLastCalledWith(false);
+  system({ extension: "postgres_changes", status: "ok" });
+  expect(status).toHaveBeenLastCalledWith(true);
   await stop();
   expect(client.removeChannel).toHaveBeenCalledExactlyOnceWith(channel);
 });
