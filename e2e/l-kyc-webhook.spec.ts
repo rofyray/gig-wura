@@ -78,6 +78,7 @@ test("signed verification callback updates only its owner and a replay is harmle
       /GHA-\d{9}-\d|private-fixture\.test|selfie_image/,
     );
   } finally {
+    await db.from("notification_outbox").delete().eq("user_id", actor.id);
     await db.from("notifications").delete().eq("user_id", actor.id);
     await db.from("scheduled_tasks").delete().eq("ref_id", id);
     await db
@@ -166,6 +167,7 @@ test("authenticated development capture reproduces every mock outcome", async ({
       );
     }
   } finally {
+    await db.from("notification_outbox").delete().eq("user_id", actor.id);
     await db.from("notifications").delete().eq("user_id", actor.id);
     await db.from("safety_events").delete().eq("user_id", actor.id);
     if (ids.length) {

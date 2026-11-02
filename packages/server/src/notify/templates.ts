@@ -153,7 +153,7 @@ export function renderNotification(
     ? t(NOTIF_TEMPLATES[type].bodyKey, values)
     : t("email.updateAvailable", {});
   const href = new URL(notificationHref(type, params), origin).href;
-  const settings = new URL(`/settings/notifications?type=${type}`, origin).href;
+  const settings = new URL("/settings#notifications", origin).href;
   const action = t("email.action", values),
     preferences = t("email.preferences", values);
   const text = `${body}\n\n${action}: ${href}\n\n${preferences}: ${settings}`;

@@ -64,7 +64,7 @@ it.each(notif_type)(
     );
     expect(result.subject).not.toMatch(/\{|undefined/);
     expect(result.text).toContain("https://gigwura.test/");
-    expect(result.html).toContain(`/settings/notifications?type=${type}`);
+    expect(result.html).toContain("/settings#notifications");
     expect(result).toMatchSnapshot();
   },
 );
