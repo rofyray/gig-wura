@@ -2,12 +2,14 @@ import { defineConfig, devices } from "@playwright/test";
 import { existsSync } from "node:fs";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+process.env.OPS_EMAIL ??= "gigwura-e2e-ops@example.test";
 
 const baseURL = process.env.E2E_BASE_URL ?? "http://127.0.0.1:3000";
 const devUI = process.env.E2E_DEV_UI === "1";
 
 export default defineConfig({
   testDir: "./e2e",
+  globalSetup: "./e2e/global-setup.ts",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,

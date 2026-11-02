@@ -108,15 +108,6 @@ test("signed-in concierge persists a request, shows its reference, and protects 
   asUser,
   db,
 }) => {
-  const ops = await asUser("ops");
-  await db.auth.admin.updateUserById(ops.id, {
-    email: "dis-ops@example.test",
-    email_confirm: true,
-  });
-  await db
-    .from("users")
-    .update({ email: "dis-ops@example.test" })
-    .eq("id", ops.id);
   const client = await asUser("adjoa");
   let id = "";
   try {
@@ -170,8 +161,6 @@ test("signed-in concierge persists a request, shows its reference, and protects 
     ).toHaveCount(0);
   } finally {
     if (id) await db.from("concierge_requests").delete().eq("id", id);
-    await db.from("notification_outbox").delete().eq("user_id", ops.id);
-    await db.from("notifications").delete().eq("user_id", ops.id);
   }
 });
 test("search preserves talent filters and resets pagination", async ({

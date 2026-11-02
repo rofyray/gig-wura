@@ -139,7 +139,7 @@ export async function createConciergeRequest(
         titleKey: "concierge.ops.title",
         bodyKey: "concierge.ops.body",
         params: { requestId: row!.id },
-        href: `/admin/concierge/${row!.id}`,
+        href: `/admin/concierge?id=${row!.id}`,
       });
       await tx.insert(notificationOutbox).values({
         userId: ops[0].id,
