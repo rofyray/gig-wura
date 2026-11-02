@@ -4,6 +4,7 @@ import { createServerClient } from "@supabase/ssr";
 import postgres from "postgres";
 import { randomUUID } from "node:crypto";
 import { localSupabaseConfig } from "../scripts/local-only";
+test.use({ trace: "off", screenshot: "off", video: "off" });
 const config = localSupabaseConfig();
 const admin = createClient(config.url, config.serviceRoleKey, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -110,10 +111,6 @@ test("user filters expose translated choices and survive native GET submission",
       page.getByRole("combobox", { name: "Mode", exact: true }),
     ).toHaveValue("freelancer");
     await expect(page.locator('p[role="alert"]')).toHaveCount(0);
-    await page.screenshot({
-      path: test.info().outputPath("users-filtered.png"),
-      fullPage: true,
-    });
     const response = await page.goto("/admin/users?status=invalid");
     expect(response?.status()).toBe(200);
     await expect(page.locator('p[role="alert"]')).toBeVisible();
