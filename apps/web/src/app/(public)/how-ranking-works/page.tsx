@@ -51,6 +51,13 @@ export default async function RankingPage() {
         </dl>
         <p>
           {t("ranking.weights.explanation", {
+            rating: RANKING.rating * 100,
+            volume: RANKING.volume * 100,
+            response: RANKING.response * 100,
+            onTime: RANKING.onTime * 100,
+            verified: RANKING.verified * 100,
+            recency: RANKING.recency * 100,
+            limitedPenalty: Math.round((1 - RANKING.limitedMultiplier) * 100),
             bonus: RANKING.credentialBonus * 100,
             first: RANKING.newFreelancerSlots[0],
             second: RANKING.newFreelancerSlots[1],

@@ -43,6 +43,7 @@ export default async function Page({
         <strong>{request.reference}</strong>
       </div>
       {!people.length && <p>{t("concierge.shortlist.empty")}</p>}
+      <h2 className="gw-sr-only">{t("discover.browse.freelancers")}</h2>
       <div className="dis-grid">
         {people
           .filter((p) => p !== undefined)

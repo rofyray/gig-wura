@@ -105,7 +105,7 @@ export async function searchServices(
  jsonb_build_object('id',s.id,'slug',s.slug,'title',s.title,'price',s.min_price_pesewas,'cover',s.gallery->0,'billing',s.billing,'category',s.category_id,'freelancer',${freelancerJson}) data
  from services s join freelancer_profiles fp on fp.user_id=s.freelancer_id join users u on u.id=fp.user_id cross join q
  where s.status='published' and ${profileFilters(v)}
- and (${v.q}='' or s.search@@q.tsq or s.title % ${v.q})
+ and (${v.q}='' or s.search@@q.tsq or s.title % ${v.q} or ${v.q} <% s.title)
  and (${v.category ?? null}::text is null or s.category_id=${v.category ?? null})
  and (${v.sub ?? null}::text is null or s.subcategory_id=${v.sub ?? null})
  and (${v.minPrice ?? null}::bigint is null or s.min_price_pesewas>=${v.minPrice ?? null})
@@ -128,7 +128,7 @@ export async function searchFreelancers(
  case when ${v.q}='' then fp.ranking_score else .6*ts_rank_cd(fp.search,q.tsq)+.4*fp.ranking_score end score,
  fp.kyc_status='verified' and coalesce((fp.stats->>'completed_contracts')::int,0)<3 eligible,${freelancerJson} data
  from freelancer_profiles fp join users u on u.id=fp.user_id cross join q where ${profileFilters(v)}
- and (${v.q}='' or fp.search@@q.tsq or fp.headline % ${v.q} or fp.handle::text % ${v.q})
+ and (${v.q}='' or fp.search@@q.tsq or fp.headline % ${v.q} or ${v.q} <% fp.headline or fp.handle::text % ${v.q})
  and (${v.category ?? null}::text is null or ${v.category ?? null}=any(fp.category_ids))
  and (${v.sub ?? null}::text is null or ${v.sub ?? null}=any(fp.subcategory_ids))
  and (${v.minPrice ?? null}::bigint is null or fp.project_from_pesewas>=${v.minPrice ?? null})
@@ -190,7 +190,7 @@ export async function searchJobs(
  'activeClient',j.last_client_activity_at>now()-interval '7 days','invited',exists(select 1 from job_invites i where i.job_id=j.id and i.freelancer_id=${viewerId}::uuid)) data
  from jobs j join users u on u.id=j.client_id cross join q where j.status='open' and u.status='active'
  and (j.visibility='public' or exists(select 1 from job_invites i where i.job_id=j.id and i.freelancer_id=${viewerId}::uuid))
- and (${v.q}='' or j.search@@q.tsq or j.title % ${v.q})
+ and (${v.q}='' or j.search@@q.tsq or j.title % ${v.q} or ${v.q} <% j.title)
  and (${v.category ?? null}::text is null or j.category_id=${v.category ?? null})
  and (${v.sub ?? null}::text is null or j.subcategory_id=${v.sub ?? null})
  and (${v.contractType ?? null}::text is null or j.contract_type::text=${v.contractType ?? null})

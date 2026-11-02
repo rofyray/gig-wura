@@ -9,6 +9,7 @@ import { filtersFromParams } from "@gigwura/server/search/input";
 import { serviceTaxonomy } from "@gigwura/server/services/index";
 import { regions } from "@gigwura/shared/regions";
 import { languages } from "@gigwura/shared/languages";
+import { formatGHS, toPesewas } from "@gigwura/shared/money";
 import { badge_type } from "@gigwura/shared/enums";
 import { ServiceCard, FreelancerCard } from "./Cards";
 import { SearchBox } from "./SearchBox";
@@ -49,6 +50,38 @@ export async function Results({
       else p.set(k, v);
     }
     return "/search?" + p.toString();
+  };
+  const filterLabel = (key: string, value: string) => {
+    if (key === "verified")
+      return value === "true" ? t("discover.filters.verified") : null;
+    if (key === "available")
+      return value === "true" ? t("discover.filters.availability") : null;
+    if (key === "category")
+      return t(
+        tax.categories.find((c) => c.id === value)?.nameKey ??
+          "discover.filters.category",
+      );
+    if (key === "sub")
+      return t(
+        tax.subcategories.find((c) => c.id === value)?.nameKey ??
+          "services.editor.subcategory",
+      );
+    if (key === "region")
+      return `${t("discover.filters.region")}: ${t(`common.region.${value}`)}`;
+    if (key === "language")
+      return `${t("discover.filters.language")}: ${t(`common.language.${value}`)}`;
+    if (key === "badge")
+      return badge_type.includes(value as (typeof badge_type)[number])
+        ? t(`common.badge.${value}`)
+        : t("discover.filters.credential");
+    if (key === "billing") return t(`services.editor.billing.${value}.label`);
+    if (key === "maxDelivery")
+      return t("common.label.deliveryDays", { count: Number(value) });
+    if (key === "minPrice" || key === "maxPrice")
+      return `${t(key === "minPrice" ? "discover.filters.priceMin" : "discover.filters.priceMax")}: ${formatGHS(toPesewas(value))}`;
+    if (key === "minRating")
+      return `${t("discover.filters.rating.label")}: ${value}`;
+    return null;
   };
   const select = (
     name: string,
@@ -103,15 +136,16 @@ export async function Results({
             ([k, v]) =>
               !["type", "page", "q", "sort"].includes(k) &&
               typeof v === "string" &&
-              v,
+              v &&
+              filterLabel(k, v) !== null,
           )
           .map(([k, v]) => (
             <a
               key={k}
-              aria-label={`${t("common.action.remove")}: ${String(v)}`}
+              aria-label={`${t("common.action.remove")}: ${filterLabel(k, String(v))}`}
               href={url({ [k]: undefined, page: undefined })}
             >
-              {String(v)} ×
+              {filterLabel(k, String(v))} ×
             </a>
           ))}
       </div>
@@ -245,6 +279,13 @@ export async function Results({
           </form>
         </Filters>
         <section>
+          <h2 className="gw-sr-only">
+            {t(
+              talent
+                ? "discover.browse.freelancers"
+                : "discover.browse.services",
+            )}
+          </h2>
           {result.items.length ? (
             <div className="dis-grid">
               {result.items.map((item) =>

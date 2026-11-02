@@ -24,7 +24,6 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
         "/settings",
         "/pay",
         "/concierge/",
-        "/search",
       ],
     },
     sitemap: Array.from(

@@ -46,3 +46,26 @@ it("bounds volume, response, recency and bonus with limited availability penalty
     ),
   ).toBeCloseTo(0.41);
 });
+it("weights each independent component against the published cold-start baseline", () => {
+  expect(rankingScore({ ...base, completedContracts: 50 }, now)).toBeCloseTo(
+    0.735,
+  );
+  expect(rankingScore({ ...base, responseTimeMins: 60 }, now)).toBeCloseTo(
+    0.61,
+  );
+  expect(rankingScore({ ...base, responseTimeMins: 1440 }, now)).toBeCloseTo(
+    0.46,
+  );
+  expect(rankingScore({ ...base, onTimeRate: 1 }, now)).toBeCloseTo(0.585);
+  expect(rankingScore({ ...base, verified: true }, now)).toBeCloseTo(0.635);
+  expect(rankingScore({ ...base, credential: true }, now)).toBeCloseTo(0.585);
+  expect(
+    rankingScore({ ...base, ratingCount: 5, ratingAvg: 1 }, now),
+  ).toBeCloseTo(0.395);
+  expect(
+    rankingScore(
+      { ...base, lastActivity: new Date(now.getTime() - 105 * 86400000) },
+      now,
+    ),
+  ).toBeCloseTo(0.51);
+});
