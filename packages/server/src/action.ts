@@ -15,6 +15,52 @@ export interface ActionDependencies {
   ) => Promise<boolean>;
   reportError: (error: unknown) => void | Promise<void>;
 }
+export interface ActionOptions {
+  rateLimit?: { key: string; capacity: number; refillPerSecond: number };
+}
+
+function bindAction<S extends z.ZodType, R>(
+  deps: ActionDependencies,
+  schema: S,
+  run: (input: z.output<S>, user: SessionUser) => Promise<R>,
+  opts: ActionOptions,
+) {
+  return async (input: unknown) => {
+    const parsed = schema.safeParse(input);
+    if (!parsed.success)
+      return {
+        ok: false as const,
+        errorKey: "errors.validation",
+        fieldErrors: Object.fromEntries(
+          parsed.error.issues.map((issue) => [
+            issue.path.join("."),
+            "errors.validation",
+          ]),
+        ),
+      };
+    try {
+      const user = await deps.getSessionUser();
+      if (!user) throw new DomainError("UNAUTHENTICATED");
+      if (user.status !== "active") throw new DomainError("SUSPENDED");
+      if (
+        opts.rateLimit &&
+        !(await deps.consumeRateLimit(user.id, opts.rateLimit))
+      )
+        throw new DomainError("RATE_LIMITED");
+      return { ok: true as const, data: await run(parsed.data, user) };
+    } catch (error) {
+      if (error instanceof DomainError)
+        return {
+          ok: false as const,
+          errorKey: errorCopyKey(error.code),
+          params: error.params,
+        };
+      await deps.reportError(error);
+      return { ok: false as const, errorKey: "errors.generic" };
+    }
+  };
+}
+
 export function createAction(deps: ActionDependencies) {
   return function action<S extends z.ZodType, R>(
     schema: S,
@@ -22,46 +68,30 @@ export function createAction(deps: ActionDependencies) {
       input: z.output<S>,
       ctx: { user: SessionUser; tx: Transaction },
     ) => Promise<R>,
-    opts: {
-      rateLimit?: { key: string; capacity: number; refillPerSecond: number };
-    } = {},
+    opts: ActionOptions = {},
   ) {
-    return async (input: unknown) => {
-      const parsed = schema.safeParse(input);
-      if (!parsed.success)
-        return {
-          ok: false as const,
-          errorKey: "errors.validation",
-          fieldErrors: Object.fromEntries(
-            parsed.error.issues.map((issue) => [
-              issue.path.join("."),
-              "errors.validation",
-            ]),
-          ),
-        };
-      try {
-        const user = await deps.getSessionUser();
-        if (!user) throw new DomainError("UNAUTHENTICATED");
-        if (user.status !== "active") throw new DomainError("SUSPENDED");
-        if (
-          opts.rateLimit &&
-          !(await deps.consumeRateLimit(user.id, opts.rateLimit))
-        )
-          throw new DomainError("RATE_LIMITED");
-        const data = await deps.withTx((tx) =>
-          handler(parsed.data, { user, tx }),
-        );
-        return { ok: true as const, data };
-      } catch (error) {
-        if (error instanceof DomainError)
-          return {
-            ok: false as const,
-            errorKey: errorCopyKey(error.code),
-            params: error.params,
-          };
-        await deps.reportError(error);
-        return { ok: false as const, errorKey: "errors.generic" };
-      }
-    };
+    return bindAction(
+      deps,
+      schema,
+      (input, user) => deps.withTx((tx) => handler(input, { user, tx })),
+      opts,
+    );
+  };
+}
+
+/** For services that own their atomic transactions or perform provider I/O.
+ * Never reserve an outer connection while such a service waits for its own. */
+export function createServiceAction(deps: ActionDependencies) {
+  return function serviceAction<S extends z.ZodType, R>(
+    schema: S,
+    handler: (input: z.output<S>, ctx: { user: SessionUser }) => Promise<R>,
+    opts: ActionOptions = {},
+  ) {
+    return bindAction(
+      deps,
+      schema,
+      (input, user) => handler(input, { user }),
+      opts,
+    );
   };
 }
