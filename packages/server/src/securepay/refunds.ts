@@ -89,6 +89,7 @@ export async function refundMilestone(
     if (!r) throw new Error("Refund intent missing");
     if (
       r.requestedBy !== reason.requestedBy ||
+      Boolean(refs.processingFee) !== Boolean(reason.refundProcessingFee) ||
       (typeof amountPesewas === "number" && refs.principal !== amountPesewas)
     )
       throw new DomainError("VALIDATION");

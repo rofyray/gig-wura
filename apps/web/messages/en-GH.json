@@ -1257,7 +1257,14 @@
       "title": "End this contract?",
       "body": "Tell us why. Any milestone that's already paid needs to be finished, refunded or decided before the contract can end.",
       "reason": "Reason",
-      "cta": "End contract"
+      "cta": "End contract",
+      "reasons": {
+        "scope_changed": "The scope has changed",
+        "no_longer_needed": "The work is no longer needed",
+        "mutual": "We agreed to end the work",
+        "other": "Another reason"
+      },
+      "note": "Add a note (optional)"
     },
     "completed": {
       "title": "Contract complete",
