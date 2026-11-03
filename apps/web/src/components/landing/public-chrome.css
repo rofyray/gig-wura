@@ -55,6 +55,11 @@
   display: none;
 }
 .beta-welcome {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  max-height: calc(100svh - 32px);
+  overflow: auto;
   width: min(460px, calc(100% - 32px));
   padding: 40px 32px 32px;
   border: 1px solid var(--gw-line);
@@ -206,10 +211,10 @@
   font-size: clamp(80px, 22vw, 320px);
   font-weight: 900;
   letter-spacing: -0.045em;
-  line-height: 0.95;
+  line-height: 1.1;
   text-align: center;
   color: #8fa9dc;
-  margin: 18px 0 -6px;
+  margin: 18px 0 0;
 }
 .footer-bottom {
   position: relative;

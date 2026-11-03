@@ -9,6 +9,14 @@ test("beta welcome dismisses once and stays dismissed after reload", async ({
   await expect(
     page.getByRole("heading", { name: "Currently In Beta Mode" }),
   ).toBeVisible();
+  const box = await page.getByRole("dialog").boundingBox();
+  const viewport = page.viewportSize()!;
+  expect(Math.abs(box!.x + box!.width / 2 - viewport.width / 2)).toBeLessThan(
+    2,
+  );
+  expect(Math.abs(box!.y + box!.height / 2 - viewport.height / 2)).toBeLessThan(
+    2,
+  );
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).not.toBeVisible();
   await page.reload();
