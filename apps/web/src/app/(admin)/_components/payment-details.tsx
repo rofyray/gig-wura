@@ -1,4 +1,7 @@
 import { getTranslations, getFormatter } from "next-intl/server";
+import { createAdminRefunds } from "@gigwura/server/admin/refunds";
+import { RefundAction } from "./refund-action";
+import { retryAdminRefund } from "../../../server/admin/actions";
 import { createAdminPayments } from "@gigwura/server/admin/payments";
 import { paymentHealth } from "@gigwura/server/admin/stats";
 import { withAdmin } from "../../../server/admin/context";
@@ -41,7 +44,7 @@ export async function PayoutDetail({ id }: { id: string }) {
 }
 export async function RefundDetail({ id }: { id: string }) {
   const row = await withAdmin("finance", (actor) =>
-      createAdminPayments().refund(actor, id),
+      createAdminRefunds().details(actor, id),
     ),
     t = await getTranslations();
   return (
@@ -49,7 +52,26 @@ export async function RefundDetail({ id }: { id: string }) {
       <h2>{t("admin.operations.refunds")}</h2>
       <p>{t(`status.refund.${row.status}`)}</p>
       <AmountCell amount={row.amountPesewas} />
-      <p>{t("admin.operations.unavailable")}</p>
+      <dl>
+        <dt>{t("admin.operations.reference")}</dt>
+        <dd>{row.reference}</dd>
+      </dl>
+      {row.replacementId ? (
+        <a href={`/admin/payments?tab=refunds&id=${row.replacementId}`}>
+          {t("admin.refund.replacement")}
+        </a>
+      ) : ["failed", "needs_attention"].includes(row.status) ? (
+        <RefundAction
+          id={row.id}
+          amount={row.amountPesewas}
+          status={row.status}
+          hasProviderId={!!row.providerId}
+          banks={row.banks}
+          action={retryAdminRefund}
+        />
+      ) : row.status !== "processed" ? (
+        <p>{t("admin.refund.retryLater")}</p>
+      ) : null}
     </div>
   );
 }

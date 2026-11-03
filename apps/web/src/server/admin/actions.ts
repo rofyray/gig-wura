@@ -126,3 +126,10 @@ export async function decideTrustDispute(input: unknown) {
     createAdminTrust().decideDispute(id, input),
   );
 }
+
+export async function retryAdminRefund(input: unknown) {
+  const { configurePayments } = await import("../payments/configure");
+  configurePayments();
+  const { createAdminRefunds } = await import("@gigwura/server/admin/refunds");
+  return execute("finance", (id) => createAdminRefunds().retry(id, input));
+}

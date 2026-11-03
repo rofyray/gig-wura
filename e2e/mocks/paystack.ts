@@ -34,6 +34,8 @@ type Transfer = {
 };
 type Refund = {
   id: number;
+  amount: number;
+  currency: string;
   status: string;
   merchant_note: string;
   transaction: string;
@@ -176,12 +178,14 @@ export function createPaystackMock(
             ? [{ name: "MTN", code: "MTN", type: "mobile_money", active: true }]
             : [
                 {
+                  id: 9,
                   name: "GCB Bank",
                   code: "040100",
                   type: "ghipss",
                   active: true,
                 },
                 {
+                  id: 10,
                   name: "Bank of Ghana",
                   code: "000",
                   type: "ghipss",
@@ -236,6 +240,35 @@ export function createPaystackMock(
             Number(url.searchParams.get("page") ?? 1) * 100,
           ),
         );
+      if (
+        url.pathname.startsWith("/refund/retry_with_customer_details/") &&
+        req.method === "POST"
+      ) {
+        const id = Number(url.pathname.split("/").at(-1));
+        const refund = refunds.get(id);
+        const details = p.refund_account_details as
+          Record<string, unknown> | undefined;
+        if (!refund) return send(null, 404);
+        if (
+          refund.status !== "needs-attention" ||
+          details?.currency !== "GHS" ||
+          !/^\d{6,20}$/.test(String(details?.account_number)) ||
+          !["9", "10"].includes(String(details?.bank_id))
+        )
+          return send(null, 400);
+        refund.status = "processed";
+        const charge = [...charges.values()].find(
+          (item) => String(item.id) === refund.transaction,
+        );
+        schedule("refund.processed", {
+          status: refund.status,
+          transaction_reference: charge?.reference,
+          refund_reference: `processor-${refund.id}`,
+          amount: refund.amount,
+          currency: refund.currency,
+        });
+        return send(refund);
+      }
       if (url.pathname === "/refund" && req.method === "POST") {
         if (p.currency !== "GHS") return send(null, 400);
         const charge =
@@ -244,9 +277,12 @@ export function createPaystackMock(
             (item) => String(item.id) === String(p.transaction),
           );
         if (!charge) return send(null, 404);
-        const choice = scenarios.get(charge.reference);
+        const choice =
+          scenarios.get(charge.reference) ?? req.headers["x-mock-scenario"];
         const r = {
           id: nextId++,
+          amount: Number(p.amount),
+          currency: "GHS",
           transaction: String(charge.id),
           merchant_note: String(p.merchant_note),
           status:

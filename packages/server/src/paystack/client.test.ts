@@ -216,3 +216,41 @@ it("mock emits exact raw-byte SHA512 signatures to local callbacks", async () =>
     );
   }
 });
+
+it("mock retries only a needs-attention refund with bank details and retains its provider identity", async () => {
+  const reference = "selftest-refund-retry";
+  await client.initialize({
+    email: "test@example.invalid",
+    amountPesewas: 2000,
+    reference,
+    metadata: {},
+  });
+  mock.scenarios.set(reference, "refund_needs_attention");
+  const refund = await client.refund({
+    transaction: reference,
+    amountPesewas: 1000,
+    merchantNote: "gw-refund:retry",
+  });
+  expect(
+    (await client.listBanks()).find((bank) => bank.id === "9"),
+  ).toMatchObject({ name: "GCB Bank" });
+  const result = await client.retryRefundWithCustomerDetails(refund.id, {
+    bankId: "9",
+    accountNumber: "0123456789",
+  });
+  expect(result).toMatchObject({
+    id: refund.id,
+    status: "processed",
+    amount: 1000,
+    currency: "GHS",
+  });
+  expect(
+    await client.listRefunds((await client.verify(reference)).id),
+  ).toHaveLength(1);
+  await expect(
+    client.retryRefundWithCustomerDetails(refund.id, {
+      bankId: "9",
+      accountNumber: "0123456789",
+    }),
+  ).rejects.toMatchObject({ http: 400 });
+});

@@ -38,17 +38,35 @@ const transferSchema = z.object({
   ]),
   transfer_code: z.string().optional(),
 });
-const refundSchema = z.object({
-  id: z.union([z.string(), z.number().int()]).transform(String),
-  status: z.enum([
-    "pending",
-    "processing",
-    "processed",
-    "failed",
-    "needs-attention",
-  ]),
-  merchant_note: z.string().optional(),
-});
+const providerTransactionId = z
+  .union([z.number().int().nonnegative(), z.string().regex(/^\d+$/)])
+  .transform(String);
+const refundSchema = z
+  .object({
+    id: z.union([z.string(), z.number().int()]).transform(String),
+    status: z.enum([
+      "pending",
+      "processing",
+      "processed",
+      "failed",
+      "needs-attention",
+    ]),
+    merchant_note: z.string().optional(),
+    amount: amount.optional(),
+    currency: z.string().optional(),
+    transaction: z
+      .union([providerTransactionId, z.object({ id: providerTransactionId })])
+      .optional(),
+  })
+  .transform(({ transaction, ...refund }) => ({
+    ...refund,
+    ...(transaction === undefined
+      ? {}
+      : {
+          transactionId:
+            typeof transaction === "string" ? transaction : transaction.id,
+        }),
+  }));
 export type Charge = z.infer<typeof chargeSchema>;
 export type Transfer = z.infer<typeof transferSchema>;
 export type Refund = z.infer<typeof refundSchema>;
@@ -173,6 +191,13 @@ export function createPaystackClient(options: {
         `/bank?currency=GHS${type ? `&type=${type}` : ""}`,
         z.array(
           z.object({
+            id: z
+              .union([
+                z.string().regex(/^\d+$/),
+                z.number().int().nonnegative(),
+              ])
+              .transform(String)
+              .optional(),
             name: z.string(),
             code: z.string(),
             slug: z.string().optional(),
@@ -245,6 +270,24 @@ export function createPaystackClient(options: {
         merchant_note: p.merchantNote,
         customer_note: p.customerNote,
       }),
+    retryRefundWithCustomerDetails: (
+      id: string,
+      details: { accountNumber: string; bankId: string },
+    ) =>
+      request(
+        `/refund/retry_with_customer_details/${z.string().regex(/^\d+$/).parse(id)}`,
+        refundSchema,
+        {
+          refund_account_details: {
+            currency: "GHS",
+            account_number: z
+              .string()
+              .regex(/^\d{6,20}$/)
+              .parse(details.accountNumber),
+            bank_id: z.string().regex(/^\d+$/).parse(details.bankId),
+          },
+        },
+      ),
     listRefunds: (transactionId: string, page = 1) =>
       request(
         `/refund?${new URLSearchParams({ transaction: z.string().regex(/^\d+$/).parse(transactionId), perPage: "100", page: String(page) })}`,

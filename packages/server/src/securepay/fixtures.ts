@@ -123,6 +123,7 @@ export function providerFixture(
     verifyTransfer: unused,
     listTransfers: unused,
     refund: unused,
+    retryRefundWithCustomerDetails: unused,
     listRefunds: unused,
     ...overrides,
   };

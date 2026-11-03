@@ -29,6 +29,8 @@ import {
 import { issueReceipt } from "../receipts";
 import { notify } from "../notify";
 import { clock } from "../clock";
+import { requireAdminScope } from "../auth/admin";
+import { lockContract } from "../contracts/common";
 import { activity, heldAmount, lockMilestone, paymentAlert } from "./records";
 import { completeRefundLifecycle } from "./refundLifecycle";
 export type RefundReason = {
@@ -513,4 +515,157 @@ export async function executeRefund(refundId: string) {
     prepareRefund(tx, refundId),
   );
   await work?.afterCommit();
+}
+
+export type RefundRetryPlan = {
+  id: string;
+  previousStatus: "failed" | "needs_attention";
+  operation: "replacement" | "details" | "verify";
+  providerId: string | null;
+};
+/** Finance requests reserve/claim atomically; provider writes occur only after commit. */
+export async function prepareRefundRetryInTx(
+  tx: Transaction,
+  adminId: string,
+  refundId: string,
+): Promise<RefundRetryPlan> {
+  await requireAdminScope(adminId, "finance", tx);
+  const [reference] = await tx
+    .select({ contractId: payments.contractId })
+    .from(refunds)
+    .innerJoin(payments, eq(payments.id, refunds.paymentId))
+    .where(eq(refunds.id, refundId));
+  if (!reference) throw new DomainError("FORBIDDEN");
+  await lockContract(tx, reference.contractId);
+  const [r] = await tx
+    .select()
+    .from(refunds)
+    .where(eq(refunds.id, refundId))
+    .for("update");
+  if (!r || !["failed", "needs_attention"].includes(r.status))
+    throw new DomainError("ILLEGAL_TRANSITION");
+  if (r.status === "failed") {
+    const reason = `admin_retry:${r.id}`;
+    const [existing] = await tx
+      .select()
+      .from(refunds)
+      .where(
+        sql`${refunds.paymentId}=${r.paymentId} and ${refunds.reason}=${reason}`,
+      )
+      .limit(1);
+    if (existing)
+      return {
+        id: existing.id,
+        previousStatus: "failed",
+        operation: "replacement",
+        providerId: null,
+      };
+    const meta = await metadata(tx, r.id);
+    if (meta.source === `hold:${r.milestoneId}` && meta.principal > 0) {
+      const replacement = await refundMilestone(
+        tx,
+        r.milestoneId,
+        meta.principal,
+        {
+          code: reason,
+          requestedBy: adminId,
+          requestId: reason,
+          refundProcessingFee: meta.processingFee > 0,
+        },
+      );
+      return {
+        id: replacement.refundId,
+        previousStatus: "failed",
+        operation: "replacement",
+        providerId: null,
+      };
+    }
+    if (
+      meta.source !== "suspense:unmatched" ||
+      meta.principal !== 0 ||
+      meta.processingFee !== 0
+    )
+      throw new DomainError("VALIDATION");
+    const [replacement] = await tx
+      .insert(refunds)
+      .values({
+        paymentId: r.paymentId,
+        milestoneId: r.milestoneId,
+        amountPesewas: r.amountPesewas,
+        reason,
+        requestedBy: adminId,
+      })
+      .returning();
+    await postLedger(
+      tx,
+      "refund_init",
+      `refund_init:${replacement!.id}`,
+      refundInitPostings(r.milestoneId, r.amountPesewas, "suspense:unmatched"),
+      {
+        refundId: replacement!.id,
+        paymentId: r.paymentId,
+        source: meta.source,
+        principal: 0,
+        processingFee: 0,
+        intentKey: reason,
+      },
+    );
+    await enqueueTask(tx, "run_refund", replacement!.id, clock.now());
+    return {
+      id: replacement!.id,
+      previousStatus: "failed",
+      operation: "replacement",
+      providerId: null,
+    };
+  }
+  // A queued verification recovers a lost response without repeating a provider POST.
+  await tx
+    .update(refunds)
+    .set({ status: "processing", updatedAt: clock.now() })
+    .where(eq(refunds.id, r.id));
+  await enqueueTask(
+    tx,
+    "run_refund",
+    r.id,
+    new Date(clock.now().getTime() + 60000),
+    clock.now().getTime(),
+  );
+  return {
+    id: r.id,
+    previousStatus: "needs_attention",
+    operation: r.paystackRefundId ? "details" : "verify",
+    providerId: r.paystackRefundId,
+  };
+}
+export async function submitRefundRetry(
+  plan: RefundRetryPlan,
+  details: { accountNumber: string; bankId: string } | undefined,
+  provider: PaystackClient = configuredPaystack(),
+  db: Database | Transaction = getDatabase(),
+) {
+  if (plan.operation === "replacement") return;
+  if (plan.operation === "verify")
+    return submitRefund(plan.id, false, provider, db);
+  if (!details || !plan.providerId) throw new DomainError("VALIDATION");
+  // The durable claim already exists. An ambiguous response stays processing until verification.
+  let result: Refund;
+  try {
+    result = await provider.retryRefundWithCustomerDetails(
+      plan.providerId,
+      details,
+    );
+  } catch {
+    return;
+  }
+  if (result.id !== plan.providerId) {
+    await db.transaction((tx) =>
+      paymentAlert(tx, "refund_retry_provider_id_mismatch", {
+        refundId: plan.id,
+      }),
+    );
+    return;
+  }
+  await db.transaction((tx) =>
+    applyRefundResultInTx(tx, plan.id, result.status, result.id),
+  );
 }
