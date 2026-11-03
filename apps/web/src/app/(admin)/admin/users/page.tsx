@@ -16,13 +16,15 @@ import {
 import { formatGHS } from "@gigwura/shared/money";
 import { getAdminContext, withAdmin } from "../../../../server/admin/context";
 import { addAdminNote } from "../../../../server/admin/actions";
+import { changeUserSuspension } from "../../../../server/admin/suspension-actions";
+import { UserSuspensionForm } from "../../_components/user-suspension-form";
 import { NoteForm } from "../../_components/note-form";
 export default async function UsersPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await getAdminContext("support");
+  const actor = await getAdminContext("support");
   const q = queryValues(await searchParams),
     parsed = userSearchSchema.safeParse(q);
   const t = await getTranslations("admin.userManager"),
@@ -259,7 +261,16 @@ export default async function UsersPage({
             <p key={note.id}>{note.body}</p>
           ))}
           <NoteForm userId={q.id!} action={addAdminNote} />
-          <p>{t("suspensionPending")}</p>
+          {actor.scopes.includes("super") &&
+            q.id !== actor.adminId &&
+            detail.profile &&
+            ["active", "suspended"].includes(detail.profile.status) && (
+              <UserSuspensionForm
+                userId={q.id!}
+                suspended={detail.profile.status === "suspended"}
+                action={changeUserSuspension}
+              />
+            )}
         </section>
       )}
     </>

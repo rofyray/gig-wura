@@ -3,6 +3,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ConfirmMoneyAction, SignedAmountCell } from "./primitives";
+import {
+  safeReconcileMismatches,
+  type ReconcileMismatch,
+} from "./reconcile-data";
+import { ReconcileDetails } from "./reconcile-details";
 export function PaymentAction({
   id,
   amount,
@@ -66,20 +71,32 @@ type ReconcileResult = {
   transfers: number;
   mismatches: number;
   balanceDelta: number | null;
+  cashBalancePesewas?: number | null;
+  paystackBalancePesewas?: number | null;
 };
 export function ReconcileSummary({ result }: { result: ReconcileResult }) {
   const t = useTranslations();
+  const labels: Record<string, string> = {
+    transactions: "admin.operations.matched",
+    transfers: "admin.operations.transfers",
+    mismatches: "admin.operations.mismatches",
+    balanceDelta: "admin.operations.balanceDelta",
+    cashBalancePesewas: "admin.reconcileDetails.cashBalance",
+    paystackBalancePesewas: "admin.reconcileDetails.providerBalance",
+  };
   return (
     <dl>
       {Object.entries(result).map(([key, value]) => (
         <div key={key}>
-          <dt>
-            {t(`admin.operations.${key === "transactions" ? "matched" : key}`)}
-          </dt>
+          <dt>{t(labels[key]!)}</dt>
           <dd>
-            {value === null ? (
+            {value == null ? (
               t("admin.operations.unknown")
-            ) : key === "balanceDelta" ? (
+            ) : [
+                "balanceDelta",
+                "cashBalancePesewas",
+                "paystackBalancePesewas",
+              ].includes(key) ? (
               <SignedAmountCell amount={value} />
             ) : (
               value
@@ -98,7 +115,8 @@ export function ReconcileAction({
   const t = useTranslations(),
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState<string | null>(null),
-    [result, setResult] = useState<ReconcileResult | null>(null);
+    [result, setResult] = useState<ReconcileResult | null>(null),
+    [mismatches, setMismatches] = useState<ReconcileMismatch[]>([]);
   return (
     <section>
       <button
@@ -107,6 +125,8 @@ export function ReconcileAction({
         onClick={() => {
           void (async () => {
             setBusy(true);
+            setResult(null);
+            setMismatches([]);
             try {
               const response = await action();
               setMessage(
@@ -124,12 +144,17 @@ export function ReconcileAction({
                   transfers: number;
                   mismatches: unknown[];
                   balanceDelta: number | null;
+                  cashBalancePesewas?: number;
+                  paystackBalancePesewas?: number | null;
                 };
+                setMismatches(safeReconcileMismatches(value.mismatches));
                 setResult({
                   transactions: value.transactions,
                   transfers: value.transfers,
                   mismatches: value.mismatches.length,
                   balanceDelta: value.balanceDelta,
+                  cashBalancePesewas: value.cashBalancePesewas ?? null,
+                  paystackBalancePesewas: value.paystackBalancePesewas ?? null,
                 });
               }
             } catch {
@@ -143,7 +168,12 @@ export function ReconcileAction({
         {t("admin.operations.dryRun")}
       </button>
       {message && <p role="status">{t(message)}</p>}
-      {result && <ReconcileSummary result={result} />}
+      {result && (
+        <>
+          <ReconcileSummary result={result} />
+          <ReconcileDetails rows={mismatches} total={result.mismatches} />
+        </>
+      )}
     </section>
   );
 }

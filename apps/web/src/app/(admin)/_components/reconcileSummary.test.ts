@@ -30,3 +30,27 @@ it.each([
     expect(html).toContain("<dd>3</dd>");
   },
 );
+
+it("renders the ledger and provider balances alongside the signed difference", () => {
+  const html = renderToStaticMarkup(
+    createElement(NextIntlClientProvider, {
+      locale: "en-GH",
+      messages: catalogue,
+      children: createElement(ReconcileSummary, {
+        result: {
+          transactions: 1,
+          transfers: 0,
+          mismatches: 1,
+          balanceDelta: -125,
+          cashBalancePesewas: 10000,
+          paystackBalancePesewas: 9875,
+        },
+      }),
+    }),
+  );
+  expect(html).toContain("Cash recorded in the ledger");
+  expect(html).toContain("Balance reported by Paystack");
+  expect(html).toContain("GH₵ 100.00");
+  expect(html).toContain("GH₵ 98.75");
+  expect(html).toContain("−GH₵ 1.25");
+});
