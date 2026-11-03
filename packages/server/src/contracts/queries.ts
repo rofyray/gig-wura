@@ -217,6 +217,7 @@ export async function getContractTab(
 export async function listNeedsYou(
   uid: string,
   db: Database | Transaction = getDatabase(),
+  mode?: "client" | "freelancer",
 ) {
   const work = await db
     .select({ c: contracts, m: milestones })
@@ -224,7 +225,11 @@ export async function listNeedsYou(
     .innerJoin(milestones, eq(milestones.contractId, contracts.id))
     .where(
       and(
-        or(eq(contracts.clientId, uid), eq(contracts.freelancerId, uid)),
+        mode === "client"
+          ? eq(contracts.clientId, uid)
+          : mode === "freelancer"
+            ? eq(contracts.freelancerId, uid)
+            : or(eq(contracts.clientId, uid), eq(contracts.freelancerId, uid)),
         inArray(contracts.state, ["active", "paused", "awaiting_requirements"]),
       ),
     )
@@ -256,10 +261,20 @@ export async function listNeedsYou(
     .where(
       and(
         eq(offers.status, "sent"),
-        or(
-          and(eq(offers.clientId, uid), eq(offers.createdBy, "freelancer")),
-          and(eq(offers.freelancerId, uid), eq(offers.createdBy, "client")),
-        ),
+        mode === "client"
+          ? and(eq(offers.clientId, uid), eq(offers.createdBy, "freelancer"))
+          : mode === "freelancer"
+            ? and(eq(offers.freelancerId, uid), eq(offers.createdBy, "client"))
+            : or(
+                and(
+                  eq(offers.clientId, uid),
+                  eq(offers.createdBy, "freelancer"),
+                ),
+                and(
+                  eq(offers.freelancerId, uid),
+                  eq(offers.createdBy, "client"),
+                ),
+              ),
       ),
     )
     .limit(25);
@@ -270,7 +285,11 @@ export async function listNeedsYou(
     .where(
       and(
         eq(contractRequests.status, "open"),
-        or(eq(contracts.clientId, uid), eq(contracts.freelancerId, uid)),
+        mode === "client"
+          ? eq(contracts.clientId, uid)
+          : mode === "freelancer"
+            ? eq(contracts.freelancerId, uid)
+            : or(eq(contracts.clientId, uid), eq(contracts.freelancerId, uid)),
       ),
     )
     .limit(25);
