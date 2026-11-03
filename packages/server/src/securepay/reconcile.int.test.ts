@@ -44,6 +44,9 @@ it("dry-run detects missed funding without writes, then reconciliation repairs t
       kind: "missing_fund",
       reference: p!.reference,
     });
+    expect(dry.balanceDelta).toBe(
+      dry.paystackBalancePesewas! - dry.cashBalancePesewas,
+    );
     expect(
       (
         await tx
@@ -65,7 +68,14 @@ it("dry-run detects missed funding without writes, then reconciliation repairs t
     expect(
       (await reconcilePayments({ db: tx, provider, dryRun: true })).mismatches,
     ).not.toContainEqual({ kind: "missing_fund", reference: p!.reference });
-    expect((await getPaymentsHealth(tx)).lastReconcile).toMatchObject({
+    const latest = (await getPaymentsHealth(tx)).lastReconcile as Record<
+      string,
+      unknown
+    >;
+    expect(latest).toMatchObject({
       reason: "reconcile_completed",
+      mismatches: [{ kind: "missing_fund", reference: p!.reference }],
     });
+    expect(latest.cashBalancePesewas).toBeTypeOf("number");
+    expect(latest.paystackBalancePesewas).toBeTypeOf("number");
   }));

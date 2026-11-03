@@ -2322,7 +2322,8 @@
       "reportReason": "Report reason",
       "reportDetails": "Reporter details",
       "systemMessage": "System update",
-      "stage": "Stage"
+      "stage": "Stage",
+      "flagged": "Flagged payments"
     },
     "statistics": {
       "users": {
@@ -2472,7 +2473,27 @@
       "negative_liability": "A held balance is below zero",
       "milestone_hold_mismatch": "Milestone and held balance differ",
       "account_posting_mismatch": "Account and ledger postings differ",
-      "unknown": "Payment record needs review"
+      "unknown": "Payment record needs review",
+      "cashBalance": "Cash recorded in the ledger",
+      "providerBalance": "Balance reported by Paystack"
+    },
+    "flagged": {
+      "title": "Flagged payments",
+      "intro": "Review unmatched charges, amount mismatches and orphan refunds. A flag closes only after the payment or refund is reconciled.",
+      "empty": "No unresolved flagged payments.",
+      "amount": "Amount",
+      "created": "Flagged on",
+      "pages": "Flagged payment pages",
+      "previous": "Previous",
+      "next": "Next",
+      "charge_mismatch": "Amount or currency mismatch",
+      "unmatched_charge": "Unmatched charge",
+      "unmatched_currency_or_fee": "Unmatched currency or fee",
+      "orphan_payment": "Orphan auto-refund",
+      "resolve": "Verify and resolve",
+      "explanation": "We will check the payment provider and accounting records. Unmatched charges require a completed full refund at the provider. This action does not send a new refund or manually move money to a wallet.",
+      "resolved": "Payment reconciled and flag resolved.",
+      "pending": "The payment was checked, but its refund is not complete. The flag stays open until the refund is processed."
     }
   },
   "legal": {

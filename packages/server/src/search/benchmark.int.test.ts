@@ -1,5 +1,7 @@
 import { afterAll, expect, it } from "vitest";
 import { writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { createDatabase, freelancerProfiles } from "@gigwura/db";
@@ -52,7 +54,7 @@ it(
         Math.ceil(samples.length * 0.95) - 1
       ]!;
       writeFileSync(
-        "/private/tmp/l-dis-search-benchmark.json",
+        join(tmpdir(), "l-dis-search-benchmark.json"),
         JSON.stringify({ p95, samples, dataset: 5000 }),
       );
       console.info(

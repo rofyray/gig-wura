@@ -190,7 +190,8 @@ test("config save and restore create versioned history and audited success", asy
         flags: unknown;
       }[]
     >`select version,platform_fee_bps,processing_fee_bps,timers,limits,flags from public.platform_config where id=1`;
-    expect(restored).toEqual({ ...before, version: before!.version + 2 });
+    // Historical snapshots can omit newer limits; restoration adds their schema defaults.
+    expect(restored).toMatchObject({ ...before, version: before!.version + 2 });
     const audits = await db<
       { action: string }[]
     >`select action from public.audit_logs where actor_id=${id}::uuid order by created_at`;

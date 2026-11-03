@@ -145,26 +145,39 @@ export function createActorFactory(
 
   async function cleanup() {
     let failed = false;
+    const failures: string[] = [];
     for (const user of created.splice(0).reverse()) {
       if (user.accessToken) {
         const { error } = await db.auth.admin.signOut(
           user.accessToken,
           "global",
         );
-        if (error && error.status !== 401 && error.status !== 404)
+        if (error && error.status !== 401 && error.status !== 404) {
           failed = true;
+          failures.push(
+            `signOut:${error.status ?? "unknown"}:${error.code ?? "unknown"}`,
+          );
+        }
       }
       for (const table of ["client_profiles", "freelancer_profiles"] as const) {
         const { error } = await db.from(table).delete().eq("user_id", user.id);
-        if (error) failed = true;
+        if (error) {
+          failed = true;
+          failures.push(`${table}:${error.code}`);
+        }
       }
       const { error } = await db.auth.admin.deleteUser(user.id);
-      if (error) failed = true;
+      if (error) {
+        failed = true;
+        failures.push(
+          `deleteUser:${error.status ?? "unknown"}:${error.code ?? "unknown"}`,
+        );
+      }
     }
     await context.clearCookies({ name: /^sb-/ });
     if (failed)
       throw new LocalToolError(
-        "Disposable E2E account cleanup failed; check test-owned foreign-key rows",
+        `Disposable E2E account cleanup failed: ${failures.join(", ")}`,
       );
   }
   return { asUser, cleanup };

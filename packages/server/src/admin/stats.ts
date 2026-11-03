@@ -78,6 +78,17 @@ export async function paymentHealth(
       transfers: z.number(),
       mismatchCount: z.number(),
       balanceDelta: z.number().nullable(),
+      cashBalancePesewas: z.number().nullable().default(null),
+      paystackBalancePesewas: z.number().nullable().default(null),
+      mismatches: z
+        .array(
+          z.object({
+            kind: z.string(),
+            reference: z.string().optional(),
+            id: z.string().optional(),
+          }),
+        )
+        .default([]),
     })
     .safeParse(health.lastReconcile);
   const values = Object.fromEntries(rows.map((row) => [row.metric, row.value]));

@@ -8,6 +8,8 @@ import { withAdmin } from "../../../server/admin/context";
 import { changePayout, runReconcile } from "../../../server/admin/actions";
 import { AmountCell, SignedAmountCell } from "./primitives";
 import { PaymentAction, ReconcileAction } from "./payment-action";
+import { ReconcileDetails } from "./reconcile-details";
+import { safeReconcileMismatches } from "./reconcile-data";
 export async function PayoutDetail({ id }: { id: string }) {
   const row = await withAdmin("finance", (actor) =>
       createAdminPayments().payout(actor, id),
@@ -155,25 +157,49 @@ export async function HealthPanel({
         <>
           <h2>{t("admin.operations.latestReconcile")}</h2>
           {data.latest ? (
-            <dl>
-              <dt>{t("admin.operations.received")}</dt>
-              <dd>
-                {f.dateTime(new Date(data.latest.checkedAt), {
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                })}
-              </dd>
-              <dt>{t("admin.operations.mismatches")}</dt>
-              <dd>{data.latest.mismatchCount}</dd>
-              <dt>{t("admin.operations.balanceDelta")}</dt>
-              <dd>
-                {data.latest.balanceDelta === null ? (
-                  t("admin.operations.unknown")
-                ) : (
-                  <SignedAmountCell amount={data.latest.balanceDelta} />
-                )}
-              </dd>
-            </dl>
+            <>
+              <dl>
+                <dt>{t("admin.operations.received")}</dt>
+                <dd>
+                  {f.dateTime(new Date(data.latest.checkedAt), {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  })}
+                </dd>
+                <dt>{t("admin.operations.mismatches")}</dt>
+                <dd>{data.latest.mismatchCount}</dd>
+                <dt>{t("admin.reconcileDetails.cashBalance")}</dt>
+                <dd>
+                  {data.latest.cashBalancePesewas === null ? (
+                    t("admin.operations.unknown")
+                  ) : (
+                    <SignedAmountCell amount={data.latest.cashBalancePesewas} />
+                  )}
+                </dd>
+                <dt>{t("admin.reconcileDetails.providerBalance")}</dt>
+                <dd>
+                  {data.latest.paystackBalancePesewas === null ? (
+                    t("admin.operations.unknown")
+                  ) : (
+                    <SignedAmountCell
+                      amount={data.latest.paystackBalancePesewas}
+                    />
+                  )}
+                </dd>
+                <dt>{t("admin.operations.balanceDelta")}</dt>
+                <dd>
+                  {data.latest.balanceDelta === null ? (
+                    t("admin.operations.unknown")
+                  ) : (
+                    <SignedAmountCell amount={data.latest.balanceDelta} />
+                  )}
+                </dd>
+              </dl>
+              <ReconcileDetails
+                rows={safeReconcileMismatches(data.latest.mismatches)}
+                total={data.latest.mismatchCount}
+              />
+            </>
           ) : (
             <p>{t("admin.operations.unknown")}</p>
           )}

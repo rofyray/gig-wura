@@ -616,6 +616,41 @@ it("counts strikes without contact text and suspends atomically without cancelli
         .status,
     ).toBe("active");
   }));
+it("restoring account access preserves a moderation publication hold", () =>
+  rolledBack(db, async (tx) => {
+    const f = await funded(tx);
+    await tx
+      .update(freelancerProfiles)
+      .set({ published: true, applicationStatus: "approved" })
+      .where(eq(freelancerProfiles.userId, f.freelancerId));
+    await admin(
+      f.otherId,
+      () =>
+        suspendUserInTx(tx, f.otherId, f.freelancerId, {
+          reasonCode: "scam",
+          message: "Your account activity is being reviewed by our team.",
+        }),
+      ["super"],
+    );
+    await tx
+      .update(freelancerProfiles)
+      .set({ application: { publication_hold: true } })
+      .where(eq(freelancerProfiles.userId, f.freelancerId));
+    await admin(
+      f.otherId,
+      () => unsuspendUserInTx(tx, f.otherId, f.freelancerId),
+      ["super"],
+    );
+    const [profile] = await tx
+      .select()
+      .from(freelancerProfiles)
+      .where(eq(freelancerProfiles.userId, f.freelancerId));
+    expect(profile?.published).toBe(false);
+    expect(
+      (await tx.select().from(users).where(eq(users.id, f.freelancerId)))[0]
+        ?.status,
+    ).toBe("active");
+  }));
 it("RLS seals reviews from the other participant and reports from other reporters", () =>
   rolledBack(db, async (tx) => {
     const f = await completed(tx);

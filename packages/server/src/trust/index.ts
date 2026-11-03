@@ -411,6 +411,7 @@ export async function unsuspendUserInTx(
           and(
             eq(freelancerProfiles.userId, userId),
             eq(freelancerProfiles.applicationStatus, "approved"),
+            sql`coalesce(${freelancerProfiles.application}->>'publication_hold','false') <> 'true'`,
           ),
         );
     if (visibility.services.length)

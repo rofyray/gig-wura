@@ -120,6 +120,8 @@ export async function reconcilePayments(
     transfers,
     mismatches,
     balanceDelta,
+    cashBalancePesewas: cash?.balancePesewas ?? 0,
+    paystackBalancePesewas: balance,
     testMode: true,
   };
   if (!options.dryRun)
@@ -138,7 +140,10 @@ export async function reconcilePayments(
           transactions,
           transfers,
           mismatchCount: mismatches.length,
+          mismatches: mismatches.slice(0, 100),
           balanceDelta,
+          cashBalancePesewas: result.cashBalancePesewas,
+          paystackBalancePesewas: result.paystackBalancePesewas,
         },
       });
     });

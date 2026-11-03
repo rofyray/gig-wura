@@ -129,10 +129,16 @@ test("payer-only return rejects URL success, confirms durable state, retries wit
     });
     const slowPage = await slowContext.newPage();
     await slowPage.clock.install();
+    const firstPoll = slowPage.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname ===
+        `/api/securepay/status/${reference}`,
+    );
     await slowPage.goto(`/pay/return?ref=${reference}`);
     await expect(
       slowPage.locator('[data-payment-state="confirming"]'),
     ).toBeVisible();
+    await firstPoll; // SSR content alone does not prove the client timeout has been registered.
     await slowPage.clock.fastForward(180001);
     await expect(
       slowPage.getByText(

@@ -25,6 +25,7 @@ import {
 } from "../../_components/payment-details";
 import { ConciergeDetail } from "../../_components/concierge-details";
 import { ReportDetail, DisputeDetail } from "../../_components/trust-details";
+import { FlaggedPayments } from "../../_components/flagged-payments";
 const sections: Record<string, { kinds: QueueKind[]; status: string[] }> = {
   applications: { kinds: ["applications"], status: ["application"] },
   verification: {
@@ -62,13 +63,15 @@ export default async function OperationalQueue({
     );
   if (
     section === "payments" &&
-    ["holds", "health", "reconcile"].includes(raw.tab ?? "")
+    ["holds", "health", "reconcile", "flagged"].includes(raw.tab ?? "")
   )
     return (
       <>
         <h1>{t("admin.nav.payments")}</h1>
         <PaymentTabs current={raw.tab!} />
-        {raw.tab === "holds" ? (
+        {raw.tab === "flagged" ? (
+          <FlaggedPayments query={raw} />
+        ) : raw.tab === "holds" ? (
           <UserHolds />
         ) : (
           <HealthPanel reconcile={raw.tab === "reconcile"} />
@@ -84,6 +87,11 @@ export default async function OperationalQueue({
   return (
     <>
       <h1>{t(`admin.nav.${section}`)}</h1>
+      {section === "disputes" && (
+        <Link href="/admin/disputes/reviews">
+          {t("admin.contractReviews.title")}
+        </Link>
+      )}
       {section === "payments" ? (
         <PaymentTabs current={kind} />
       ) : (
@@ -167,15 +175,17 @@ async function PaymentTabs({ current }: { current: string }) {
   const t = await getTranslations("admin.operations");
   return (
     <div className="admin-tabs">
-      {["payouts", "refunds", "holds", "reconcile", "health"].map((tab) => (
-        <Link
-          key={tab}
-          href={`/admin/payments?tab=${tab}`}
-          aria-current={current === tab ? "page" : undefined}
-        >
-          {t(tab)}
-        </Link>
-      ))}
+      {["payouts", "refunds", "flagged", "holds", "reconcile", "health"].map(
+        (tab) => (
+          <Link
+            key={tab}
+            href={`/admin/payments?tab=${tab}`}
+            aria-current={current === tab ? "page" : undefined}
+          >
+            {t(tab)}
+          </Link>
+        ),
+      )}
     </div>
   );
 }
