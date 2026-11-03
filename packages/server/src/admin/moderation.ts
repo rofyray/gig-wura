@@ -10,6 +10,7 @@ import {
 import { DomainError } from "@gigwura/shared/errors";
 import { adminAction } from "./action";
 import { requireAdmin } from "./context";
+import { moderateJob, reviewPublishedJob } from "../jobs/index";
 export interface AdminJobAdapter {
   moderate(
     tx: Transaction,
@@ -28,8 +29,13 @@ export interface AdminJobAdapter {
     note: string,
   ): Promise<unknown>;
 }
+const jobAdapter: AdminJobAdapter = {
+  moderate: moderateJob,
+  reviewPublished: (tx, adminId, id, decision, reasons, note) =>
+    reviewPublishedJob(tx, id, decision, reasons, note, adminId),
+};
 export function createAdminModeration(
-  adapter?: AdminJobAdapter,
+  adapter: AdminJobAdapter = jobAdapter,
   db: Database | Transaction = getDatabase(),
 ) {
   return {
@@ -62,7 +68,6 @@ export function createAdminModeration(
         reason: z.string().trim().min(10).max(2000),
       }),
       async (input, { tx, adminId }) => {
-        if (!adapter) throw new DomainError("VALIDATION");
         const result =
           input.decision === "open" || input.decision === "rejected"
             ? await adapter.moderate(

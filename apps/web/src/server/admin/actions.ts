@@ -89,11 +89,15 @@ export async function runReconcile() {
   return execute("finance", (id) => createAdminPayments().reconcile(id));
 }
 export async function changeConcierge(input: unknown) {
+  const { configureConcierge } = await import("../concierge/configure");
+  configureConcierge();
   const { createAdminConcierge } =
     await import("@gigwura/server/admin/concierge");
   return execute("support", (id) => createAdminConcierge().change(id, input));
 }
-export async function searchConciergeCandidates(query: string) {
+export async function searchConciergeCandidates(
+  query: string | import("@gigwura/server/search/input").SearchInput,
+) {
   const { createAdminConcierge } =
     await import("@gigwura/server/admin/concierge");
   return withAdmin("support", (id) =>
