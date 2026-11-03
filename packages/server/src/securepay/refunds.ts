@@ -30,6 +30,7 @@ import { issueReceipt } from "../receipts";
 import { notify } from "../notify";
 import { clock } from "../clock";
 import { activity, heldAmount, lockMilestone, paymentAlert } from "./records";
+import { completeRefundLifecycle } from "./refundLifecycle";
 export type RefundReason = {
   code: string;
   requestedBy: string | null;
@@ -243,6 +244,30 @@ export async function applyRefundResultInTx(
     .from(refunds)
     .where(eq(refunds.id, refundId));
   if (!initial) return;
+  // Advancement may inspect every milestone. Take the complete ordered set before
+  // the contract/refund locks, matching fulfillment and avoiding a later lock inversion.
+  const [reference] = await tx
+    .select({ contractId: milestones.contractId })
+    .from(milestones)
+    .where(eq(milestones.id, initial.milestoneId));
+  if (!reference) return;
+  const locked = await tx
+    .select({ id: milestones.id })
+    .from(milestones)
+    .where(eq(milestones.contractId, reference.contractId))
+    .orderBy(milestones.seq)
+    .for("update");
+  await tx
+    .select({ id: contracts.id })
+    .from(contracts)
+    .where(eq(contracts.id, reference.contractId))
+    .for("update");
+  const current = await tx
+    .select({ id: milestones.id })
+    .from(milestones)
+    .where(eq(milestones.contractId, reference.contractId));
+  if (current.length !== locked.length)
+    throw new DomainError("ILLEGAL_TRANSITION");
   const { m, c } = await lockMilestone(tx, initial.milestoneId);
   const [r] = await tx
     .select()
@@ -287,6 +312,12 @@ export async function applyRefundResultInTx(
         })
         .where(eq(contracts.id, c.id));
     await issueReceipt(tx, "refund", r.id);
+    if (meta.principal)
+      await completeRefundLifecycle(tx, {
+        contractId: c.id,
+        milestoneId: m.id,
+        refundId: r.id,
+      });
     const [p] = await tx
       .select()
       .from(payments)
