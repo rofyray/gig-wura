@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Suspense } from "react";
 import {
   Calculator,
   Megaphone,
@@ -21,15 +23,12 @@ export async function generateMetadata() {
 export default async function Home() {
   const t = await getT(),
     tax = await serviceTaxonomy(),
-    featured = await Promise.all(
+    featuredPromise = Promise.all(
       tax.categories.map((c) => searchServices({ category: c.id })),
     );
   const accounting = tax.categories.find(
     (category) => category.id === "accounting-finance",
   );
-  const spotlight = featured
-    .flatMap((result) => result.items)
-    .find((service) => service.category === "accounting-finance");
   const categoryIcons = {
     "accounting-finance": Calculator,
     "digital-marketing": Megaphone,
@@ -64,37 +63,20 @@ export default async function Home() {
             <h2>{t("landing.hero.spotlightTitle")}</h2>
             <p>{t("landing.hero.spotlightBody")}</p>
           </div>
-          {spotlight ? (
-            <a className="dis-spotlight-service" href={`/s/${spotlight.slug}`}>
-              <span className="dis-avatar" aria-hidden>
-                {spotlight.freelancer.name.slice(0, 1)}
-              </span>
-              <span>
-                <strong>{spotlight.title}</strong>
-                <small>{spotlight.freelancer.name}</small>
-              </span>
-              <b>
-                {t(
-                  spotlight.billing === "monthly"
-                    ? "common.label.perMonth"
-                    : "common.label.from",
-                  { amount: formatGHS(spotlight.price) },
-                )}
-              </b>
-            </a>
-          ) : (
-            <a
-              className="dis-spotlight-link"
-              href={
-                accounting
-                  ? `/browse/${accounting.slug}`
-                  : "/search?category=accounting-finance"
-              }
-            >
-              <Calculator size={26} weight="regular" aria-hidden />
-              <span>{t("landing.categories.accounting.title")}</span>
-            </a>
-          )}
+          <Suspense
+            fallback={
+              <AccountingLink
+                href={
+                  accounting
+                    ? `/browse/${accounting.slug}`
+                    : "/search?category=accounting-finance"
+                }
+                label={t("landing.categories.accounting.title")}
+              />
+            }
+          >
+            <Spotlight results={featuredPromise} />
+          </Suspense>
         </aside>
       </section>
       <section className="dis-section">
@@ -104,7 +86,7 @@ export default async function Home() {
             const Icon =
               categoryIcons[c.id as keyof typeof categoryIcons] ?? Receipt;
             return (
-              <a
+              <Link
                 key={c.id}
                 className="dis-category"
                 data-category={c.id}
@@ -113,26 +95,14 @@ export default async function Home() {
                 <Icon size={30} weight="duotone" aria-hidden />
                 <h3>{t(c.nameKey)}</h3>
                 <p>{t(c.descriptionKey)}</p>
-              </a>
+              </Link>
             );
           })}
         </div>
       </section>
-      {featured.some((result) => result.items.length > 0) && (
-        <section className="dis-section">
-          <div className="dis-section-heading">
-            <h2>{t("discover.browse.services")}</h2>
-            <a href="/search">{t("landing.hero.ctaClient")}</a>
-          </div>
-          <div className="dis-grid">
-            {featured
-              .flatMap((x) => x.items.slice(0, 1))
-              .map((x) => (
-                <ServiceCard key={x.id} service={x} />
-              ))}
-          </div>
-        </section>
-      )}
+      <Suspense fallback={null}>
+        <FeaturedServices results={featuredPromise} />
+      </Suspense>
       <section className="dis-section">
         <h2>{t("landing.how.title")}</h2>
         <div className="dis-grid">
@@ -156,29 +126,91 @@ export default async function Home() {
         <article className="dis-card">
           <h2>{t("landing.forClients.title")}</h2>
           <p>{t("landing.forClients.body")}</p>
-          <a className="gw-button" data-tone="primary" href="/jobs/new">
+          <Link className="gw-button" data-tone="primary" href="/jobs/new">
             {t("landing.forClients.cta")}
-          </a>
+          </Link>
         </article>
         <article className="dis-card">
           <h2>{t("concierge.title")}</h2>
           <p>{t("concierge.subtitle")}</p>
-          <a className="gw-button" data-tone="primary" href="/concierge">
+          <Link className="gw-button" data-tone="primary" href="/concierge">
             {t("discover.empty.concierge")}
-          </a>
+          </Link>
         </article>
         <article className="dis-card">
           <h2>{t("landing.forFreelancers.title")}</h2>
           <p>{t("landing.forFreelancers.body")}</p>
-          <a
+          <Link
             className="gw-button"
             data-tone="primary"
             href="/sign-up?mode=freelancer"
           >
             {t("landing.forFreelancers.cta")}
-          </a>
+          </Link>
         </article>
       </section>
     </PublicFrame>
+  );
+}
+
+function AccountingLink({ href, label }: { href: string; label: string }) {
+  return (
+    <Link className="dis-spotlight-link" href={href}>
+      <Calculator size={26} weight="regular" aria-hidden />
+      <span>{label}</span>
+    </Link>
+  );
+}
+type Results = Promise<Awaited<ReturnType<typeof searchServices>>[]>;
+async function Spotlight({ results }: { results: Results }) {
+  const t = await getT(),
+    featured = await results;
+  const spotlight = featured
+    .flatMap((result) => result.items)
+    .find((service) => service.category === "accounting-finance");
+  return spotlight ? (
+    <Link className="dis-spotlight-service" href={`/s/${spotlight.slug}`}>
+      <span className="dis-avatar" aria-hidden>
+        {spotlight.freelancer.name.slice(0, 1)}
+      </span>
+      <span>
+        <strong>{spotlight.title}</strong>
+        <small>{spotlight.freelancer.name}</small>
+      </span>
+      <b>
+        {t(
+          spotlight.billing === "monthly"
+            ? "common.label.perMonth"
+            : "common.label.from",
+          { amount: formatGHS(spotlight.price) },
+        )}
+      </b>
+    </Link>
+  ) : (
+    <AccountingLink
+      href="/search?category=accounting-finance"
+      label={t("landing.categories.accounting.title")}
+    />
+  );
+}
+async function FeaturedServices({ results }: { results: Results }) {
+  const t = await getT(),
+    featured = await results;
+  return (
+    featured.some((result) => result.items.length > 0) && (
+      <section className="dis-section">
+        <div className="dis-section-heading">
+          <h2>{t("discover.browse.services")}</h2>
+          <Link href="/search">{t("landing.hero.ctaClient")}</Link>
+        </div>
+        <div className="dis-grid">
+          {featured
+            .flatMap((x) => x.items.slice(0, 1))
+            .map((x) => (
+              <ServiceCard key={x.id} service={x} />
+            ))}
+        </div>
+      </section>
+    )
   );
 }

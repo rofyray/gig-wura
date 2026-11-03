@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { type ReactNode } from "react";
 import { SquaresFour } from "@phosphor-icons/react/dist/csr/SquaresFour";
 import { House } from "@phosphor-icons/react/dist/csr/House";
@@ -74,13 +75,13 @@ export function AppShell({
   const topbar = (
     <header className="gw-topbar">
       {backHref && (
-        <a
+        <Link
           className="gw-icon-button"
           href={backHref}
           aria-label={t("common.action.back")}
         >
           <CaretLeft size={24} aria-hidden />
-        </a>
+        </Link>
       )}
       <div className="gw-topbar-title">
         <h1>{title}</h1>
@@ -94,20 +95,20 @@ export function AppShell({
       className={cx("gw-shell", className)}
       data-workroom={Boolean(actionBar) || undefined}
     >
-      <a href="#main-content" className="gw-skip">
+      <Link href="#main-content" className="gw-skip">
         {t("nav.skipToContent")}
-      </a>
+      </Link>
       <nav
         className="gw-navigation"
         aria-label={t(
           mode === "client" ? "nav.modeClient" : "nav.modeFreelancer",
         )}
       >
-        <a className="gw-rail-brand" href={links.home}>
+        <Link className="gw-rail-brand" href={links.home}>
           <Brand />
-        </a>
+        </Link>
         {items.map(({ id, icon: Icon }) => (
-          <a
+          <Link
             key={id}
             href={links[id]}
             aria-current={active === id ? "page" : undefined}
@@ -118,7 +119,7 @@ export function AppShell({
               aria-hidden
             />
             <span>{t(`nav.tab.${id}`)}</span>
-          </a>
+          </Link>
         ))}
       </nav>
       <div className="gw-shell-body">

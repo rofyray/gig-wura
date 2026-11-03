@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages, getTranslations } from "next-intl/server";
+import { getMessages } from "next-intl/server";
 import { SaveDataProvider } from "../hooks/SaveDataProvider";
 import { RegisterServiceWorker } from "../hooks/RegisterServiceWorker";
 import "./globals.css";
@@ -24,7 +24,6 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const t = await getTranslations();
   const requestHeaders = await headers(); // Nonce-bearing pages must render per request.
   return (
     <html lang="en-GH">
@@ -36,9 +35,6 @@ export default async function RootLayout({
         >
           <SaveDataProvider enabled={requestHeaders.get("save-data") === "on"}>
             <RegisterServiceWorker />
-            {process.env.NEXT_PUBLIC_DEMO_MODE === "true" && (
-              <aside className="gw-demo-notice">{t("demo.notice")}</aside>
-            )}
             {children}
           </SaveDataProvider>
         </NextIntlClientProvider>

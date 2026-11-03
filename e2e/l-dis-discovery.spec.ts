@@ -10,6 +10,9 @@ const axeSource = readFileSync(
 test("landing, category, search URL filters, ranking and mobile accessibility", async ({
   page,
 }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("gigwura-beta-welcome-v1", "dismissed"),
+  );
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Find the Right People for Your Business.",
@@ -20,12 +23,12 @@ test("landing, category, search URL filters, ranking and mobile accessibility", 
   });
   await page
     .getByRole("link", {
-      name: "Accounting and finance Monthly bookkeeping, VAT and E-VAT setup, GRA filing, payroll with SSNIT and PAYE.",
+      name: "Accounting and Finance Monthly bookkeeping, VAT and E-VAT setup, GRA filing, payroll with SSNIT and PAYE.",
     })
     .click();
   await expect(page).toHaveURL(/browse\/accounting-finance$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Accounting and finance",
+    "Accounting and Finance",
   );
   await page.goto("/search?q=bookeeping");
   if (

@@ -455,17 +455,15 @@ export async function listMyServices(
     .limit(100);
 }
 export async function serviceTaxonomy(db: ServiceConnection = getDatabase()) {
-  return {
-    categories: await db
-      .select()
-      .from(categories)
-      .orderBy(categories.sortOrder),
-    subcategories: await db
+  const [categoryRows, subcategoryRows] = await Promise.all([
+    db.select().from(categories).orderBy(categories.sortOrder),
+    db
       .select()
       .from(subcategories)
       .where(eq(subcategories.archived, false))
       .orderBy(subcategories.sortOrder),
-  };
+  ]);
+  return { categories: categoryRows, subcategories: subcategoryRows };
 }
 export async function getPublicService(
   slug: string,

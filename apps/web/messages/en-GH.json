@@ -318,7 +318,7 @@
     "categories": {
       "title": "What you can get done",
       "accounting": {
-        "title": "Accounting and finance",
+        "title": "Accounting and Finance",
         "body": "Monthly bookkeeping, VAT and E-VAT setup, GRA filing, payroll with SSNIT and PAYE."
       },
       "marketing": {
@@ -384,7 +384,14 @@
       "privacy": "Privacy policy",
       "refunds": "Refund and cancellation policy",
       "guidelines": "Community guidelines",
-      "copyright": "© {year} GigWura. Made in Ghana."
+      "copyright": "© {year} GigWura. Made in Ghana.",
+      "headline": "Put Your Next Project In Motion.",
+      "ribbon": "Ghanaian Talent. Work Worth Doing.",
+      "backToTop": "Back To Top",
+      "pauseMotion": "Pause Motion"
+    },
+    "header": {
+      "menu": "Open Menu"
     }
   },
   "auth": {
@@ -3306,6 +3313,9 @@
     }
   },
   "demo": {
-    "notice": "Test version: payments use test money. Account and identity verification are simulated. Use sample details only."
+    "notice": "Test version: payments use test money. Account and identity verification are simulated. Use sample details only.",
+    "betaTitle": "Currently In Beta Mode",
+    "betaBody": "Welcome to GigWura. Take a look around and help us shape what comes next.",
+    "betaContinue": "Explore GigWura"
   }
 }

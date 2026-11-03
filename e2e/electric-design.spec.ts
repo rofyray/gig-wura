@@ -3,9 +3,12 @@ import { test, expect } from "./fixtures/auth";
 test("homepage links and search focus remain distinct without underlines or thick outlines", async ({
   page,
 }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("gigwura-beta-welcome-v1", "dismissed"),
+  );
   await page.goto("/");
   await expect(page.locator(".dis-woven-strip")).toBeVisible();
-  const link = page.locator(".dis-header nav a").first();
+  const link = page.locator(".public-header nav a").first();
   const style = await link.evaluate((element) => ({
     decoration: getComputedStyle(element).textDecorationLine,
     weight: Number(getComputedStyle(element).fontWeight),
