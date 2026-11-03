@@ -130,6 +130,12 @@ test("optional profile rates can be saved and cleared", async ({
       return row.data?.hourly_guide_pesewas;
     })
     .toBe(12550);
+  await expect(
+    page.getByRole("status").filter({ hasText: "Saved" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Save", exact: true }).first(),
+  ).toBeEnabled();
   await page.getByLabel("Hourly guide", { exact: true }).fill("");
   await page.getByRole("button", { name: "Save", exact: true }).first().click();
   await expect

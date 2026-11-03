@@ -12,7 +12,7 @@
   border-bottom: 1px solid #d9ddd3;
   flex-wrap: wrap;
 }
-.workroom-nav a:first-child {
+.workroom-nav > a:first-child {
   font-size: 24px;
   font-weight: 850;
   margin-right: auto;
@@ -217,7 +217,7 @@ progress {
     padding: 16px 0;
     font-size: 14px;
   }
-  .workroom-nav a:first-child {
+  .workroom-nav > a:first-child {
     flex-basis: 100%;
   }
   .workroom-heading {

@@ -1,5 +1,6 @@
 "use client";
 import { type ReactNode } from "react";
+import { SquaresFour } from "@phosphor-icons/react/dist/csr/SquaresFour";
 import { House } from "@phosphor-icons/react/dist/csr/House";
 import { MagnifyingGlass } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 import { ChatsCircle } from "@phosphor-icons/react/dist/csr/ChatsCircle";
@@ -18,10 +19,7 @@ export function Brand({ className }: { className?: string }) {
   return (
     <span className={cx("gw-brand", className)}>
       <span className="gw-logo" aria-hidden>
-        <i />
-        <i />
-        <i />
-        <i />
+        <SquaresFour weight="fill" size={20} />
       </span>
       {t("nav.brand")}
     </span>

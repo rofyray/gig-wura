@@ -1,9 +1,31 @@
 import Link from "next/link";
+import {
+  UserList,
+  ShieldCheck,
+  Flag,
+  Scales,
+  Wallet,
+  ChatCircleText,
+  ListChecks,
+} from "@phosphor-icons/react/dist/ssr";
+import type { Icon } from "@phosphor-icons/react";
 import { getTranslations, getFormatter } from "next-intl/server";
 import { adminScopes } from "@gigwura/server/admin/context";
 import { adminStatistics } from "@gigwura/server/admin/stats";
 import { getAdminContext, withAdmin } from "../../../server/admin/context";
 import { AmountCell } from "../_components/primitives";
+const queueIcons: Record<string, Icon> = {
+  applications: UserList,
+  verification: ShieldCheck,
+  moderation: ShieldCheck,
+  reports: Flag,
+  disputes: Scales,
+  payments: Wallet,
+  payouts: Wallet,
+  refunds: Wallet,
+  concierge: ChatCircleText,
+};
+
 export default async function AdminPage() {
   const actor = await getAdminContext(),
     scope = adminScopes.find((s) => actor.scopes.includes(s))!,
@@ -17,24 +39,32 @@ export default async function AdminPage() {
     return t(`admin.statistics.${metric}`);
   }
   return (
-    <>
+    <div className="admin-overview">
       <h1>{t("admin.nav.overview")}</h1>
-      <section>
+      <section className="admin-priority-section">
         <h2>{t("admin.operations.queueLinks")}</h2>
         <div className="admin-queue-links">
-          {data.queues.map((row) => (
-            <Link key={row.queue} href={`/admin/${row.queue}`}>
-              <strong>{t(`admin.nav.${row.queue}`)}</strong>
-              <span>
-                {t("admin.operations.queueCount", { count: row.total })}
-              </span>
-            </Link>
-          ))}
+          {data.queues.map((row) => {
+            const QueueIcon = queueIcons[row.queue] ?? ListChecks;
+            return (
+              <Link
+                key={row.queue}
+                href={`/admin/${row.queue}`}
+                data-waiting={row.total > 0}
+              >
+                <QueueIcon size={25} weight="duotone" aria-hidden="true" />
+                <strong>{t(`admin.nav.${row.queue}`)}</strong>
+                <span className="admin-queue-total">
+                  {t("admin.operations.queueCount", { count: row.total })}
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </section>
       <section>
         <h2>{t("admin.operations.counts")}</h2>
-        <p>{t("admin.operations.testMode")}</p>
+        <p className="admin-data-note">{t("admin.operations.testMode")}</p>
         <dl className="admin-metrics">
           {data.counts.map((row) => (
             <div key={row.metric}>
@@ -62,6 +92,6 @@ export default async function AdminPage() {
           ))}
         </dl>
       </section>
-    </>
+    </div>
   );
 }

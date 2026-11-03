@@ -271,12 +271,16 @@
   "landing": {
     "hero": {
       "eyebrow": "Ghana's marketplace for accounting, marketing and admin help",
-      "title": "Your skills. Your work. Your rules.",
+      "title": "Find the Right People for Your Business.",
       "subtitle": "Find freelance talent. Get hired.",
-      "body": "Hire verified Ghanaian freelancers to keep your books, grow your Instagram or handle your WhatsApp orders. Pay in cedis with MoMo. Your money stays protected until you're happy with the work.",
+      "body": "Find Ghanaian freelancers who understand your business. Get your books, marketing and everyday admin moving.",
       "ctaClient": "Find a freelancer",
       "ctaFreelancer": "Start earning",
-      "trustLine": "Every freelancer is ID-checked and approved by our team before they appear here."
+      "trustLine": "Every freelancer is ID-checked and approved by our team before they appear here.",
+      "titleLead": "Find the Right People",
+      "titleAccent": "for Your Business.",
+      "spotlightTitle": "Get Your Books in Order.",
+      "spotlightBody": "Find a specialist for monthly bookkeeping, payroll or tax support."
     },
     "forClients": {
       "title": "For businesses",
@@ -1620,7 +1624,11 @@
     "list": {
       "title": "Notifications",
       "empty": "You're all caught up.",
-      "markAllRead": "Mark all as read"
+      "markAllRead": "Mark all as read",
+      "unreadCount": "{count, plural, one {# unread notification} other {# unread notifications}}",
+      "viewAll": "View All Notifications",
+      "loadFailed": "Notifications could not be loaded. Try again.",
+      "readFailed": "This notification could not be marked as read. Try again."
     },
     "credential_result": {
       "title": "Credential review update",
@@ -2257,7 +2265,7 @@
       "health": "Payments health",
       "dryRun": "Run dry-run now",
       "dryRunDone": "Dry run finished.",
-      "testMode": "Test mode — these figures are not live settlement balances.",
+      "testMode": "Test mode. These figures are not live settlement balances.",
       "healthAlert": "Payments need attention. Review the figures below.",
       "unknown": "No data yet",
       "hours": "{value} hours",

@@ -55,7 +55,6 @@ export async function NeedsYou({
                     <span className="dashboard-secondary">{item.title}</span>
                   )}
                 </span>
-                <span aria-hidden>→</span>
               </Link>
             </li>
           ))}

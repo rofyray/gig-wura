@@ -12,7 +12,7 @@ test("landing, category, search URL filters, ranking and mobile accessibility", 
 }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Your skills. Your work. Your rules.",
+    "Find the Right People for Your Business.",
   );
   await page.screenshot({
     path: test.info().outputPath("l-dis-landing.png"),

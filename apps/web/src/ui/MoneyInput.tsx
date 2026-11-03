@@ -51,7 +51,13 @@ export function MoneyInput({
       <Label className="gw-label">{label}</Label>
       <div className="gw-currency-input">
         <span aria-hidden>GH₵</span>
-        <Input className="gw-input" />
+        <Input
+          className="gw-input"
+          onChange={(event) => {
+            // Clearing is a value change, even if Save is pressed before blur commits.
+            if (event.target.value === "") onChange(null);
+          }}
+        />
       </div>
       {hint && (
         <Text slot="description" className="gw-hint">

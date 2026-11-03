@@ -34,6 +34,7 @@ import { Check } from "@phosphor-icons/react/dist/csr/Check";
 import { X } from "@phosphor-icons/react/dist/csr/X";
 import { UploadSimple } from "@phosphor-icons/react/dist/csr/UploadSimple";
 import { cx } from "./cx";
+import { ToastIcon, type ToastTone } from "./toast";
 export type ButtonTone =
   "primary" | "money" | "outline" | "ghost" | "danger" | "onDark";
 export function Button({
@@ -441,13 +442,16 @@ export function Sheet(props: Omit<ComponentProps<typeof Dialog>, "sheet">) {
 export function Toast({
   children,
   className,
+  tone = "info",
 }: {
   children: ReactNode;
   className?: string;
+  tone?: ToastTone;
 }) {
   return (
-    <div className={cx("gw-toast", className)} role="status">
-      {children}
+    <div className={cx("gw-toast", className)} data-tone={tone} role="status">
+      <ToastIcon tone={tone} />
+      <div>{children}</div>
     </div>
   );
 }

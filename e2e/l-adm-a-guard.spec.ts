@@ -10,7 +10,7 @@ const admin = createClient(config.url, config.serviceRoleKey, {
 });
 test("anonymous admin requests redirect", async ({ page }) => {
   await page.goto("/admin");
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Fadmin$/);
 });
 for (const kind of ["ordinary", "support", "super"] as const)
   test(`${kind} route authority is checked on server`, async ({

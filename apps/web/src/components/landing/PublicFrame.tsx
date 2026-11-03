@@ -1,20 +1,25 @@
 import type { ReactNode } from "react";
+import { SquaresFour } from "@phosphor-icons/react/dist/ssr";
 import { getT } from "@/lib/i18n";
 import "../search/discovery.css";
-export async function PublicFrame({ children }: { children: ReactNode }) {
+export async function PublicFrame({
+  children,
+  homepage = false,
+}: {
+  children: ReactNode;
+  homepage?: boolean;
+}) {
   const t = await getT();
   return (
     <>
+      {homepage && <div className="dis-woven-strip" aria-hidden="true" />}
       <a className="dis-skip" href="#main">
         {t("nav.skipToContent")}
       </a>
       <header className="dis-header">
         <a href="/" className="gw-brand">
-          <span className="gw-logo" aria-hidden>
-            <i />
-            <i />
-            <i />
-            <i />
+          <span className="dis-logo" aria-hidden>
+            <SquaresFour size={23} weight="fill" />
           </span>
           {t("nav.brand")}
         </a>

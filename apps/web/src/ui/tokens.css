@@ -8,25 +8,25 @@
   unicode-range: U+20B5;
 }
 @theme {
-  --color-ground: #f1eee7;
+  --color-ground: #fffdf5;
   --color-surface: #ffffff;
-  --color-line: #d9d2c4;
-  --color-divider: #e8e3d8;
-  --color-ink: #23211e;
-  --color-ink-2: #3b3732;
-  --color-muted: #5c574f;
+  --color-line: #d6d9d0;
+  --color-divider: #e8ebe3;
+  --color-ink: #152725;
+  --color-ink-2: #30483f;
+  --color-muted: #53645b;
   --color-on-dark-muted: #cfc8ba;
-  --color-charcoal: #23211e;
+  --color-charcoal: #152725;
   --color-red: #a63d32;
-  --color-gold: #c49a3a;
-  --color-gold-on-dark: #d4b262;
+  --color-gold: #ffca35;
+  --color-gold-on-dark: #ffca35;
   --color-ochre-text: #7a5b14;
   --color-green: #2f6b4f;
   --color-green-hover: #24533d;
-  --color-tint-charcoal: #e6e2da;
-  --color-tint-red: #f3e1dd;
-  --color-tint-gold: #f3ead3;
-  --color-tint-green: #e3ece4;
+  --color-tint-charcoal: #edf0e8;
+  --color-tint-red: #fbe9e5;
+  --color-tint-gold: #fff2d9;
+  --color-tint-green: #e7f2e9;
   --font-sans:
     "GigWura Cedi", var(--font-figtree), Roboto, "Noto Sans", ui-sans-serif,
     system-ui, sans-serif;
@@ -54,6 +54,19 @@
   --shadow-sheet: 0 -8px 24px rgb(35 33 30 / 12%);
 }
 :root {
+  --gw-brand: #1746d0;
+  --gw-brand-hover: #1239ad;
+  --gw-brand-base: #102f89;
+  --gw-tint-brand: #e7edff;
+  --gw-link: #173b8f;
+  --gw-toast-info-bg: #e7edff;
+  --gw-toast-info-text: #173b8f;
+  --gw-toast-success-bg: #e7f2e9;
+  --gw-toast-success-text: #285b3a;
+  --gw-toast-warning-bg: #fff2d9;
+  --gw-toast-warning-text: #765019;
+  --gw-toast-error-bg: #fbe9e5;
+  --gw-toast-error-text: #8d352d;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;

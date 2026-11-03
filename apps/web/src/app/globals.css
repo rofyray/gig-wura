@@ -76,4 +76,52 @@ main:not(.gw-main) {
   }
 }
 
-.gw-demo-notice { padding: 0.65rem 1rem; background: #fff2c6; color: #332a16; text-align: center; font-size: 0.875rem; }
+.gw-demo-notice {
+  padding: 0.65rem 1rem;
+  background: #fff2c6;
+  color: #332a16;
+  text-align: center;
+  font-size: 0.875rem;
+}
+
+/* Link emphasis and restrained focus apply across feature routes. */
+a,
+a:hover,
+a:focus-visible {
+  text-decoration: none !important;
+}
+a:not(.gw-button):not(.gw-icon-button) {
+  font-weight: 700;
+}
+:where(main, .gw-main, .gw-flow, .gw-dialog)
+  a:not(.gw-button):not(.gw-icon-button) {
+  color: var(--gw-link);
+}
+a:not(.gw-button):not(.gw-icon-button):hover {
+  filter: brightness(0.85);
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+button,
+[role="button"],
+.gw-button {
+  text-transform: capitalize;
+}
+input:not([type="checkbox"]):not([type="radio"]):not(
+    [type="range"]
+  ):focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+.gw-input[data-focused] {
+  outline: 0;
+  border-color: var(--gw-brand);
+  box-shadow: inset 0 -1px var(--gw-brand);
+}
+:focus-visible {
+  outline-color: var(--gw-brand);
+  outline-width: 2px;
+}

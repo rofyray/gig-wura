@@ -234,7 +234,13 @@ export function Settings({
           {t(error)}
         </p>
       )}
-      {message && <Toast>{t(message)}</Toast>}
+      {message && (
+        <Toast
+          tone={message === "settings.delete.blocked" ? "warning" : "success"}
+        >
+          {t(message)}
+        </Toast>
+      )}
       {deletionReasons.length > 0 && (
         <ul className="gw-flow-error">
           {deletionReasons.map((reason) => (

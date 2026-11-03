@@ -14,6 +14,8 @@ import {
   earningsPeriodSchema,
 } from "@gigwura/server/dashboard/index";
 import { AppShell } from "@/components/AppShell";
+import { NotificationBell } from "@/components/notifications/notifications";
+import { ContractActionsServer } from "@/components/contracts/action-server";
 import {
   DashboardLoading,
   NeedsYou,
@@ -71,6 +73,11 @@ export default async function DashboardPage({
         account: "/settings",
       }}
       className="dashboard-shell"
+      headerAction={
+        <ContractActionsServer>
+          <NotificationBell />
+        </ContractActionsServer>
+      }
     >
       <Suspense fallback={<DashboardLoading needs />}>
         <NeedsYou data={needs} />

@@ -56,7 +56,9 @@ test("audit GET form accepts independent filters and reports invalid URLs safely
       page.getByRole("heading", { name: "Audit log", exact: true }),
     ).toBeVisible();
     await expect(page.locator('p[role="alert"]')).toHaveCount(0);
-    await expect(page.locator("main details")).toHaveCount(0);
+    await expect(
+      page.locator("main details:not(.gw-notification-bell)"),
+    ).toHaveCount(0);
     await page.getByLabel("Action", { exact: true }).fill("");
     await page.getByLabel("Actor ID", { exact: true }).fill(id);
     await page.getByRole("button", { name: "Apply filters" }).click();

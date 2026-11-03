@@ -60,11 +60,11 @@
   transition: background-color 150ms ease-out;
 }
 .gw-button[data-tone="primary"] {
-  background: var(--gw-ink);
+  background: var(--gw-brand);
   color: white;
 }
 .gw-button[data-tone="primary"]:hover {
-  background: var(--gw-ink-2);
+  background: var(--gw-brand-hover);
 }
 .gw-button[data-tone="money"] {
   background: var(--gw-green);
@@ -180,8 +180,9 @@
   font-variant-numeric: tabular-nums;
 }
 .gw-currency-input:focus-within {
-  outline: 3px solid var(--gw-ink);
-  outline-offset: 3px;
+  outline: none;
+  border-color: var(--gw-brand);
+  box-shadow: inset 0 -1px var(--gw-brand);
 }
 .gw-currency-input .gw-input:focus {
   outline: none;
@@ -1454,4 +1455,153 @@
 }
 .gw-toast-close:focus-visible {
   outline-color: white;
+}
+
+/* Accra Electric: shared controls and application shell. */
+.gw-button {
+  text-transform: capitalize;
+  transition:
+    background-color 150ms,
+    transform 150ms,
+    box-shadow 150ms;
+}
+.gw-button[data-tone="primary"] {
+  box-shadow: 0 4px 0 var(--gw-brand-base);
+}
+.gw-button[data-tone="money"] {
+  box-shadow: 0 4px 0 #183d2c;
+}
+.gw-button[data-tone="danger"] {
+  box-shadow: 0 4px 0 #702c25;
+}
+.gw-button[data-tone="onDark"] {
+  box-shadow: 0 4px 0 #b78a19;
+}
+.gw-button:is(
+    [data-tone="primary"],
+    [data-tone="money"],
+    [data-tone="danger"],
+    [data-tone="onDark"]
+  ):not(:disabled):not([data-disabled]):hover {
+  transform: translateY(-1px);
+}
+.gw-button:is(
+    [data-tone="primary"],
+    [data-tone="money"],
+    [data-tone="danger"],
+    [data-tone="onDark"]
+  ):not(:disabled):not([data-disabled]):active,
+.gw-button[data-pressed]:not([data-disabled]) {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+.gw-button:disabled,
+.gw-button[data-disabled] {
+  box-shadow: none;
+}
+.gw-card {
+  border: 1px solid var(--gw-line);
+  box-shadow: 0 6px 18px rgb(21 39 37 / 4%);
+}
+.gw-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gw-brand);
+  color: var(--gw-gold);
+  border: 0;
+  border-radius: 8px;
+  padding: 5px;
+}
+.gw-brand {
+  font-weight: 850;
+  letter-spacing: -0.04em;
+}
+.gw-topbar {
+  border-bottom: 1px solid var(--gw-line);
+  padding: 18px 24px;
+  background: var(--gw-ground);
+  gap: 16px;
+}
+.gw-topbar h1 {
+  font-size: clamp(25px, 3vw, 35px);
+  letter-spacing: -0.04em;
+}
+.gw-topbar p {
+  margin-top: 5px;
+}
+.gw-navigation > a[aria-current] {
+  color: var(--gw-brand);
+  background: var(--gw-tint-brand);
+}
+.gw-service-card {
+  border: 1px solid var(--gw-line);
+  box-shadow: 0 5px 16px rgb(21 39 37 / 5%);
+}
+.gw-service-card:hover {
+  border-color: var(--gw-brand);
+}
+.gw-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--gw-toast-info-bg);
+  color: var(--gw-toast-info-text);
+  border: 1px solid #cdd9fa;
+  box-shadow: 0 8px 24px rgb(23 59 143 / 9%);
+}
+.gw-toast[data-tone="success"] {
+  background: var(--gw-toast-success-bg);
+  color: var(--gw-toast-success-text);
+  border-color: #cadfce;
+}
+.gw-toast[data-tone="warning"] {
+  background: var(--gw-toast-warning-bg);
+  color: var(--gw-toast-warning-text);
+  border-color: #ead6af;
+}
+.gw-toast[data-tone="error"] {
+  background: var(--gw-toast-error-bg);
+  color: var(--gw-toast-error-text);
+  border-color: #eaccc5;
+}
+.gw-toast-symbol {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.gw-toast-close {
+  color: inherit;
+}
+.gw-toast-close:focus-visible {
+  outline-color: currentColor;
+}
+.gw-queued-toast [slot="description"] {
+  color: inherit;
+}
+.gw-queued-toast > [data-react-aria-pressable] {
+  flex-shrink: 0;
+}
+@media (min-width: 1024px) {
+  .gw-navigation,
+  .gw-shell[data-workroom] .gw-navigation {
+    background: var(--gw-brand);
+    border: 0;
+    padding: 28px 16px;
+  }
+  .gw-navigation > a {
+    color: white;
+    font-size: 14px;
+    border-radius: 10px;
+  }
+  .gw-navigation > a:hover {
+    background: rgb(255 255 255 / 12%);
+  }
+  .gw-navigation > a[aria-current] {
+    background: var(--gw-gold);
+    color: var(--gw-ink);
+  }
+  .gw-navigation .gw-logo {
+    background: var(--gw-gold);
+    color: var(--gw-brand);
+  }
 }

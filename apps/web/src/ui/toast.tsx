@@ -17,11 +17,26 @@ import {
   Text,
 } from "react-aria-components";
 import { X } from "@phosphor-icons/react/dist/csr/X";
+import { Info } from "@phosphor-icons/react/dist/csr/Info";
+import { CheckCircle } from "@phosphor-icons/react/dist/csr/CheckCircle";
+import { Warning } from "@phosphor-icons/react/dist/csr/Warning";
+import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { cx } from "./cx";
 
 export interface ToastMessage {
   title: string;
   description?: string;
+  tone?: ToastTone;
+}
+export type ToastTone = "info" | "success" | "warning" | "error";
+export function ToastIcon({ tone = "info" }: { tone?: ToastTone }) {
+  const Icon = {
+    info: Info,
+    success: CheckCircle,
+    warning: Warning,
+    error: WarningCircle,
+  }[tone];
+  return <Icon size={20} aria-hidden className="gw-toast-symbol" />;
 }
 /** No timeout by default: important outcomes remain until explicitly dismissed. */
 export function createToastQueue() {
@@ -68,7 +83,12 @@ export function ToastProvider({
           className={cx("gw-toast-region", className)}
         >
           {({ toast }) => (
-            <AriaToast toast={toast} className="gw-toast gw-queued-toast">
+            <AriaToast
+              toast={toast}
+              data-tone={toast.content.tone ?? "info"}
+              className="gw-toast gw-queued-toast"
+            >
+              <ToastIcon tone={toast.content.tone ?? "info"} />
               <AriaToastContent>
                 <Text slot="title" className="gw-strong">
                   {toast.content.title}

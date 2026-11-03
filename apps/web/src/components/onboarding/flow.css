@@ -90,7 +90,8 @@
 }
 
 .gw-flow a:not(.gw-button) {
-  text-decoration: underline;
+  color: var(--gw-link);
+  font-weight: 700;
 }
 .gw-auth-flow {
   max-width: 520px;
