@@ -362,3 +362,95 @@ it("normalizes malformed owner-written language JSON before public projections",
       await tx.execute(sql`reset role`);
     }
   }));
+
+it("projects the selected service and freelancer pages without changing price order, ownership or newcomer placement", async () =>
+  rolledBack(db, async (tx) => {
+    const query = "pageprojection" + randomUUID().replaceAll("-", "");
+    const expected: {
+      id: string;
+      serviceId: string;
+      price: number;
+      name: string;
+    }[] = [];
+    for (let index = 0; index < 30; index++) {
+      const id = await person(tx, index),
+        price = 10000 + index * 100,
+        name = `Projection person ${index}`;
+      await tx.update(users).set({ displayName: name }).where(eq(users.id, id));
+      await tx
+        .update(freelancerProfiles)
+        .set({ headline: query, projectFromPesewas: price })
+        .where(eq(freelancerProfiles.userId, id));
+      const [service] = await tx
+        .insert(services)
+        .values({
+          freelancerId: id,
+          title: query,
+          slug: "projection-" + id,
+          categoryId: "accounting-finance",
+          subcategoryId: "bookkeeping",
+          status: "published",
+          gallery: [{ kind: "image", path: "fixture.webp" }],
+          tiers: [
+            {
+              key: "basic",
+              name: "Basic",
+              summary: "Books",
+              price_pesewas: price,
+              delivery_days: 7,
+              revisions: 1,
+              features: ["Books"],
+            },
+          ],
+          publishedAt: new Date(),
+        })
+        .returning({ id: services.id });
+      expected.push({ id, serviceId: service!.id, price, name });
+    }
+    const servicePages = await Promise.all(
+      [1, 2].map((page) =>
+        searchServices({ q: query, sort: "price_low", page }, tx),
+      ),
+    );
+    expect(
+      servicePages.map((page) => [page.items.length, page.hasMore]),
+    ).toEqual([
+      [25, true],
+      [5, false],
+    ]);
+    expect(
+      servicePages
+        .flatMap((page) => page.items)
+        .map((row) => ({
+          id: row.freelancer.id,
+          serviceId: row.id,
+          price: row.price,
+          name: row.freelancer.name,
+        })),
+    ).toEqual(expected);
+    expect(
+      servicePages.flatMap((page) => page.items).every((row) => !row.newcomer),
+    ).toBe(true);
+    const peoplePages = await Promise.all(
+      [1, 2].map((page) =>
+        searchFreelancers({ q: query, sort: "price_low", page }, tx),
+      ),
+    );
+    expect(
+      peoplePages
+        .flatMap((page) => page.items)
+        .map((row) => ({ id: row.id, price: row.price, name: row.name })),
+    ).toEqual(expected.map(({ id, price, name }) => ({ id, price, name })));
+    const relevance = await Promise.all(
+      [1, 2].map((page) => searchFreelancers({ q: query, page }, tx)),
+    );
+    expect(relevance[0]!.items[3]!.newcomer).toBe(true);
+    expect(relevance[0]!.items[8]!.newcomer).toBe(true);
+    expect(
+      new Set(relevance.flatMap((page) => page.items).map((row) => row.id))
+        .size,
+    ).toBe(30);
+    expect(JSON.stringify(servicePages)).not.toMatch(
+      /email|application|kyc_status|phone|internal/,
+    );
+  }));

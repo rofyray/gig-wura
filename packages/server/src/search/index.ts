@@ -76,16 +76,15 @@ function ordering(v: SearchFilters) {
  case when ${v.sort}='response_time' then response end asc nulls last,
  case when ${v.sort}='newest' then published end desc nulls last,id`;
 }
-/** The entire ordered relation is built before slicing, so reserved slots never duplicate later pages. */
+/** Rank all matching IDs before slicing; build public JSON only for the selected page. */
 function exposure(v: SearchFilters) {
   return sql`, ordered as materialized (select *,row_number() over(order by ${ordering(v)}) as rank from matched),
- fresh as (select id,data,row_number() over(order by hashtext(owner_id::text||current_date::text),id) n from ordered where eligible and ${v.sort}='relevance'),
- reserved as materialized (select id,data,((n-1)/2)*25+case when n%2=1 then 4 else 9 end pos from fresh where ((n-1)/2)*25+case when n%2=1 then 4 else 9 end <= (select count(*) from ordered)),
- remaining as (select id,data,row_number() over(order by rank) n from ordered where id not in(select id from reserved)),
- positions as (select data,pos,true newcomer from reserved union all
- select data,least(n+(select count(*) from reserved),((n-1)/23)*25+((n-1)%23)+1+case when ((n-1)%23)+1>=4 then 1 else 0 end+case when ((n-1)%23)+1>=8 then 1 else 0 end),false from remaining)
- select p.data || jsonb_build_object('newcomer',p.newcomer) as data from positions p
- order by p.pos limit 26 offset ${(v.page - 1) * 25}`;
+ fresh as (select id,row_number() over(order by hashtext(owner_id::text||current_date::text),id) n from ordered where eligible and ${v.sort}='relevance'),
+ reserved as materialized (select id,((n-1)/2)*25+case when n%2=1 then 4 else 9 end pos from fresh where ((n-1)/2)*25+case when n%2=1 then 4 else 9 end <= (select count(*) from ordered)),
+ remaining as (select id,row_number() over(order by rank) n from ordered where id not in(select id from reserved)),
+ positions as (select id,pos,true newcomer from reserved union all
+ select id,least(n+(select count(*) from reserved),((n-1)/23)*25+((n-1)%23)+1+case when ((n-1)%23)+1>=4 then 1 else 0 end+case when ((n-1)%23)+1>=8 then 1 else 0 end),false from remaining),
+ page as materialized (select id,pos,newcomer from positions order by pos limit 26 offset ${(v.page - 1) * 25})`;
 }
 function resultPage<T>(rows: { data: T }[], page: number): SearchPage<T> {
   return {
@@ -105,8 +104,7 @@ export async function searchServices(
  select s.id,fp.user_id owner_id,s.min_price_pesewas price,s.published_at published,
  coalesce((s.stats->>'rating_avg')::numeric,0) rating,(fp.stats->>'response_time_mins')::numeric response,
  case when ${v.q}='' then fp.ranking_score else .6*ts_rank_cd(s.search,q.tsq)+.4*fp.ranking_score end score,
- fp.kyc_status='verified' and coalesce((fp.stats->>'completed_contracts')::int,0)<3 eligible,
- jsonb_build_object('id',s.id,'slug',s.slug,'title',s.title,'price',s.min_price_pesewas,'cover',s.gallery->0,'billing',s.billing,'category',s.category_id,'freelancer',${freelancerJson}) data
+ fp.kyc_status='verified' and coalesce((fp.stats->>'completed_contracts')::int,0)<3 eligible
  from services s join freelancer_profiles fp on fp.user_id=s.freelancer_id join users u on u.id=fp.user_id cross join q
  where s.status='published' and ${profileFilters(v)}
  and (${v.q}='' or s.search@@q.tsq or s.title % ${v.q} or ${v.q} <% s.title)
@@ -116,7 +114,10 @@ export async function searchServices(
  and (${v.maxPrice ?? null}::bigint is null or s.min_price_pesewas<=${v.maxPrice ?? null})
  and (${v.billing ?? null}::text is null or s.billing::text=${v.billing ?? null})
  and (${v.maxDelivery ?? null}::int is null or exists(select 1 from jsonb_array_elements(s.tiers) t where (t->>'delivery_days')::int<=${v.maxDelivery ?? null}))
- ) ${exposure(v)}`);
+ ) ${exposure(v)}
+ select jsonb_build_object('id',s.id,'slug',s.slug,'title',s.title,'price',s.min_price_pesewas,'cover',s.gallery->0,'billing',s.billing,'category',s.category_id,'freelancer',${freelancerJson}) || jsonb_build_object('newcomer',p.newcomer) data
+ from page p join services s on s.id=p.id join freelancer_profiles fp on fp.user_id=s.freelancer_id join users u on u.id=fp.user_id
+ order by p.pos`);
   return resultPage(Array.from(rows), v.page);
 }
 export async function searchFreelancers(
@@ -130,14 +131,17 @@ export async function searchFreelancers(
  select fp.user_id id,fp.user_id owner_id,fp.project_from_pesewas price,fp.created_at published,
  coalesce((fp.stats->>'rating_avg')::numeric,0) rating,(fp.stats->>'response_time_mins')::numeric response,
  case when ${v.q}='' then fp.ranking_score else .6*ts_rank_cd(fp.search,q.tsq)+.4*fp.ranking_score end score,
- fp.kyc_status='verified' and coalesce((fp.stats->>'completed_contracts')::int,0)<3 eligible,${freelancerJson} data
+ fp.kyc_status='verified' and coalesce((fp.stats->>'completed_contracts')::int,0)<3 eligible
  from freelancer_profiles fp join users u on u.id=fp.user_id cross join q where ${profileFilters(v)}
  and (${v.q}='' or fp.search@@q.tsq or fp.headline % ${v.q} or ${v.q} <% fp.headline or fp.handle::text % ${v.q} or u.display_name ilike ${"%" + v.q.replace(/[\\%_]/g, "\\$&") + "%"})
  and (${v.category ?? null}::text is null or ${v.category ?? null}=any(fp.category_ids))
  and (${v.sub ?? null}::text is null or ${v.sub ?? null}=any(fp.subcategory_ids))
  and (${v.minPrice ?? null}::bigint is null or fp.project_from_pesewas>=${v.minPrice ?? null})
  and (${v.maxPrice ?? null}::bigint is null or fp.project_from_pesewas<=${v.maxPrice ?? null})
- ) ${exposure(v)}`);
+ ) ${exposure(v)}
+ select ${freelancerJson} || jsonb_build_object('newcomer',p.newcomer) data
+ from page p join freelancer_profiles fp on fp.user_id=p.id join users u on u.id=fp.user_id
+ order by p.pos`);
   return resultPage(Array.from(rows), v.page);
 }
 export interface JobResult {
