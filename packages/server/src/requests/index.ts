@@ -28,6 +28,7 @@ import {
 import {
   active,
   participant,
+  quota,
   lockContract,
   trustConfig,
   DAY,
@@ -86,7 +87,7 @@ async function resume(
       .update(milestones)
       .set({ autoApproveAt: at })
       .where(eq(milestones.id, m.id));
-    await enqueueTask(tx, "auto_approve", m.id, at, now.getTime());
+    await enqueueTask(tx, "auto_approve", m.id, at, at.getTime());
     for (const day of [3, 4])
       if (day < timers.auto_approve_days)
         await enqueueTask(
@@ -94,7 +95,7 @@ async function resume(
           "remind_approval",
           m.id,
           new Date(now.getTime() + day * DAY),
-          now.getTime() + day,
+          at.getTime() * 10 + day,
         );
   }
 }
@@ -230,6 +231,23 @@ export async function respondToRequest(
       throw new DomainError("ILLEGAL_TRANSITION");
     if ((data.action === "withdraw") !== (r.requestedBy === userId))
       throw new DomainError("FORBIDDEN");
+    const status =
+      data.action === "accept"
+        ? "accepted"
+        : data.action === "decline"
+          ? "declined"
+          : "withdrawn";
+    await tx
+      .update(contractRequests)
+      .set({
+        status,
+        response: {
+          by: userId,
+          at: clock.now().toISOString(),
+          note: data.note ?? null,
+        },
+      })
+      .where(eq(contractRequests.id, r.id));
     if (data.action === "accept") {
       if (r.type === "refund_milestone") {
         const m = rows.find((m) => m.id === r.milestoneId);
@@ -273,27 +291,18 @@ export async function respondToRequest(
         await endContract(userId, c.id, r.reasonCode, r.note ?? undefined, tx);
       }
     }
-    const status =
-      data.action === "accept"
-        ? "accepted"
-        : data.action === "decline"
-          ? "declined"
-          : "withdrawn";
-    await tx
-      .update(contractRequests)
-      .set({
-        status,
-        response: {
-          by: userId,
-          at: clock.now().toISOString(),
-          note: data.note ?? null,
-        },
-      })
-      .where(eq(contractRequests.id, r.id));
     await cancelTasks(tx, "escalate_request", r.id, { skipLocked: true });
     await resume(tx, c.id, r.milestoneId);
-    if (data.action === "accept" && r.type === "refund_milestone")
+    if (data.action === "accept" && r.type === "refund_milestone") {
+      if (
+        c.state === "awaiting_requirements" &&
+        (await heldAmount(tx, r.milestoneId!)) === 0
+      )
+        await cancelTasks(tx, "requirements_deadline", c.id, {
+          skipLocked: true,
+        });
       await advanceContract(tx, c.id);
+    }
     await event(
       tx,
       c,
@@ -343,6 +352,7 @@ async function escalate(tx: Transaction, id: string, actorId?: string) {
     return;
   }
   for (const m of held) {
+    if (actorId) await quota(tx, actorId, "disputes", 3);
     // Internal escalation uses a request note verbatim even when shorter than a new dispute statement.
     await openDisputeInTx(
       tx,
@@ -369,6 +379,7 @@ export async function escalateRequest(
 ) {
   return db.transaction(async (tx) => {
     await active(tx, userId);
+    await quota(tx, userId, "disputes", 3);
     await escalate(tx, z.uuid().parse(id), userId);
   });
 }

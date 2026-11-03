@@ -1,9 +1,7 @@
 import { redirect, notFound } from "next/navigation";
 import { z } from "zod";
-import { getDatabase } from "@gigwura/db";
 import { getSessionUser } from "@/server/auth/session";
-import { getDispute } from "@gigwura/server/disputes/index";
-import { trustConfig, DAY } from "@gigwura/server/trust/common";
+import { getDispute, disputeMetadata } from "@gigwura/server/disputes/index";
 import { attachmentSchema } from "@gigwura/shared/schemas/common";
 import { trustActions } from "@/server/trust/bindings";
 import { DisputePanel } from "@/components/disputes/DisputePanel";
@@ -25,8 +23,7 @@ export default async function DisputePage({
     if (error instanceof DomainError && error.code === "FORBIDDEN") notFound();
     throw error;
   }
-  const { dispute: d, contract: c } = result,
-    { timers } = await trustConfig(getDatabase());
+  const { dispute: d, contract: c } = result;
   const evidence = z
     .array(
       z.object({
@@ -63,9 +60,8 @@ export default async function DisputePage({
         state: d.state,
         statement: d.statement,
         targetDecisionAt: d.targetDecisionAt.toISOString(),
-        respondBy: new Date(
-          d.createdAt.getTime() + timers.response_window_days * DAY,
-        ).toISOString(),
+        respondBy:
+          disputeMetadata(d.response).respondBy ?? d.createdAt.toISOString(),
         amount: d.amountPesewas,
         response,
         evidence,

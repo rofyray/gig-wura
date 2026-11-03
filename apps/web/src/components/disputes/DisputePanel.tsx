@@ -47,11 +47,11 @@ export function DisputePanel({
     router = useRouter(),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
-    [selected, setSelected] = useState<File[]>([]),
+    [selected, setSelected] = useState<Record<string, File[]>>({}),
     [success, setSuccess] = useState(false);
   const active = ["awaiting_response", "under_review"].includes(d.state),
     canRespond = !d.isOpener && d.state === "awaiting_response";
-  async function upload() {
+  async function upload(selected: File[]) {
     const references: AttachmentRef[] = [];
     for (const file of selected) {
       const result = await actions.signEvidenceUploadAction({
@@ -84,12 +84,13 @@ export function DisputePanel({
   }
   async function save(
     mode: "opening" | "response" | "extra",
-    statement: string,
+    form: HTMLFormElement,
   ) {
     setBusy(true);
     setError("");
     try {
-      const evidence = await upload();
+      const evidence = await upload(selected[mode] ?? []);
+      const statement = formText(new FormData(form), "statement");
       if (!evidence) return;
       const result =
         mode === "opening"
@@ -111,7 +112,8 @@ export function DisputePanel({
       if (!result.ok) setError(result.errorKey);
       else {
         setSuccess(true);
-        setSelected([]);
+        setSelected((previous) => ({ ...previous, [mode]: [] }));
+        form.reset();
         router.refresh();
       }
     } catch {
@@ -150,7 +152,7 @@ export function DisputePanel({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          void save(mode, formText(new FormData(e.currentTarget), "statement"));
+          void save(mode, e.currentTarget);
         }}
       >
         {mode !== "opening" && (
@@ -182,18 +184,20 @@ export function DisputePanel({
               ) {
                 setError("errors.upload.tooLarge");
                 e.target.value = "";
-                setSelected([]);
+                setSelected((previous) => ({ ...previous, [mode]: [] }));
               } else {
-                setSelected(picked);
+                setSelected((previous) => ({ ...previous, [mode]: picked }));
                 setError("");
               }
             }}
           />
         </label>
-        <p>{t("trust.dispute.fileCount", { count: selected.length })}</p>
+        <p>
+          {t("trust.dispute.fileCount", { count: selected[mode]?.length ?? 0 })}
+        </p>
         <Button
           type="submit"
-          isDisabled={busy || (mode === "opening" && !selected.length)}
+          isDisabled={busy || (mode === "opening" && !selected[mode]?.length)}
         >
           {t(
             mode === "response"
@@ -223,7 +227,7 @@ export function DisputePanel({
         )}
         <h2>{t("trust.dispute.opened")}</h2>
         <p>{d.statement}</p>
-        {d.response && (
+        {(d.response?.statement || d.response?.note) && (
           <>
             <h2>{t("trust.dispute.response")}</h2>
             <p>{d.response.statement ?? t("trust.dispute.noResponse")}</p>

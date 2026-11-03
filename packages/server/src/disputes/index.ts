@@ -6,7 +6,6 @@ import {
   contractRequests,
   contracts,
   milestones,
-  scheduledTasks,
   getDatabase,
   type Transaction,
 } from "@gigwura/db";
@@ -34,9 +33,19 @@ import {
   audit,
   type Connection,
 } from "../trust/common";
-import { advanceContract } from "../contracts/index";
+import { advanceContract, openCycle } from "../contracts/index";
 import { validateEvidence } from "./uploads";
 import { attachmentSchema } from "@gigwura/shared/schemas/common";
+const metadataSchema = z.object({
+  respondBy: z.iso.datetime().optional(),
+  priorContractState: z
+    .enum(["active", "paused", "awaiting_requirements"])
+    .optional(),
+});
+/** Business deadlines survive scheduler retries and later configuration changes. */
+export function disputeMetadata(response: unknown) {
+  return metadataSchema.parse(response ?? {});
+}
 export const reasons = [
   "not_delivered",
   "not_as_agreed",
@@ -69,7 +78,9 @@ export async function openDisputeInTx(
     m = rows.find((r) => r.id === data.milestoneId);
   if (
     !m ||
-    !["active", "paused", "in_dispute"].includes(c.state) ||
+    !["active", "paused", "in_dispute", "awaiting_requirements"].includes(
+      c.state,
+    ) ||
     ![
       "funded",
       "submitted",
@@ -113,6 +124,22 @@ export async function openDisputeInTx(
   const { timers } = await trustConfig(tx),
     now = clock.now(),
     id = randomUUID();
+  const respondBy = new Date(now.getTime() + timers.response_window_days * DAY);
+  let priorContractState = c.state;
+  if (c.state === "in_dispute") {
+    const [existing] = await tx
+      .select({ response: disputes.response })
+      .from(disputes)
+      .where(
+        and(
+          eq(disputes.contractId, c.id),
+          inArray(disputes.state, ["awaiting_response", "under_review"]),
+        ),
+      )
+      .limit(1);
+    priorContractState =
+      disputeMetadata(existing?.response).priorContractState ?? "active";
+  }
   // Initial uploads are added after creation: storage RLS requires an existing dispute.
   if (data.evidence.length) throw new DomainError("VALIDATION");
   const [d] = await tx
@@ -131,7 +158,11 @@ export async function openDisputeInTx(
       targetDecisionAt: new Date(
         now.getTime() + timers.dispute_decision_target_days * DAY,
       ),
-      response: escalated ? { note: "no_response_from_counterparty" } : null,
+      response: {
+        respondBy: respondBy.toISOString(),
+        priorContractState,
+        ...(escalated ? { note: "no_response_from_counterparty" } : {}),
+      },
     })
     .returning();
   await tx
@@ -142,6 +173,8 @@ export async function openDisputeInTx(
     .update(contracts)
     .set({ state: "in_dispute", updatedAt: now })
     .where(eq(contracts.id, c.id));
+  if (c.state === "awaiting_requirements")
+    await cancelTasks(tx, "requirements_deadline", c.id, { skipLocked: true });
   for (const type of [
     "auto_approve",
     "remind_approval",
@@ -165,12 +198,7 @@ export async function openDisputeInTx(
       ),
     );
   if (!escalated)
-    await enqueueTask(
-      tx,
-      "dispute_response_deadline",
-      id,
-      new Date(now.getTime() + timers.response_window_days * DAY),
-    );
+    await enqueueTask(tx, "dispute_response_deadline", id, respondBy);
   await event(tx, c, "dispute_opened", userId, {
     disputeId: id,
     milestoneId: m.id,
@@ -225,23 +253,18 @@ export async function respondDispute(
     if (d.againstId !== userId) throw new DomainError("FORBIDDEN");
     if (d.state !== "awaiting_response")
       throw new DomainError("ILLEGAL_TRANSITION");
-    const [deadline] = await tx
-      .select({ at: scheduledTasks.runAt })
-      .from(scheduledTasks)
-      .where(
-        and(
-          eq(scheduledTasks.type, "dispute_response_deadline"),
-          eq(scheduledTasks.refId, d.id),
-        ),
-      )
-      .limit(1);
-    if (!deadline || clock.now() >= deadline.at)
+    const deadline = disputeMetadata(d.response).respondBy;
+    if (!deadline || clock.now().getTime() >= Date.parse(deadline))
       throw new DomainError("ILLEGAL_TRANSITION");
     await validateEvidence(tx, userId, id, data.evidence);
     await tx
       .update(disputes)
       .set({
-        response: { ...data, at: clock.now().toISOString() },
+        response: {
+          ...disputeMetadata(d.response),
+          ...data,
+          at: clock.now().toISOString(),
+        },
         state: "under_review",
         updatedAt: clock.now(),
       })
@@ -305,12 +328,18 @@ export async function addDisputeEvidence(
 }
 export const disputeResponseDeadline: TaskHandler = async (task, tx) => {
   const { contract: c, dispute: d } = await lockDispute(tx, task.refId);
-  if (d.state !== "awaiting_response" || task.runAt > clock.now()) return;
+  const deadline = disputeMetadata(d.response).respondBy;
+  if (
+    d.state !== "awaiting_response" ||
+    !deadline ||
+    Date.parse(deadline) > clock.now().getTime()
+  )
+    return;
   await tx
     .update(disputes)
     .set({
       state: "under_review",
-      response: { note: "no_response" },
+      response: { ...disputeMetadata(d.response), note: "no_response" },
       updatedAt: clock.now(),
     })
     .where(eq(disputes.id, d.id));
@@ -387,14 +416,24 @@ export async function decideDisputeInTx(
         ]),
       ),
     );
+  const priorState = disputeMetadata(d.response).priorContractState ?? "active";
+  // A release or split decision settles the work itself, even before requirements.
+  // A full refund retains that stage until the processed-refund hook cancels it.
+  const restoredState =
+    priorState === "awaiting_requirements" && outcome !== "refund_full"
+      ? "active"
+      : priorState;
   const next = remaining.some((r) => r.state === "in_dispute")
     ? "in_dispute"
-    : "active";
+    : restoredState;
   await tx
     .update(contracts)
     .set({ state: next, updatedAt: clock.now() })
     .where(eq(contracts.id, c.id));
-  if (next === "active") await advanceContract(tx, c.id);
+  if (next !== "in_dispute") {
+    await advanceContract(tx, c.id);
+    if (next === "active") await openCycle(tx, c.id);
+  }
   if (d.requestId) {
     const outstanding = await tx
       .select({ id: disputes.id })
