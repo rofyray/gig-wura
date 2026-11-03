@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, inArray, or, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, or, isNull, sql } from "drizzle-orm";
 import {
   getDatabase,
   contracts,
@@ -86,9 +86,8 @@ export async function submitDelivery(
       );
     await cancelTasks(tx, "auto_approve", milestoneId, { skipLocked: true });
     await cancelTasks(tx, "remind_approval", milestoneId, { skipLocked: true });
-    // Dedupe keys are never reused: each delivery version gets its own sequence.
-    const version = m.revisionsUsed;
-    await enqueueTask(tx, "auto_approve", milestoneId, auto, version);
+    // The deadline is an immutable generation; scheduler retries can move runAt.
+    await enqueueTask(tx, "auto_approve", milestoneId, auto, auto.getTime());
     for (const day of [3, 4])
       if (shiftDays(now, day) < auto)
         await enqueueTask(
@@ -96,7 +95,7 @@ export async function submitDelivery(
           "remind_approval",
           milestoneId,
           shiftDays(now, day),
-          version * 10 + day,
+          auto.getTime() * 10 + day,
         );
     await addActivity(
       tx,
@@ -120,6 +119,47 @@ export async function submitDelivery(
 }
 export async function advanceContract(tx: Transaction, contractId: string) {
   const { c, ms } = await lockContract(tx, contractId);
+  if (c.state === "awaiting_requirements") {
+    const only = ms[0];
+    if (
+      c.source !== "service" ||
+      ms.length !== 1 ||
+      only?.state !== "refunded" ||
+      c.fundedPesewas <= 0 ||
+      c.releasedPesewas !== 0 ||
+      c.refundedPesewas !== c.fundedPesewas ||
+      (await remainingHeld(tx, only.id)) !== 0
+    )
+      return;
+    await tx
+      .update(contracts)
+      .set({
+        state: "cancelled",
+        endedBy: "system",
+        endReason: "refunded_before_requirements",
+        completedAt: clock.now(),
+        updatedAt: clock.now(),
+      })
+      .where(eq(contracts.id, c.id));
+    for (const type of ["requirements_deadline", "open_cycle"] as const)
+      await cancelTasks(tx, type, c.id, { skipLocked: true });
+    await addActivity(
+      tx,
+      c.id,
+      "contract_ended",
+      { role: "system" },
+      { reason: "refunded_before_requirements" },
+    );
+    await contractMessage(tx, c.id, "contract_ended", {
+      reason: "refunded_before_requirements",
+    });
+    for (const uid of [c.clientId, c.freelancerId])
+      await notify(tx, uid, "contract_ended", {
+        contractId: c.id,
+        title: c.title,
+      });
+    return;
+  }
   if (!["active", "paused"].includes(c.state)) return;
   const terminal = ["released", "refunded", "partially_refunded", "cancelled"];
   for (const m of ms)
@@ -193,7 +233,8 @@ export async function approveDeliveryTx(
     (workState !== "submitted" ||
       !m.autoApproveAt ||
       m.autoApproveAt > clock.now() ||
-      (task && task.runAt.getTime() !== m.autoApproveAt.getTime()))
+      (task &&
+        task.dedupeKey !== `auto_approve:${m.id}:${m.autoApproveAt.getTime()}`))
   )
     return;
   const [request] = await tx
@@ -346,9 +387,33 @@ export async function endContract(
     if (["ended", "cancelled"].includes(c.state)) return;
     if (!["active", "paused", "awaiting_requirements"].includes(c.state))
       throw new DomainError("ILLEGAL_TRANSITION");
-    // Pending provider payments must be resolved before cancellation, too.
+    // An accepted cancellation may move every hold into a queued refund. The
+    // contract aggregate catches up only after provider processing; require the
+    // exact journal-backed principal liability before allowing that exception.
+    for (const m of ms)
+      if ((await remainingHeld(tx, m.id)) > 0)
+        throw new DomainError("FUNDED_WORK_OUTSTANDING");
+    const unsettled = c.fundedPesewas - c.releasedPesewas - c.refundedPesewas;
+    if (unsettled > 0) {
+      const [accepted] = await tx
+        .select({ id: contractRequests.id })
+        .from(contractRequests)
+        .where(
+          and(
+            eq(contractRequests.contractId, c.id),
+            eq(contractRequests.type, "cancel_contract"),
+            eq(contractRequests.status, "accepted"),
+          ),
+        )
+        .limit(1);
+      const pending = await tx.execute<{ principal: string }>(
+        sql`select coalesce(sum((l.refs->>'principal')::bigint),0)::text as principal from refunds r join milestones m on m.id=r.milestone_id join ledger_transactions l on l.idempotency_key='refund_init:'||r.id::text where m.contract_id=${c.id} and r.status in ('queued','pending','processing','needs_attention')`,
+      );
+      if (!accepted || Number(pending[0]?.principal ?? 0) !== unsettled)
+        throw new DomainError("FUNDED_WORK_OUTSTANDING");
+    }
+    // Pending provider payments and active work remain ineligible.
     if (
-      c.fundedPesewas - c.releasedPesewas - c.refundedPesewas > 0 ||
       ms.some((m) =>
         [
           "funding_pending",

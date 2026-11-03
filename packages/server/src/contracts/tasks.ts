@@ -27,8 +27,12 @@ export const contractTaskHandlers = {
       (await effectiveWorkState(tx, m)) !== "submitted" ||
       !m.autoApproveAt ||
       m.autoApproveAt <= clock.now() ||
-      task.runAt >= m.autoApproveAt ||
-      task.runAt <
+      ![3, 4].some(
+        (day) =>
+          task.dedupeKey ===
+          `remind_approval:${m.id}:${m.autoApproveAt!.getTime() * 10 + day}`,
+      ) ||
+      clock.now() <
         shiftDays(m.autoApproveAt, 3 - config.timers.auto_approve_days)
     )
       return;

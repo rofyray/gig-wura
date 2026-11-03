@@ -18,6 +18,7 @@ import { createContractConversation, postSystemMessage } from "../messaging";
 import { validateAttachments } from "../messaging/uploads";
 import { refundMilestone } from "../securepay/refunds";
 import { type ServiceConnection } from "./index";
+import { effectiveWorkState, remainingHeld } from "../contracts/work-state";
 import { addDays, orderRequirementsSchema } from "./order";
 export const requirementAnswerSchema = z.strictObject({
   id: z.string().min(1).max(100),
@@ -105,7 +106,7 @@ export async function submitRequirements(
       .from(milestones)
       .where(eq(milestones.id, contract.currentMilestoneId))
       .for("update");
-    if (milestone?.state !== "funded")
+    if (!milestone || (await effectiveWorkState(tx, milestone)) !== "funded")
       throw new DomainError("MILESTONE_NOT_FUNDABLE");
     const requirements = orderRequirementsSchema.parse(contract.requirements);
     if (
@@ -207,6 +208,9 @@ export async function serviceRequirementsDeadline(task: Task, tx: Transaction) {
     !contract.currentMilestoneId
   )
     return;
+  // A claimed task may survive skipLocked cancellation while a full refund
+  // reserves the hold. Its processed callback owns final contract termination.
+  if ((await remainingHeld(tx, contract.currentMilestoneId)) <= 0) return;
   const requirements = orderRequirementsSchema.parse(contract.requirements);
   if (!requirements.due_at) return;
   if (
