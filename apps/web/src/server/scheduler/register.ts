@@ -12,7 +12,7 @@ import {
   type TaskHandler,
 } from "@gigwura/server/scheduler/queue";
 import { dataRights } from "../users/dataRights";
-import { serviceRequirementsDeadline } from "@gigwura/server/services/requirements";
+import { registerContractTasks } from "@gigwura/server/contracts/index";
 import {
   ensureDiscoveryMaintenance,
   registerDiscoveryTaskHandlers,
@@ -30,7 +30,7 @@ export async function registerApplicationTasks() {
   registerKycTaskHandlers();
   registerJobTaskHandlers();
   registerDiscoveryTaskHandlers();
-  registerTaskHandler("requirements_deadline", serviceRequirementsDeadline);
+  registerContractTasks();
   registerTaskHandler("data_export", exportData);
   registerTaskHandler("account_purge", purgeAccount);
   registerDailyMaintenance(dailyMaintenance);
