@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import type { ServiceDraft } from "@gigwura/shared/schemas/marketplace";
@@ -143,10 +143,14 @@ export function PublicService({
     );
   const purchaseBlocked =
     paying || payment.state === "review" || payment.state === "funded";
+  const recoveryLink = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    if (checkout && payment.state === "review") recoveryLink.current?.focus();
+  }, [checkout, payment.state]);
   const reviewStatus = payment.state === "review" && (
     <div role="status" data-payment-state="review">
       <p>{t("securepay.refunded")}</p>
-      <a className="gw-service-link" href="/wallet">
+      <a ref={recoveryLink} className="gw-service-link" href="/wallet">
         {t("payments.title")}
       </a>
     </div>

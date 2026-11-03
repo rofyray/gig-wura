@@ -18,6 +18,7 @@ import { getSessionUser } from "../auth/session";
 import { getPublicFeeConfig } from "@gigwura/server/securepay/config";
 import { readFundingStatus } from "@gigwura/server/securepay/status";
 import { listProviders } from "@gigwura/server/payouts/methods";
+import { canReceivePayouts } from "@gigwura/server/payouts/eligibility";
 
 export async function paymentUser() {
   const user = await getSessionUser();
@@ -161,18 +162,17 @@ export async function walletData(page: number) {
   const method = methods.find(
     (m) => m.isDefault && m.verifiedAt && !m.heldForReview,
   );
-  const disabledReason =
-    user.status !== "active"
-      ? "wallet.hold.admin_review"
-      : profile[0]?.kyc !== "verified"
-        ? "wallet.hold.kyc_or_status"
-        : !method
-          ? "wallet.hold.method_unverified"
-          : processing.length
-            ? "wallet.withdraw.processing"
-            : balance.available_pesewas < config.limits.transferMinPesewas
-              ? "wallet.withdraw.minimum"
-              : null;
+  const disabledReason = !canReceivePayouts(user)
+    ? "wallet.hold.admin_review"
+    : profile[0]?.kyc !== "verified"
+      ? "wallet.hold.kyc_or_status"
+      : !method
+        ? "wallet.hold.method_unverified"
+        : processing.length
+          ? "wallet.withdraw.processing"
+          : balance.available_pesewas < config.limits.transferMinPesewas
+            ? "wallet.withdraw.minimum"
+            : null;
   return {
     mode,
     user,

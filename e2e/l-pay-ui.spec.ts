@@ -765,6 +765,9 @@ for (const outcome of ["orphan", "duplicate"] as const) {
       await expect(
         sheet.getByRole("link", { name: "Payments", exact: true }),
       ).toHaveAttribute("href", "/wallet");
+      await expect(
+        sheet.getByRole("link", { name: "Payments", exact: true }),
+      ).toBeFocused();
       await expect(page).toHaveURL(new RegExp(`/s/${slug}$`));
       expect(statusChecks).toBe(1);
       expect(statusEvidence).toMatchObject({
