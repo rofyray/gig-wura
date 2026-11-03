@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, inArray, sql, or } from "drizzle-orm";
+import { and, desc, eq, gt, ne, inArray, sql, or } from "drizzle-orm";
 import {
   contracts,
   milestones,
@@ -261,6 +261,7 @@ export async function listNeedsYou(
     .where(
       and(
         eq(offers.status, "sent"),
+        gt(offers.expiresAt, clock.now()),
         mode === "client"
           ? and(eq(offers.clientId, uid), eq(offers.createdBy, "freelancer"))
           : mode === "freelancer"
@@ -285,6 +286,7 @@ export async function listNeedsYou(
     .where(
       and(
         eq(contractRequests.status, "open"),
+        ne(contractRequests.requestedBy, uid),
         mode === "client"
           ? eq(contracts.clientId, uid)
           : mode === "freelancer"
@@ -295,22 +297,18 @@ export async function listNeedsYou(
     .limit(25);
   return [
     ...workItems,
-    ...sent
-      .filter((o) => o.expiresAt > clock.now())
-      .map((o) => ({
-        id: o.id,
-        kind: "offer",
-        title: "",
-        href: `/messages/offers/${o.id}`,
-      })),
-    ...requests
-      .filter((r) => r.contract_requests.requestedBy !== uid)
-      .map((r) => ({
-        id: r.contract_requests.id,
-        kind: "request",
-        title: r.contracts.title,
-        href: `/workroom/${r.contracts.id}`,
-      })),
+    ...sent.map((o) => ({
+      id: o.id,
+      kind: "offer",
+      title: "",
+      href: `/messages/offers/${o.id}`,
+    })),
+    ...requests.map((r) => ({
+      id: r.contract_requests.id,
+      kind: "request",
+      title: r.contracts.title,
+      href: `/workroom/${r.contracts.id}`,
+    })),
   ].slice(0, 25);
 }
 export async function getOffer(
