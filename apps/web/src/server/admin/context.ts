@@ -24,7 +24,8 @@ export async function withAdmin<T>(
 }
 export async function getAdminContext(scope?: AdminRequirement) {
   const context = await getVerifiedAuthContext();
-  if (!context || context.appMetadata.role !== "admin") redirect("/");
+  if (!context) redirect("/sign-in?next=%2Fadmin");
+  if (context.appMetadata.role !== "admin") redirect("/");
   const required =
     typeof scope === "string"
       ? scope

@@ -28,6 +28,7 @@ export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   let admin = false;
+  let authenticated = false;
   let suspended = false;
   if (url && key) {
     const client = createServerClient(url, key, {
@@ -43,6 +44,7 @@ export async function proxy(request: NextRequest) {
       },
     });
     const { data, error } = await client.auth.getUser();
+    authenticated = !error && !!data.user;
     admin = !error && data.user?.app_metadata.role === "admin";
     if (!error && data.user) {
       const { data: account } = await client
@@ -65,7 +67,9 @@ export async function proxy(request: NextRequest) {
       request.nextUrl.pathname.startsWith("/admin/")) &&
     !admin
   ) {
-    const redirect = NextResponse.redirect(new URL("/", request.url));
+    const redirect = NextResponse.redirect(
+      new URL(authenticated ? "/" : "/sign-in?next=%2Fadmin", request.url),
+    );
     for (const cookie of response.cookies.getAll())
       redirect.cookies.set(cookie);
     response = redirect;

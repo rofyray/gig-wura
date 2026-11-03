@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { safeAuthContinuation } from "./continuation";
 describe("auth continuation", () => {
   it.each([
+    "/admin",
     "/concierge/77777777-7777-4777-8777-777777777777",
     "/s/bookkeeping",
     "/s/bookkeeping?tier=basic",
@@ -27,6 +28,8 @@ describe("auth continuation", () => {
     "/concierge/77777777-7777-4777-8777-777777777777#claim",
     "/concierge/77777777-7777-4777-8777-777777777777\n",
     "/settings",
+    "/admin?next=//evil.test",
+    "/admin/../settings",
     "/reset-password/confirm",
     "/s/bookkeeping\n",
   ])("rejects ambiguous or unrelated destination %j", (value) =>
