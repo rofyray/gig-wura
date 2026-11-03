@@ -18,6 +18,8 @@ import { configureConciergeInvites } from "../concierge/index";
 import { inviteToJob } from "../jobs/index";
 import { createAdminModeration } from "./moderation";
 import { createAdminConcierge } from "./concierge";
+import { createAdminQueues } from "./queues";
+import { adminQueueCounts } from "./stats";
 
 const url = process.env.DATABASE_URL!;
 if (
@@ -427,4 +429,83 @@ it("denies unauthorized concierge operations and rolls send/invites/notification
         }),
       ).rejects.toMatchObject({ code: "FORBIDDEN" }),
     );
+  }));
+
+it("keeps automatically published jobs in moderation until reviewed, with matching counts and actions", () =>
+  rolledBack(db, async (tx) => {
+    const f = await fixture(tx);
+    await tx.execute(sql`set local role service_role`);
+    await auth(f.admin, ["moderation"], async () => {
+      const service = createAdminModeration(undefined, tx);
+      const initial = await adminQueueCounts(f.admin, "moderation", tx);
+      expect((await service.job(f.admin, f.job.id)).actionsAvailable).toBe(
+        true,
+      );
+      await tx
+        .update(jobs)
+        .set({ status: "open", moderation: { review_required: true } })
+        .where(eq(jobs.id, f.job.id));
+      expect(
+        (await createAdminQueues(tx).list(f.admin, "jobs", {})).some(
+          (row) => row.id === f.job.id,
+        ),
+      ).toBe(true);
+      expect((await service.job(f.admin, f.job.id)).actionsAvailable).toBe(
+        true,
+      );
+      expect(
+        (await adminQueueCounts(f.admin, "moderation", tx)).moderation,
+      ).toBe(initial.moderation);
+      await service.change(f.admin, decision(f.job.id, "keep"));
+      expect(
+        (await createAdminQueues(tx).list(f.admin, "jobs", {})).some(
+          (row) => row.id === f.job.id,
+        ),
+      ).toBe(false);
+      expect((await service.job(f.admin, f.job.id)).actionsAvailable).toBe(
+        false,
+      );
+      expect(
+        (await adminQueueCounts(f.admin, "moderation", tx)).moderation,
+      ).toBe(initial.moderation! - 1);
+      await tx
+        .update(jobs)
+        .set({ status: "closed", moderation: { review_required: true } })
+        .where(eq(jobs.id, f.job.id));
+      expect((await service.job(f.admin, f.job.id)).actionsAvailable).toBe(
+        false,
+      );
+      expect(
+        (await createAdminQueues(tx).list(f.admin, "jobs", {})).some(
+          (row) => row.id === f.job.id,
+        ),
+      ).toBe(false);
+    });
+  }));
+
+it("finds an eligible concierge candidate by display name and treats wildcard characters literally", () =>
+  rolledBack(db, async (tx) => {
+    const f = await fixture(tx);
+    const name = `Ama_%${randomUUID()}`;
+    await tx
+      .update(users)
+      .set({ displayName: name })
+      .where(eq(users.id, f.candidates[0]!));
+    await tx
+      .update(users)
+      .set({ displayName: name.replace("_%", "ZX") })
+      .where(eq(users.id, f.candidates[1]!));
+    await tx.execute(sql`set local role service_role`);
+    await auth(f.admin, ["support"], async () => {
+      const service = createAdminConcierge(undefined, tx);
+      expect(
+        (await service.candidates(f.admin, name)).map((r) => r.id),
+      ).toEqual([f.candidates[0]]);
+      expect(
+        await service.candidates(f.admin, { q: name, region: "ashanti" }),
+      ).toEqual([]);
+      expect(await service.candidates(f.admin, { q: "Ama%_nomatch" })).toEqual(
+        [],
+      );
+    });
   }));

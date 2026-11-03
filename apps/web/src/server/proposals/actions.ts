@@ -10,8 +10,8 @@ import {
   shortlistProposal,
   declineProposal,
   messageProposal,
-  createOfferFromProposalTx,
 } from "@gigwura/server/proposals/index";
+import { sendOffer } from "@gigwura/server/contracts/index";
 import { action } from "@/lib/action";
 export const sendProposal = action(proposalInputSchema, (input, { tx, user }) =>
   submitProposal(tx, user.id, input),
@@ -46,6 +46,12 @@ export const proposalAction = action(
 );
 export const sendProposalOffer = action(
   z.strictObject({ proposalId: z.uuid(), terms: offerTermsSchema }),
-  (input, { tx, user }) =>
-    createOfferFromProposalTx(tx, input.proposalId, input.terms, user.id),
+  async (input, { tx, user }) => {
+    const offer = await sendOffer(
+      user.id,
+      { source: "proposal", proposalId: input.proposalId, terms: input.terms },
+      tx,
+    );
+    return { offerId: offer.id };
+  },
 );

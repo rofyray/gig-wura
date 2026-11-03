@@ -1,3 +1,5 @@
+import { BoundReportBlockControls } from "@/components/trust/bound";
+import { SafetyNote } from "@/components/trust/SafetyNote";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -44,6 +46,7 @@ export default async function PublicJob({
           : undefined;
   return (
     <JobShell>
+      <SafetyNote variant="job" />
       <header className="job-heading">
         <div className="job-meta">
           {job.invited && <strong>{t("jobs.detail.invited")}</strong>}
@@ -112,6 +115,7 @@ export default async function PublicJob({
           ))}
         </aside>
       </div>
+      {viewer && <BoundReportBlockControls targetType="job" targetId={id} />}
     </JobShell>
   );
 }

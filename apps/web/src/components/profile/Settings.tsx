@@ -193,6 +193,7 @@ export function Settings({
       </section>
       <section className="gw-flow-card gw-flow-stack">
         <h2>{t("settings.privacy")}</h2>
+        <Link href="/settings/blocked">{t("trust.block.list")}</Link>
         <h3>{t("settings.export.title")}</h3>
         <p>{t("settings.export.body")}</p>
         {downloadUrl && (

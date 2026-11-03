@@ -1,3 +1,5 @@
+import { BoundReportBlockControls } from "@/components/trust/bound";
+import { PublicReviews } from "@/components/reviews/PublicReviews";
 import { Badge } from "@/components/profile/Badge";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -202,16 +204,19 @@ export default async function Page({ params }: Props) {
       <section className="gw-flow-card">
         <h2>{t("profile.public.reviews")}</h2>
         {p.reviews.length ? (
-          p.reviews.map((review) => (
-            <blockquote key={review.id}>
-              <strong>{review.overall}/5</strong>
-              <p>{review.text}</p>
-            </blockquote>
-          ))
+          <PublicReviews userId={p.user_id} />
         ) : (
           <p>{t("common.label.noReviewsYet")}</p>
         )}
       </section>
+      {user?.status === "active" && user.id !== p.user_id && (
+        <BoundReportBlockControls
+          targetType="user"
+          targetId={p.user_id}
+          userId={p.user_id}
+          name={p.display_name}
+        />
+      )}
     </main>
   );
 }

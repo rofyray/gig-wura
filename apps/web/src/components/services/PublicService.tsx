@@ -1,4 +1,5 @@
 "use client";
+import { SafetyNote } from "@/components/trust/SafetyNote";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -319,6 +320,7 @@ export function PublicService({
             className="gw-service-checkout"
           >
             <p>{tier.name}</p>
+            <SafetyNote variant="checkout" />
             <dl>
               <dt>{t("services.checkout.price")}</dt>
               <dd>{formatGHS(total.milestone)}</dd>

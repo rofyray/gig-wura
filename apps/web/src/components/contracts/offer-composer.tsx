@@ -1,4 +1,5 @@
 "use client";
+import { SafetyNote } from "@/components/trust/SafetyNote";
 import { useContractActions } from "@/components/contracts/action-context";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -125,6 +126,7 @@ export function OfferComposer({
   }
   return (
     <>
+      {open && <SafetyNote variant="offer" />}
       <button type="button" onClick={() => setOpen(!open)}>
         {t("offers.new.title")}
       </button>

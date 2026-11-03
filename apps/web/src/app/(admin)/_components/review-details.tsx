@@ -427,25 +427,24 @@ export async function ServiceDetail({ id }: { id: string }) {
         requirements.data.map((requirement) => (
           <p key={requirement.id}>{requirement.prompt}</p>
         ))}
-      {item.status === "pending_review" && (
-        <ReviewForm
-          kind="services"
-          id={id}
-          decisions={["published", "changes_requested"]}
-          codes={[
-            "contact_details",
-            "unclear_scope",
-            "wrong_category",
-            "image_quality",
-            "restricted",
-            "prohibited",
-          ].map((value) => ({
-            value,
-            label: t(`services.moderation.reason.${value}`),
-          }))}
-          action={moderateService}
-        />
-      )}
+      <ReviewForm
+        available={item.status === "pending_review"}
+        kind="services"
+        id={id}
+        decisions={["published", "changes_requested"]}
+        codes={[
+          "contact_details",
+          "unclear_scope",
+          "wrong_category",
+          "image_quality",
+          "restricted",
+          "prohibited",
+        ].map((value) => ({
+          value,
+          label: t(`services.moderation.reason.${value}`),
+        }))}
+        action={moderateService}
+      />
     </div>
   );
 }

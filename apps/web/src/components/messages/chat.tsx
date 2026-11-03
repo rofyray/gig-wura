@@ -1,4 +1,5 @@
 "use client";
+import { SafetyNote } from "@/components/trust/SafetyNote";
 import { useContractActions } from "@/components/contracts/action-context";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -152,6 +153,7 @@ function ChatSession({
   }
   return (
     <>
+      <SafetyNote variant="message" />
       <div
         className="workroom-chat"
         aria-live="polite"

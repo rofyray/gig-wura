@@ -251,6 +251,7 @@ export function JobEditor({
               {t("jobs.post.templates.title")}
               <select
                 className="job-control"
+                disabled={!hydrated}
                 value={draft.templateId ?? ""}
                 onChange={(e) => {
                   const template = templates.find(

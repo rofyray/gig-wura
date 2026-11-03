@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 export function ReviewForm({
   kind,
+  available = true,
   id,
   decisions,
   codes = [],
@@ -12,6 +13,7 @@ export function ReviewForm({
   practising = false,
   action,
 }: {
+  available?: boolean;
   kind: "applications" | "kyc" | "credentials" | "services" | "jobs";
   id: string;
   decisions: string[];
@@ -27,6 +29,7 @@ export function ReviewForm({
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState<string | null>(null);
   const label = (key: string) => t(`admin.operations.${key}`);
+  if (!available) return message ? <p role="status">{t(message)}</p> : null;
   return (
     <form
       className="admin-review-form"

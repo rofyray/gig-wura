@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WorkroomTrustPanel } from "@/components/trust/WorkroomTrustPanel";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
@@ -349,6 +350,7 @@ export default async function Page({
           {t("common.action.showMore")}
         </Link>
       )}
+      <WorkroomTrustPanel contractId={c.id} userId={user.id} />
       <Lifecycle
         contractId={c.id}
         monthly={c.type === "monthly"}

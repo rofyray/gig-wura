@@ -18,6 +18,10 @@ import {
   registerDiscoveryTaskHandlers,
 } from "@gigwura/server/search/maintenance";
 
+import { registerReviewTasks } from "@gigwura/server/reviews/index";
+import { registerRequestTasks } from "@gigwura/server/requests/index";
+import { registerDisputeTasks } from "@gigwura/server/disputes/index";
+
 const exportData: TaskHandler = (task, tx) =>
   dataRights().runExport(tx, task.refId);
 const purgeAccount: TaskHandler = (task, tx) =>
@@ -31,6 +35,9 @@ export async function registerApplicationTasks() {
   registerJobTaskHandlers();
   registerDiscoveryTaskHandlers();
   registerContractTasks();
+  registerReviewTasks();
+  registerRequestTasks();
+  registerDisputeTasks();
   registerTaskHandler("data_export", exportData);
   registerTaskHandler("account_purge", purgeAccount);
   registerDailyMaintenance(dailyMaintenance);

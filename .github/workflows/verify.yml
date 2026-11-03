@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 15
     env:
       CI: "true"
+      NODE_OPTIONS: --max-old-space-size=4096
       KYC_PROVIDER: mock
       SMS_DRIVER: console
       EMAIL_DRIVER: console

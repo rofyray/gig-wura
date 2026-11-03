@@ -56,7 +56,16 @@ export function createAdminModeration(
         .from(jobs)
         .where(eq(jobs.id, id));
       if (!row) throw new DomainError("FORBIDDEN");
-      return { ...row, actionsAvailable: !!adapter };
+      return {
+        ...row,
+        actionsAvailable:
+          row.status === "pending_review" ||
+          (row.status === "open" &&
+            z
+              .object({ review_required: z.boolean().optional() })
+              .catch({})
+              .parse(row.moderation).review_required === true),
+      };
     },
     change: adminAction(
       "moderation",

@@ -28,6 +28,10 @@ async function cleanupRows(
       await tx.unsafe("set local session_replication_role=replica");
       const ids = [clientId, freelancerId];
       await tx.unsafe(
+        "delete from safety_events where user_id in ($1,$2)",
+        ids,
+      );
+      await tx.unsafe(
         "delete from notification_outbox where user_id in ($1,$2)",
         ids,
       );
@@ -482,6 +486,7 @@ test("L-CON participants can read service answers, historical attachments and pe
             created_at: "2026-11-01T12:00:00Z",
           },
           {
+            id: randomUUID(),
             contract_id: contractId,
             milestone_id: milestoneId,
             message: "Revised version of the monthly accounts",

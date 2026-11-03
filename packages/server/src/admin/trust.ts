@@ -24,6 +24,8 @@ import { adminAction } from "./action";
 import { requireAdmin } from "./context";
 import { assertMoneyConfirmation } from "./payments";
 import { queryPage } from "./query";
+import { handleReportInTx } from "../trust/index";
+import { decideDisputeInTx } from "../disputes/index";
 export interface AdminTrustAdapter {
   handleReport(
     tx: Transaction,
@@ -64,9 +66,12 @@ const disputeInput = z.strictObject({
   reason: z.string().trim().min(10).max(2000),
   confirmation: z.string().max(40),
 });
-/** Trusted composition supplies domain-owned mutation services when available. */
+const trustAdapter: AdminTrustAdapter = {
+  handleReport: handleReportInTx,
+  decideDispute: decideDisputeInTx,
+};
 export function createAdminTrust(
-  adapter?: AdminTrustAdapter,
+  adapter: AdminTrustAdapter = trustAdapter,
   db: Database | Transaction = getDatabase(),
 ) {
   return {
@@ -294,8 +299,7 @@ export function createAdminTrust(
         const [row] = await tx
           .select({ amount: disputes.amountPesewas })
           .from(disputes)
-          .where(eq(disputes.id, input.id))
-          .for("update");
+          .where(eq(disputes.id, input.id));
         if (
           !row ||
           input.freelancerAmountPesewas + input.clientAmountPesewas !==
@@ -303,7 +307,13 @@ export function createAdminTrust(
         )
           throw new DomainError("VALIDATION");
         assertMoneyConfirmation(row.amount, input.confirmation);
-        const result = await adapter.decideDispute(tx, adminId, input);
+        const result = await adapter.decideDispute(tx, adminId, {
+          id: input.id,
+          freelancerAmountPesewas: input.freelancerAmountPesewas,
+          clientAmountPesewas: input.clientAmountPesewas,
+          refundProcessingFee: input.refundProcessingFee,
+          rationale: input.rationale,
+        });
         return {
           result,
           audit: {

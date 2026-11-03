@@ -1,4 +1,5 @@
 "use client";
+import { SafetyNote } from "@/components/trust/SafetyNote";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -85,6 +86,7 @@ export function Wallet({
       active="wallet"
     >
       <div className="pay-page pay-stack">
+        {data.mode === "freelancer" && <SafetyNote variant="payout" />}
         <div className="pay-row">
           <a className="gw-button" href="/receipts">
             {t("receipt.list.title")}

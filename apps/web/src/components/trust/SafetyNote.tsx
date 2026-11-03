@@ -12,8 +12,12 @@ export function SafetyNote({
     [hidden, setHidden] = useState(false),
     dismissible = !["checkout", "payout"].includes(variant);
   useEffect(() => {
-    if (dismissible && sessionStorage.getItem(`safety:${variant}`))
-      setHidden(true);
+    try {
+      if (dismissible && sessionStorage.getItem(`safety:${variant}`))
+        setHidden(true);
+    } catch {
+      /* Keep the safety note visible when storage is unavailable. */
+    }
   }, [variant, dismissible]);
   if (hidden) return null;
   return (
@@ -23,7 +27,11 @@ export function SafetyNote({
         <Button
           tone="ghost"
           onPress={() => {
-            sessionStorage.setItem(`safety:${variant}`, "1");
+            try {
+              sessionStorage.setItem(`safety:${variant}`, "1");
+            } catch {
+              /* Dismiss for this mounted view. */
+            }
             setHidden(true);
           }}
         >

@@ -132,7 +132,7 @@ export async function searchFreelancers(
  case when ${v.q}='' then fp.ranking_score else .6*ts_rank_cd(fp.search,q.tsq)+.4*fp.ranking_score end score,
  fp.kyc_status='verified' and coalesce((fp.stats->>'completed_contracts')::int,0)<3 eligible,${freelancerJson} data
  from freelancer_profiles fp join users u on u.id=fp.user_id cross join q where ${profileFilters(v)}
- and (${v.q}='' or fp.search@@q.tsq or fp.headline % ${v.q} or ${v.q} <% fp.headline or fp.handle::text % ${v.q})
+ and (${v.q}='' or fp.search@@q.tsq or fp.headline % ${v.q} or ${v.q} <% fp.headline or fp.handle::text % ${v.q} or u.display_name ilike ${"%" + v.q.replace(/[\\%_]/g, "\\$&") + "%"})
  and (${v.category ?? null}::text is null or ${v.category ?? null}=any(fp.category_ids))
  and (${v.sub ?? null}::text is null or ${v.sub ?? null}=any(fp.subcategory_ids))
  and (${v.minPrice ?? null}::bigint is null or fp.project_from_pesewas>=${v.minPrice ?? null})
