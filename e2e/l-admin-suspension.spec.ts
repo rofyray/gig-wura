@@ -45,7 +45,9 @@ test("admin suspends, reviews the affected contract and restores access with fre
     const control = page.locator(".admin-review-form").filter({
       has: page.getByRole("heading", { name: "Account access", exact: true }),
     });
-    await control.getByLabel("Reason", { exact: true }).selectOption("scam");
+    await control
+      .getByRole("combobox", { name: "Reason", exact: true })
+      .selectOption("scam");
     await control
       .getByLabel("Message to the person", { exact: true })
       .fill(
