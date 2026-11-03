@@ -38,7 +38,17 @@ import {
   resumeRetainer,
   cancelRetainer,
 } from "./index";
+import {
+  submitRequirements,
+  serviceRequirementsDeadline,
+} from "../services/requirements";
 import { refundMilestone, applyRefundResultInTx } from "../securepay/refunds";
+import {
+  enqueueTask,
+  runDueTasks,
+  retryDelaysMs,
+  type TaskHandler,
+} from "../scheduler/queue";
 import { contractTaskHandlers } from "./tasks";
 import { clock } from "../clock";
 import { rolledBack, providerFixture, chargeFor } from "../securepay/fixtures";
@@ -571,13 +581,50 @@ it("open requests pause approval and reminder workers; a restarted deadline reje
       .update(milestones)
       .set({ autoApproveAt: fresh })
       .where(eq(milestones.id, m!.id));
+    const reminderRetryAt = new Date(fresh.getTime() - 2 * 86400000 + 60000);
+    vi.spyOn(clock, "now").mockReturnValue(reminderRetryAt);
+    await contractTaskHandlers.remind_approval(
+      { ...reminder, runAt: reminderRetryAt },
+      tx,
+    );
+    expect(
+      (
+        await tx
+          .select()
+          .from(notifications)
+          .where(eq(notifications.userId, f.clientId))
+      ).filter((n) => n.type === "auto_approve_reminder"),
+    ).toHaveLength(0);
+    await contractTaskHandlers.remind_approval(
+      {
+        ...reminder,
+        runAt: reminderRetryAt,
+        dedupeKey: `remind_approval:${m!.id}:${fresh.getTime() * 10 + 3}`,
+      },
+      tx,
+    );
+    expect(
+      (
+        await tx
+          .select()
+          .from(notifications)
+          .where(eq(notifications.userId, f.clientId))
+      ).filter((n) => n.type === "auto_approve_reminder"),
+    ).toHaveLength(1);
     vi.spyOn(clock, "now").mockReturnValue(fresh);
     await contractTaskHandlers.auto_approve(auto, tx);
     expect(
       (await tx.select().from(milestones).where(eq(milestones.id, m!.id)))[0]!
         .state,
     ).toBe("submitted");
-    await contractTaskHandlers.auto_approve({ ...auto, runAt: fresh }, tx);
+    await contractTaskHandlers.auto_approve(
+      {
+        ...auto,
+        runAt: fresh,
+        dedupeKey: `auto_approve:${m!.id}:${fresh.getTime()}`,
+      },
+      tx,
+    );
     expect(
       (await tx.select().from(milestones).where(eq(milestones.id, m!.id)))[0]!
         .state,
@@ -728,7 +775,14 @@ it.each(["funded", "submitted", "revision_requested"] as const)(
           (await getContractView(f.clientId, contractId, tx)).milestones[0]!
             .approvalToFreelancerPesewas,
         ).toBe(58500);
-        await contractTaskHandlers.auto_approve({ ...old, runAt: fresh }, tx);
+        await contractTaskHandlers.auto_approve(
+          {
+            ...old,
+            runAt: fresh,
+            dedupeKey: `auto_approve:${m.id}:${fresh.getTime()}`,
+          },
+          tx,
+        );
       } else {
         await submitDelivery(
           f.freelancerId,
@@ -757,3 +811,302 @@ it.each(["funded", "submitted", "revision_requested"] as const)(
       ).toBe("awaiting_funding");
     }),
 );
+
+it("scheduler retry after a rolled-back approval releases once despite moving runAt", () =>
+  rolledBack(db, async (tx) => {
+    vi.spyOn(clock, "now").mockReturnValue(new Date("2001-01-01T00:00:00Z"));
+    const f = await fixture(tx),
+      offer = await sendOffer(
+        f.freelancerId,
+        { source: "custom_offer", clientId: f.clientId, terms },
+        tx,
+      ),
+      { contractId } = await acceptOffer(f.clientId, offer.id, tx);
+    const [m] = await tx
+      .select()
+      .from(milestones)
+      .where(eq(milestones.contractId, contractId))
+      .orderBy(milestones.seq);
+    await fund(tx, f.clientId, m!.id);
+    await submitDelivery(
+      f.freelancerId,
+      m!.id,
+      { message: "The reconciled accounts are ready" },
+      tx,
+    );
+    const tasks = await tx
+      .select()
+      .from(scheduledTasks)
+      .where(eq(scheduledTasks.refId, m!.id));
+    const original = tasks.find((t) => t.type === "auto_approve")!;
+    for (const task of tasks)
+      if (task.id !== original.id)
+        await tx
+          .update(scheduledTasks)
+          .set({ status: "cancelled" })
+          .where(eq(scheduledTasks.id, task.id));
+    vi.spyOn(clock, "now").mockReturnValue(original.runAt);
+    // Keep the real worker and its savepoints inside this rollback-only fixture.
+    vi.spyOn(db, "transaction").mockImplementation((fn) => tx.transaction(fn));
+    let fail = true;
+    const handler: TaskHandler = async (task, attempt) => {
+      await contractTaskHandlers.auto_approve(task, attempt);
+      if (fail) {
+        fail = false;
+        throw new Error(
+          "Transient failure after release, before worker commit",
+        );
+      }
+    };
+    const options = {
+      db,
+      limit: 1,
+      handlers: new Map([["auto_approve" as const, handler]]),
+    };
+    expect(await runDueTasks(options)).toEqual({
+      done: 0,
+      retried: 1,
+      failed: 0,
+    });
+    expect(
+      (await tx.select().from(milestones).where(eq(milestones.id, m!.id)))[0]!
+        .state,
+    ).toBe("submitted");
+    const [retry] = await tx
+      .select()
+      .from(scheduledTasks)
+      .where(eq(scheduledTasks.id, original.id));
+    expect(retry!.runAt.getTime()).toBe(
+      original.runAt.getTime() + retryDelaysMs[0],
+    );
+    expect(retry!.dedupeKey).toBe(original.dedupeKey);
+    vi.spyOn(clock, "now").mockReturnValue(retry!.runAt);
+    expect(await runDueTasks(options)).toEqual({
+      done: 1,
+      retried: 0,
+      failed: 0,
+    });
+    const [released] = await tx
+      .select()
+      .from(milestones)
+      .where(eq(milestones.id, m!.id));
+    expect(released).toMatchObject({
+      state: "released",
+      releasedToFreelancerPesewas: 90000,
+    });
+    expect(
+      (
+        await tx
+          .select()
+          .from(contractActivity)
+          .where(eq(contractActivity.contractId, contractId))
+      ).filter((a) => a.type === "milestone_released"),
+    ).toHaveLength(1);
+  }));
+
+it("end requires accepted cancellation plus zero holds and journal-backed queued refund principal", () =>
+  rolledBack(db, async (tx) => {
+    const f = await fixture(tx),
+      offer = await sendOffer(
+        f.freelancerId,
+        { source: "custom_offer", clientId: f.clientId, terms },
+        tx,
+      ),
+      { contractId } = await acceptOffer(f.clientId, offer.id, tx);
+    const [m] = await tx
+      .select()
+      .from(milestones)
+      .where(eq(milestones.contractId, contractId))
+      .orderBy(milestones.seq);
+    await fund(tx, f.clientId, m!.id);
+    const [request] = await tx
+      .insert(contractRequests)
+      .values({
+        contractId,
+        type: "cancel_contract",
+        requestedBy: f.clientId,
+        reasonCode: "other",
+        status: "open",
+        respondBy: new Date(),
+      })
+      .returning();
+    await refundMilestone(tx, m!.id, "remaining", {
+      code: "other",
+      requestedBy: f.clientId,
+      requestId: request!.id,
+      refundProcessingFee: true,
+    });
+    await expect(
+      endContract(f.freelancerId, contractId, "other", undefined, tx),
+    ).rejects.toMatchObject({ code: "FUNDED_WORK_OUTSTANDING" });
+    await tx
+      .update(contractRequests)
+      .set({ status: "accepted" })
+      .where(eq(contractRequests.id, request!.id));
+    await endContract(f.freelancerId, contractId, "other", undefined, tx);
+    expect(
+      (
+        await tx.select().from(contracts).where(eq(contracts.id, contractId))
+      )[0],
+    ).toMatchObject({
+      state: "ended",
+      fundedPesewas: 100000,
+      refundedPesewas: 0,
+    });
+  }));
+it("a fully processed service refund before requirements cancels without starting work or creating completed stats", () =>
+  rolledBack(db, async (tx) => {
+    const f = await fixture(tx),
+      offer = await sendOffer(
+        f.freelancerId,
+        {
+          source: "custom_offer",
+          clientId: f.clientId,
+          terms: { ...terms, milestones: [terms.milestones[0]] },
+        },
+        tx,
+      ),
+      { contractId } = await acceptOffer(f.clientId, offer.id, tx);
+    const [m] = await tx
+      .select()
+      .from(milestones)
+      .where(eq(milestones.contractId, contractId));
+    await fund(tx, f.clientId, m!.id);
+    await tx
+      .update(contracts)
+      .set({ source: "service", state: "awaiting_requirements" })
+      .where(eq(contracts.id, contractId));
+    const taskId = await enqueueTask(
+      tx,
+      "requirements_deadline",
+      contractId,
+      new Date(Date.now() + 86400000),
+    );
+    const refund = await refundMilestone(tx, m!.id, "remaining", {
+      code: "other",
+      requestedBy: f.clientId,
+      requestId: randomUUID(),
+    });
+    const [claimed] = await tx
+      .select()
+      .from(scheduledTasks)
+      .where(eq(scheduledTasks.id, taskId));
+    await serviceRequirementsDeadline(claimed!, tx);
+    await expect(
+      submitRequirements(f.clientId, contractId, [], tx),
+    ).rejects.toMatchObject({ code: "MILESTONE_NOT_FUNDABLE" });
+    await advanceContract(tx, contractId);
+    expect(
+      (
+        await tx.select().from(contracts).where(eq(contracts.id, contractId))
+      )[0]!.state,
+    ).toBe("awaiting_requirements");
+    await applyRefundResultInTx(tx, refund.refundId, "processed");
+    await advanceContract(tx, contractId);
+    await advanceContract(tx, contractId);
+    expect(
+      (
+        await tx.select().from(contracts).where(eq(contracts.id, contractId))
+      )[0],
+    ).toMatchObject({
+      state: "cancelled",
+      endedBy: "system",
+      endReason: "refunded_before_requirements",
+      reviewWindowClosesAt: null,
+    });
+    expect(
+      (
+        await tx
+          .select()
+          .from(scheduledTasks)
+          .where(eq(scheduledTasks.id, taskId))
+      )[0]!.status,
+    ).toBe("cancelled");
+    const activity = await tx
+      .select()
+      .from(contractActivity)
+      .where(eq(contractActivity.contractId, contractId));
+    expect(activity.filter((a) => a.type === "contract_ended")).toHaveLength(1);
+    expect(
+      activity.filter((a) => a.type === "contract_completed"),
+    ).toHaveLength(0);
+  }));
+
+it("a partial service refund permits requirements while withholding delivery until they are submitted", () =>
+  rolledBack(db, async (tx) => {
+    const f = await fixture(tx),
+      offer = await sendOffer(
+        f.freelancerId,
+        {
+          source: "custom_offer",
+          clientId: f.clientId,
+          terms: { ...terms, milestones: [terms.milestones[0]] },
+        },
+        tx,
+      ),
+      { contractId } = await acceptOffer(f.clientId, offer.id, tx);
+    const [m] = await tx
+      .select()
+      .from(milestones)
+      .where(eq(milestones.contractId, contractId));
+    await fund(tx, f.clientId, m!.id);
+    await tx
+      .update(contracts)
+      .set({
+        source: "service",
+        state: "awaiting_requirements",
+        requirements: {
+          questions: [
+            {
+              id: "business",
+              prompt: "Business name",
+              type: "text",
+              required: true,
+            },
+          ],
+          answers: [],
+          delivery_days: 3,
+          due_at: new Date(Date.now() + 86400000).toISOString(),
+        },
+      })
+      .where(eq(contracts.id, contractId));
+    const refund = await refundMilestone(tx, m!.id, 40000, {
+      code: "other",
+      requestedBy: f.clientId,
+      requestId: randomUUID(),
+    });
+    await applyRefundResultInTx(tx, refund.refundId, "processed");
+    await expect(
+      submitDelivery(
+        f.freelancerId,
+        m!.id,
+        { message: "This delivery is too early" },
+        tx,
+      ),
+    ).rejects.toMatchObject({ code: "ILLEGAL_TRANSITION" });
+    await submitRequirements(
+      f.clientId,
+      contractId,
+      [{ id: "business", value: "Akosua Shop" }],
+      tx,
+    );
+    expect(
+      (
+        await tx.select().from(contracts).where(eq(contracts.id, contractId))
+      )[0]!.state,
+    ).toBe("active");
+    await submitDelivery(
+      f.freelancerId,
+      m!.id,
+      { message: "The remaining work is ready" },
+      tx,
+    );
+    await approveDelivery(f.clientId, m!.id, tx);
+    expect(
+      (await tx.select().from(milestones).where(eq(milestones.id, m!.id)))[0],
+    ).toMatchObject({
+      state: "released",
+      refundedPesewas: 40000,
+      releasedToFreelancerPesewas: 54000,
+    });
+  }));
