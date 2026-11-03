@@ -113,6 +113,55 @@ export function createPaystackMock(
         return send(null, 401);
       const url = new URL(req.url ?? "/", "http://localhost");
       const p = req.method === "POST" ? await readBody(req) : {};
+      // Authenticated fixtures for the local browser suite; cannot target application references.
+      if (url.pathname === "/_test/flagged-fixture" && req.method === "POST") {
+        const reference = typeof p.reference === "string" ? p.reference : "";
+        if (!/^e2e-flagged-[0-9a-f-]{36}$/.test(reference))
+          return send(null, 400);
+        if (p.operation === "seed") {
+          if (charges.has(reference)) return send(null, 409);
+          const charge = {
+            id: nextId++,
+            reference,
+            amount: 150000,
+            status: "success",
+            currency: "GHS",
+            channel: "mobile_money",
+            fees: 2925,
+            paid_at: new Date().toISOString(),
+          };
+          charges.set(reference, charge);
+          return send(charge);
+        }
+        const charge = charges.get(reference);
+        if (!charge) return send(null, 404);
+        if (p.operation === "refund") {
+          if (
+            [...refunds.values()].some(
+              (r) => r.transaction === String(charge.id),
+            )
+          )
+            return send(null, 409);
+          const refund = {
+            id: nextId++,
+            status: "processed",
+            merchant_note: "Verified external fixture refund",
+            transaction: String(charge.id),
+            amount: charge.amount,
+            currency: charge.currency,
+          };
+          refunds.set(refund.id, refund);
+          return send(refund);
+        }
+        if (p.operation === "cleanup") {
+          for (const [id, refund] of refunds)
+            if (refund.transaction === String(charge.id)) refunds.delete(id);
+          charges.delete(reference);
+          scenarios.delete(reference);
+          return send({ removed: true });
+        }
+        return send(null, 400);
+      }
       const ref = String(
         typeof p.reference === "string"
           ? p.reference
