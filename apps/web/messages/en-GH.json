@@ -2401,6 +2401,22 @@
       "against": "Other party",
       "reportSaved": "Report handled.",
       "refundMinimum": "A partial client refund must be at least GH₵ 10.00."
+    },
+    "refund": {
+      "retry": "Retry refund with bank details",
+      "replace": "Create a replacement refund",
+      "replaceBody": "The failed refund returned the money to its source. A replacement reserves the same amount and queues a new refund.",
+      "detailsBody": "Enter the customer's bank details to retry the existing refund.",
+      "bank": "Customer bank",
+      "chooseBank": "Choose a bank",
+      "accountNumber": "Customer account number",
+      "invalidDetails": "Choose a bank and enter a valid account number.",
+      "banksUnavailable": "The bank list could not be loaded. Refresh this page to try again.",
+      "verify": "Check refund status",
+      "verifyBody": "We'll check Paystack for the original refund before accepting bank details.",
+      "replacement": "Open replacement refund",
+      "saved": "Refund update saved. Current status: {status}",
+      "retryLater": "This refund is being processed. Check its status before trying again."
     }
   },
   "legal": {

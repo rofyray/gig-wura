@@ -6,7 +6,7 @@ for (const [path, title] of [
   ["/legal/refunds", "Refund and cancellation policy"],
   ["/legal/guidelines", "Community guidelines"],
   ["/how-securepay-works", "How SecurePay works"],
-]) {
+] as const) {
   test(`${path} explains the pilot and links its policies`, async ({
     page,
   }) => {

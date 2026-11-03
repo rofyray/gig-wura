@@ -8,6 +8,23 @@ const axeSource = readFileSync(
   require.resolve("axe-core", { paths: [resolve("apps/web")] }),
   "utf8",
 );
+test("accounts without a marketplace role reach setup or the admin console", async ({
+  page,
+  asUser,
+  db,
+}) => {
+  const client = await asUser("adjoa");
+  const result = await db
+    .from("users")
+    .update({ is_client: false, is_freelancer: false })
+    .eq("id", client.id);
+  expect(result.error).toBeNull();
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL(/\/onboarding(?:\/start)?$/);
+  await asUser("ops");
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL(/\/admin$/);
+});
 test("client dashboard shows the exact incoming offer and rejects a freelancer CSV", async ({
   page,
   asUser,

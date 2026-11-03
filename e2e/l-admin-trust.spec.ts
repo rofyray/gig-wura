@@ -255,7 +255,9 @@ test("L-ADMIN-TRUST support decides 60/40 with guarded confirmation and persiste
     expect(await downloaded.body()).toEqual(bytes);
     await context.clearCookies();
     await context.addCookies(clientCookies);
-    expect((await page.request.get(href!)).status()).toBe(403);
+    const denied = await page.request.get(href!, { maxRedirects: 0 });
+    expect(denied.status()).toBe(307);
+    expect(new URL(denied.headers().location!, page.url()).pathname).toBe("/");
     await context.clearCookies();
     await context.addCookies(adminCookies);
     const freelancerInput = drawer.getByRole("textbox", {

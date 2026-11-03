@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { getVerifiedAuthContext } from "@/server/auth/session";
+import { getVerifiedAuthContext, getSessionUser } from "@/server/auth/session";
 import { withAuthContext } from "@gigwura/server/auth/context";
 import {
   dashboardUser,
@@ -31,6 +31,15 @@ export default async function DashboardPage({
 }) {
   const ctx = await getVerifiedAuthContext();
   if (!ctx) redirect("/sign-in?next=%2Fdashboard");
+  const sessionUser = await getSessionUser();
+  if (!sessionUser) redirect("/sign-in");
+  if (sessionUser.status === "suspended") redirect("/account/suspended");
+  if (
+    !(sessionUser.activeMode === "client"
+      ? sessionUser.isClient
+      : sessionUser.isFreelancer)
+  )
+    redirect(ctx.appMetadata.role === "admin" ? "/admin" : "/onboarding");
   const user = await withAuthContext(ctx, () => dashboardUser(ctx.userId));
   if (user.status === "suspended") redirect("/account/suspended");
   // Start actionable work first; slower summaries are independent streamed sections.
