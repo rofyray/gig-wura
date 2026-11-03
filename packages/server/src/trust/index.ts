@@ -23,6 +23,7 @@ import type { ContactMatchKind } from "@gigwura/shared/schemas/messaging";
 import { z } from "zod";
 import { suspensionReasons } from "@gigwura/shared/trust/reasons";
 import { clock } from "../clock";
+import { requireAdminScope } from "../auth/admin";
 
 import { holdUserPayouts } from "../payouts/service";
 import { notify } from "../notify";
@@ -271,7 +272,7 @@ export async function suspendUserInTx(
   userId: string,
   input: unknown,
 ) {
-  const scopes = await trustAdmin(tx, adminId),
+  const scopes = await requireAdminScope(adminId, "super", tx),
     data = suspensionSchema.parse(input);
   if (adminId === userId) throw new DomainError("FORBIDDEN");
   const [u] = await tx
@@ -384,7 +385,7 @@ export async function unsuspendUserInTx(
   adminId: string,
   userId: string,
 ) {
-  const scopes = await trustAdmin(tx, adminId);
+  const scopes = await requireAdminScope(adminId, "super", tx);
   const [u] = await tx
     .select()
     .from(users)

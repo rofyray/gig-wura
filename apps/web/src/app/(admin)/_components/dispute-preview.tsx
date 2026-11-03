@@ -41,6 +41,11 @@ export function DisputePreview({
   } catch {
     /* Invalid input remains visible until corrected. */
   }
+  const refundTooSmall =
+    !!allocation &&
+    allocation.client > 0 &&
+    allocation.client < amount &&
+    allocation.client < 1000;
   const breakdown =
     allocation && releaseBreakdown(allocation.freelancer, feeBps);
   const fee =
@@ -127,6 +132,7 @@ export function DisputePreview({
         {!allocation && (
           <p role="alert">{t("admin.trust.allocationInvalid")}</p>
         )}
+        {refundTooSmall && <p role="alert">{t("admin.trust.refundMinimum")}</p>}
         <label className="admin-checkbox">
           <input
             type="checkbox"
@@ -193,6 +199,10 @@ export function DisputePreview({
         onConfirm={async (confirmation) => {
           if (!allocation) {
             setMessage("admin.trust.allocationInvalid");
+            return;
+          }
+          if (refundTooSmall) {
+            setMessage("admin.trust.refundMinimum");
             return;
           }
           if (rationale.trim().length < 50) {

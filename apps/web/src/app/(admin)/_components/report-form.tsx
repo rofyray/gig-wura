@@ -5,10 +5,12 @@ import { useTranslations } from "next-intl";
 export function ReportForm({
   id,
   targetType,
+  canSuspend,
   action,
 }: {
   id: string;
   targetType: string;
+  canSuspend: boolean;
   action: (input: unknown) => Promise<{ ok: boolean; errorKey?: string }>;
 }) {
   const t = useTranslations(),
@@ -26,7 +28,7 @@ export function ReportForm({
         : targetType === "job"
           ? ["close_job"]
           : targetType === "user"
-            ? ["restrict_messaging", "suspend_user"]
+            ? ["restrict_messaging", ...(canSuspend ? ["suspend_user"] : [])]
             : []),
     "note",
   ];

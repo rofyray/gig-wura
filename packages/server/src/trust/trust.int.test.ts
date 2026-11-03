@@ -575,12 +575,15 @@ it("counts strikes without contact text and suspends atomically without cancelli
     expect(
       events.every((e) => JSON.stringify(e.detail) === '{"kinds":["phone"]}'),
     ).toBe(true);
-    await admin(f.otherId, () =>
-      suspendUserInTx(tx, f.otherId, f.freelancerId, {
-        reasonCode: "scam",
-        message:
-          "Our team is reviewing reports about activity on your account.",
-      }),
+    await admin(
+      f.otherId,
+      () =>
+        suspendUserInTx(tx, f.otherId, f.freelancerId, {
+          reasonCode: "scam",
+          message:
+            "Our team is reviewing reports about activity on your account.",
+        }),
+      ["super"],
     );
     expect(
       (await tx.select().from(users).where(eq(users.id, f.freelancerId)))[0]!
@@ -603,8 +606,10 @@ it("counts strikes without contact text and suspends atomically without cancelli
         tx,
       ),
     ).rejects.toMatchObject({ code: "SUSPENDED" });
-    await admin(f.otherId, () =>
-      unsuspendUserInTx(tx, f.otherId, f.freelancerId),
+    await admin(
+      f.otherId,
+      () => unsuspendUserInTx(tx, f.otherId, f.freelancerId),
+      ["super"],
     );
     expect(
       (await tx.select().from(users).where(eq(users.id, f.freelancerId)))[0]!
@@ -1252,3 +1257,117 @@ for (const released of [0, 90000])
         )[0]!.state,
       ).toBe(released ? "completed" : "cancelled");
     }));
+
+for (const scopes of [["support"], ["moderation"], ["support", "moderation"]])
+  it(`requires super for suspension and reinstatement with ${scopes.join("+")} admin`, () =>
+    rolledBack(db, async (tx) => {
+      const f = await paymentFixture(tx);
+      const input = {
+        reasonCode: "scam",
+        message: "The reported account activity requires a suspension review.",
+      };
+      const report = await createReport(
+        f.clientId,
+        {
+          targetType: "user",
+          targetId: f.freelancerId,
+          reasonCode: "scam",
+          details: "Suspicious requests during our conversation.",
+        },
+        tx,
+      );
+      await expect(
+        admin(
+          f.otherId,
+          () => suspendUserInTx(tx, f.otherId, f.freelancerId, input),
+          scopes,
+        ),
+      ).rejects.toMatchObject({ code: "FORBIDDEN" });
+      await expect(
+        admin(
+          f.otherId,
+          () =>
+            handleReportInTx(tx, f.otherId, {
+              id: report.id,
+              action: "suspend_user",
+              reason: input.message,
+            }),
+          scopes,
+        ),
+      ).rejects.toMatchObject({ code: "FORBIDDEN" });
+      expect(
+        (await tx.select().from(users).where(eq(users.id, f.freelancerId)))[0]!
+          .status,
+      ).toBe("active");
+      expect(
+        (await tx.select().from(reports).where(eq(reports.id, report.id)))[0]!
+          .status,
+      ).toBe("open");
+      await admin(
+        f.otherId,
+        () =>
+          handleReportInTx(tx, f.otherId, {
+            id: report.id,
+            action: "suspend_user",
+            reason: input.message,
+          }),
+        ["super"],
+      );
+      await expect(
+        admin(
+          f.otherId,
+          () => unsuspendUserInTx(tx, f.otherId, f.freelancerId),
+          scopes,
+        ),
+      ).rejects.toMatchObject({ code: "FORBIDDEN" });
+      expect(
+        (await tx.select().from(users).where(eq(users.id, f.freelancerId)))[0]!
+          .status,
+      ).toBe("suspended");
+      await admin(
+        f.otherId,
+        () => unsuspendUserInTx(tx, f.otherId, f.freelancerId),
+        ["super"],
+      );
+      expect(
+        (await tx.select().from(users).where(eq(users.id, f.freelancerId)))[0]!
+          .status,
+      ).toBe("active");
+    }));
+it("rejects a partial dispute refund below ten cedis and accepts the boundary", () =>
+  rolledBack(db, async (tx) => {
+    const f = await funded(tx),
+      d = await openDispute(f.clientId, disputeInput(f), tx);
+    await respondDispute(
+      f.freelancerId,
+      d.id,
+      {
+        statement:
+          "The completed work is ready for use and the agreed remaining adjustment can return to the client.",
+      },
+      tx,
+    );
+    const input = {
+      id: d.id,
+      freelancerAmountPesewas: 149001,
+      clientAmountPesewas: 999,
+      rationale:
+        "The evidence supports a small adjustment to the amount due for the completed reconciliation.",
+    };
+    await expect(
+      admin(f.otherId, () => decideDisputeInTx(tx, f.otherId, input)),
+    ).rejects.toMatchObject({ code: "AMOUNT_OUT_OF_RANGE" });
+    expect(
+      (await tx.select().from(disputes).where(eq(disputes.id, d.id)))[0]!.state,
+    ).toBe("under_review");
+    await admin(f.otherId, () =>
+      decideDisputeInTx(tx, f.otherId, {
+        ...input,
+        freelancerAmountPesewas: 149000,
+        clientAmountPesewas: 1000,
+      }),
+    );
+    expect(
+      (await tx.select().from(disputes).where(eq(disputes.id, d.id)))[0]!.state,
+    ).toBe("closed");
+  }));

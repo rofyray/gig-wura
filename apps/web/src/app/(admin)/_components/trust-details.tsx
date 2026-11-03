@@ -64,6 +64,7 @@ export async function ReportDetail({ id }: { id: string }) {
         <ReportForm
           id={row.id}
           targetType={row.targetType}
+          canSuspend={row.actorScopes.includes("super")}
           action={handleTrustReport}
         />
       ) : (
