@@ -8,31 +8,28 @@ import { z } from "zod";
 import { useConversationMessages } from "@/hooks/useConversationMessages";
 
 import { Download, FileUpload } from "@/components/workroom/files";
-type ChatRow = {
-  id: string;
-  senderId: string | null;
-  body: string | null;
-  masked: boolean;
-  attachments: unknown;
-  system: unknown;
-  createdAt: Date | string;
-};
-export function Chat({
-  conversationId,
-  contractId,
-  userId,
-  initial,
-}: {
+import { mergeMessages, type MessageRow as ChatRow } from "./history";
+type ChatProps = {
   conversationId: string;
   contractId: string | null;
   userId: string;
   initial: ChatRow[];
-}) {
+};
+export function Chat(props: ChatProps) {
+  return <ChatSession key={props.conversationId} {...props} />;
+}
+function ChatSession({
+  conversationId,
+  contractId,
+  userId,
+  initial,
+}: ChatProps) {
   const { sendMessageAction, markConversationRead, olderMessages } =
     useContractActions();
 
   const t = useTranslations(),
     realtime = useConversationMessages(conversationId),
+    [received, setReceived] = useState<ChatRow[]>([]),
     [older, setOlder] = useState<ChatRow[]>([]),
     [optimistic, setOptimistic] = useState<ChatRow[]>([]),
     [body, setBody] = useState(""),
@@ -56,13 +53,23 @@ export function Chat({
     system: m.system,
     createdAt: m.created_at,
   }));
-  const rows = [
-    ...new Map(
-      [...older, ...initial, ...current, ...optimistic].map((m) => [m.id, m]),
-    ).values(),
-  ].sort(
-    (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
-  );
+  useEffect(() => {
+    setReceived((previous) =>
+      mergeMessages(
+        previous,
+        realtime.messages.map((m) => ({
+          id: m.id,
+          senderId: m.sender_id,
+          body: m.body,
+          masked: m.masked,
+          attachments: m.attachments,
+          system: m.system,
+          createdAt: m.created_at,
+        })),
+      ),
+    );
+  }, [realtime.messages]);
+  const rows = mergeMessages(older, initial, received, current, optimistic);
   const latest = rows.at(-1)?.id;
   useLayoutEffect(() => {
     const node = scroller.current;

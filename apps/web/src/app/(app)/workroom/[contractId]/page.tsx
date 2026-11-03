@@ -13,7 +13,6 @@ import { serviceConfig } from "@gigwura/server/services/index";
 import { getDatabase } from "@gigwura/db";
 import { listMessages } from "@gigwura/server/messaging/readState";
 import { formatGHS } from "@gigwura/shared/money";
-import { attachmentSchema } from "@gigwura/shared/schemas/common";
 import { WorkroomShell } from "@/components/workroom/shell";
 import { SupportLink } from "@/components/support/SupportLink";
 import { Stamp } from "@/ui/signature";
@@ -26,6 +25,11 @@ import {
 import { Download } from "@/components/workroom/files";
 import { Chat } from "@/components/messages/chat";
 import { orderRequirementsSchema } from "@gigwura/server/services/order";
+import {
+  SubmittedRequirements,
+  DeliveryAttachments,
+  MilestoneChecklist,
+} from "@/components/workroom/read-only";
 import { Requirements } from "@/components/workroom/requirements";
 import { FeeBreakdown } from "@/components/securepay/FeeBreakdown";
 const tabs = [
@@ -147,6 +151,13 @@ export default async function Page({
           dueAt={requirements.data.due_at!}
         />
       )}
+      {requirements?.success && requirements.data.submitted_at && (
+        <SubmittedRequirements
+          title={t("services.requirements.title")}
+          questions={requirements.data.questions}
+          answers={requirements.data.answers}
+        />
+      )}
       {tab === "messages" && header.conversationId && (
         <Chat
           conversationId={header.conversationId}
@@ -186,6 +197,12 @@ export default async function Page({
                 end: date(m.cycleEnd),
               })}
             </p>
+          )}
+          {header.role === "client" && c.type === "monthly" && (
+            <MilestoneChecklist
+              title={t("retainer.checklist")}
+              items={m.checklist}
+            />
           )}
           {tab === "milestones" && (
             <>
@@ -227,20 +244,10 @@ export default async function Page({
               {m.latestDelivery && (
                 <>
                   <p>{m.latestDelivery.message}</p>
-                  {z
-                    .array(attachmentSchema)
-                    .catch([])
-                    .parse(m.latestDelivery.files)
-                    .map((file) => (
-                      <Download key={file.path} file={file} />
-                    ))}
-                  {(m.latestDelivery.links ?? []).map((link) => (
-                    <p key={link}>
-                      <a href={link} target="_blank" rel="noopener noreferrer">
-                        {link}
-                      </a>
-                    </p>
-                  ))}
+                  <DeliveryAttachments
+                    files={m.latestDelivery.files}
+                    links={m.latestDelivery.links}
+                  />
                 </>
               )}
               {m.autoApproveAt && m.workState === "submitted" && (
@@ -280,6 +287,7 @@ export default async function Page({
             <article key={d.id}>
               <p>{date(d.createdAt)}</p>
               <p>{d.message}</p>
+              <DeliveryAttachments files={d.files} links={d.links} />
               {d.clientFeedback && <blockquote>{d.clientFeedback}</blockquote>}
             </article>
           ))}
