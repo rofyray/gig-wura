@@ -123,7 +123,10 @@ for (const [digit, result] of [
     asUser,
     db,
   }) => {
-    test.skip(process.env.E2E_DEV_UI !== "1", "Development-only mock capture");
+    test.skip(
+      process.env.E2E_DEV_UI !== "1" && process.env.E2E_DEMO_MODE !== "1",
+      "Explicit demo capture only",
+    );
     const actor = await asUser("akosua");
     try {
       await page.goto("/onboarding/verify");
@@ -157,7 +160,10 @@ for (const outcome of ["0", "3"] as const)
     db,
   }) => {
     test.setTimeout(60000);
-    test.skip(process.env.E2E_DEV_UI !== "1", "Development-only mock capture");
+    test.skip(
+      process.env.E2E_DEV_UI !== "1" && process.env.E2E_DEMO_MODE !== "1",
+      "Explicit demo capture only",
+    );
     const actor = await asUser("akosua");
     let uploaded: string[] = [];
     try {

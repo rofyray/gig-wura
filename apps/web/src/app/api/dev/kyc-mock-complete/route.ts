@@ -10,11 +10,12 @@ import { createClient } from "@/lib/supabase/server";
 export const runtime = "nodejs";
 export async function POST(request: Request) {
   if (
-    process.env.NODE_ENV === "production" ||
+    (process.env.NODE_ENV === "production" &&
+      process.env.NEXT_PUBLIC_DEMO_MODE !== "true") ||
     process.env.KYC_PROVIDER !== "mock"
   )
     return new Response(null, { status: 404 });
-  // Same-origin authenticated development-only simulation. Never trust a client verdict.
+  // Same-origin authenticated explicit demo simulation. Never trust a client verdict.
   if (
     request.headers.get("origin") !==
     `${new URL(request.url).protocol}//${request.headers.get("host")}`

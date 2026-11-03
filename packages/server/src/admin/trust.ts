@@ -78,7 +78,7 @@ export function createAdminTrust(
     report: adminAction(
       ["support", "moderation"],
       z.object({ id: z.uuid() }),
-      async ({ id }, { tx }) => {
+      async ({ id }, { tx, scopes }) => {
         const [report] = await tx
           .select()
           .from(reports)
@@ -159,6 +159,7 @@ export function createAdminTrust(
         return {
           result: {
             id: report.id,
+            actorScopes: scopes,
             targetType: report.targetType,
             targetId: report.targetId,
             status: report.status,
@@ -191,6 +192,15 @@ export function createAdminTrust(
             contractId: disputes.contractId,
             milestoneId: disputes.milestoneId,
             state: disputes.state,
+            openedBy: disputes.openedBy,
+            againstId: disputes.againstId,
+            openedByName: sql<string>`(select display_name from public.users where id=${disputes.openedBy})`,
+            againstName: sql<string>`(select display_name from public.users where id=${disputes.againstId})`,
+            decision: disputes.decision,
+            processingFeePesewas:
+              sql<number>`coalesce((select p.processing_fee_pesewas from public.payments p where p.id=${milestones.paymentId} and p.status='success' and not exists (select 1 from public.ledger_transactions t where t.type='refund_init' and t.refs->>'paymentId'=p.id::text and (t.refs->>'processingFee')::bigint>0 and not exists (select 1 from public.ledger_transactions undo where undo.idempotency_key='refund_failed:'||(t.refs->>'refundId')))),0)`.mapWith(
+                Number,
+              ),
             statement: disputes.statement,
             response: disputes.response,
             evidence: disputes.evidence,
@@ -257,6 +267,7 @@ export function createAdminTrust(
         );
         return {
           ...row,
+          actorScopes: actor.scopes,
           deliveries: work,
           messages: history.slice(0, 100).reverse(),
           hasMoreMessages: history.length > 100,

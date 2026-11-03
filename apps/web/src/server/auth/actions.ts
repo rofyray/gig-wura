@@ -28,7 +28,12 @@ function callback(path = "/auth/callback") {
   return url.toString();
 }
 function checkCaptcha(token?: string) {
-  if (process.env.VERCEL_ENV && !token) throw new DomainError("VALIDATION");
+  if (
+    process.env.VERCEL_ENV &&
+    process.env.NEXT_PUBLIC_DEMO_MODE !== "true" &&
+    !token
+  )
+    throw new DomainError("VALIDATION");
 }
 async function safe<T>(run: () => Promise<T>) {
   try {

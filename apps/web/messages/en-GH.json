@@ -2376,6 +2376,31 @@
       "payment_anomaly": "Payment needs review",
       "kyc_spoof_detected": "Identity spoof detected",
       "provider_unavailable": "Verification provider unavailable"
+    },
+    "trust": {
+      "dismiss": "Dismiss report",
+      "hide_review": "Hide review",
+      "unpublish_service": "Unpublish service",
+      "close_job": "Close job",
+      "restrict_messaging": "Restrict messaging",
+      "suspend_user": "Suspend user",
+      "note": "Add note",
+      "releaseFull": "Release the full amount",
+      "refundFull": "Refund the full amount",
+      "split": "Split the payment",
+      "rationaleRequired": "Explain the decision in at least 50 characters.",
+      "allocationInvalid": "Enter amounts that add up to the money held.",
+      "awaitingResponse": "The response window is still open. A decision can be made when this dispute is under review.",
+      "closed": "This dispute is closed.",
+      "reportClosed": "This report has already been handled.",
+      "processingFee": "Processing fee refund",
+      "clientTotal": "Client receives in total",
+      "openingEvidence": "Opening evidence",
+      "additionalEvidence": "Additional evidence",
+      "openedBy": "Opened by",
+      "against": "Other party",
+      "reportSaved": "Report handled.",
+      "refundMinimum": "A partial client refund must be at least GH₵ 10.00."
     }
   },
   "legal": {
@@ -2396,7 +2421,93 @@
       "intro": "The rules that keep GigWura fair and safe: honest profiles, original work, respectful messages, and every payment inside SecurePay."
     },
     "lastUpdated": "Last updated {date}",
-    "draftNotice": "Draft for the GigWura pilot. Final text will be reviewed by our lawyers before launch."
+    "draftNotice": "Draft for the GigWura pilot. Final text will be reviewed by our lawyers before launch.",
+    "pilot": {
+      "notice": "Test-mode MVP. Payments and identity checks are simulated or use provider sandboxes. No real money moves here. These product policies are drafts and have not received legal review.",
+      "version": "Version 0.1 · Test-mode pilot",
+      "navigation": "Policies and trust",
+      "disclosures": {
+        "title": "Business details before launch",
+        "body": "Operator: [[LEGAL_ENTITY_NAME]]. Registration: [[REG_NO]]. Address: [[ADDRESS]]. Support and complaints contact: [[SUPPORT_CONTACT]]. These details must be supplied before live use."
+      },
+      "terms": {
+        "accounts": {
+          "title": "Using your account",
+          "body": "Keep your profile accurate and your account secure. Agree the scope, price, delivery date and included revisions before starting work. Use sample information in this test environment and do not upload real identity documents."
+        },
+        "work": {
+          "title": "Contracts and payments",
+          "body": "Clients and freelancers agree work through a contract. SecurePay tracks each funded milestone, delivery and approval. Review the displayed fees before confirming a payment. Test balances and verification badges do not represent real funds or verified identities."
+        },
+        "problems": {
+          "title": "When work goes wrong",
+          "body": "Keep delivery details and messages in the Workroom. Use its request or dispute flow when a scope, delivery or payment issue needs attention. A refund or cancellation needs a response or an admin decision; silence does not accept it."
+        }
+      },
+      "privacy": {
+        "data": {
+          "title": "Information used by the pilot",
+          "body": "The app uses account details, profile information, messages, uploaded work and transaction records to run accounts, show services, deliver contracts and investigate reports. Only submit information you are comfortable using in a test environment."
+        },
+        "identity": {
+          "title": "Identity checks and service providers",
+          "body": "Smile ID is the planned identity-check processor. This MVP uses mock or sandbox checks. GigWura is designed not to store Ghana Card images. Do not submit a real Ghana Card here. Hosting, messaging and payment providers may process information needed to operate the service."
+        },
+        "retention": {
+          "title": "Retention and your requests",
+          "body": "Use account settings to request a data export or account deletion. Deletion may leave anonymised messages and reviews; payment records may need to be retained. Exact retention periods, provider disclosures and the process for exercising rights under Ghana’s Data Protection Act, 2012 (Act 843) require review before live launch."
+        },
+        "controller": {
+          "title": "Controller and privacy contact",
+          "body": "Data controller: [[LEGAL_ENTITY_NAME]]. Privacy contact: [[PRIVACY_CONTACT]]. Data Protection Commission registration: [[DPC_REG_NO]]. These placeholders are unresolved launch requirements, not evidence of registration."
+        },
+        "intro": "How the test-mode pilot uses account information, and what must be confirmed before live use."
+      },
+      "refunds": {
+        "requests": {
+          "title": "Requesting a refund or cancellation",
+          "body": "Open the contract Workroom and explain the issue. A refund may cover the full milestone or an agreed part. Cancellation and refund are separate decisions: cancelling work does not by itself return a payment. For monthly retainers, review the current funded period and agree how unfinished work will be handled."
+        },
+        "response": {
+          "title": "Response windows and review",
+          "body": "The request shows a response deadline, normally three days. An unanswered request goes to an admin for review. Refunds and cancellations are never accepted automatically. An open request pauses automatic milestone approval while the issue is reviewed."
+        },
+        "timing": {
+          "title": "Fees and refund timing",
+          "body": "The payment processing fee is non-refundable by default. Check the amount shown in the refund decision. In live use, an approved refund can take up to 10 working days to reach you. This test-mode MVP simulates refunds and sends no money to a bank or mobile-money account."
+        }
+      },
+      "guidelines": {
+        "conduct": {
+          "title": "Work honestly and respectfully",
+          "body": "Use an accurate profile, share work you have permission to use and respect agreed scope. Do not harass, threaten or discriminate against another person. Reviews must describe a genuine contract experience."
+        },
+        "prohibited": {
+          "title": "Work we do not allow",
+          "body": "Academic cheating, fake reviews or followers, account selling, adult content, MLM schemes, pay-to-apply jobs and illegal work are not allowed."
+        },
+        "report": {
+          "title": "Payments and reports",
+          "body": "Keep contract payments inside SecurePay. Do not ask someone to pay an application fee or share an OTP. Use the report and block controls when a profile, service or message breaks these rules. Reports may lead to a review, content removal or an account restriction."
+        }
+      },
+      "securepay": {
+        "title": "How SecurePay works",
+        "intro": "Follow a payment from the agreed milestone to delivery, review and payout. In this MVP, every payment is a test.",
+        "fund": {
+          "title": "Agree and fund a milestone",
+          "body": "Check the scope, deadline and payment breakdown before confirming. The Workroom shows when the test payment is confirmed so the freelancer can begin."
+        },
+        "review": {
+          "title": "Review the delivery",
+          "body": "Approve the delivery or ask for the agreed changes. The Workroom shows any automatic-approval deadline and reminders. If there is a problem, open a request before that deadline. An open refund, cancellation or dispute pauses automatic approval."
+        },
+        "release": {
+          "title": "Release and payout",
+          "body": "Approval releases the milestone into the freelancer’s clearing balance, with applicable fees shown in the transaction. Availability and payout status are separate steps. In test mode, a completed payout does not transfer real money."
+        }
+      }
+    }
   },
   "pwa": {
     "install": {
@@ -3010,5 +3121,90 @@
       "freelancer": "the freelancer",
       "client": "the client"
     }
+  },
+  "dashboard": {
+    "needs": {
+      "title": "Needs you",
+      "empty": "You're up to date. We'll show your next steps here.",
+      "fund": "Fund this milestone",
+      "approve": "Review delivery",
+      "requirements": "Send requirements",
+      "deliver": "Prepare your delivery",
+      "offer": "Review offer",
+      "request": "Respond to request"
+    },
+    "contracts": {
+      "title": "Active contracts",
+      "empty": "Your active contracts will appear here.",
+      "next": "Next milestone",
+      "monthly": "Monthly retainer",
+      "all": "View all contracts",
+      "due": "Due {date}"
+    },
+    "jobs": {
+      "title": "My jobs",
+      "empty": "Post a job when you're ready to find the right person.",
+      "proposals": "{count, plural, one {# proposal} other {# proposals}}",
+      "all": "View all jobs"
+    },
+    "payments": {
+      "title": "Recent payments",
+      "receipt": "View receipt",
+      "all": "View all payments"
+    },
+    "shortcuts": {
+      "title": "Start something",
+      "post": "Post a job",
+      "browse": "Browse services",
+      "concierge": "Tell us what you need"
+    },
+    "proposals": {
+      "title": "Proposals",
+      "used": "{used} of {limit} used this month",
+      "view": "View your proposals",
+      "find": "Find work"
+    },
+    "profile": {
+      "title": "Your application",
+      "application": "Application",
+      "identity": "Identity verification",
+      "manage": "Review application",
+      "verify": "Verify your identity"
+    },
+    "earnings": {
+      "title": "Earnings",
+      "thisMonth": "This month",
+      "lastMonth": "Last month",
+      "lifetime": "Lifetime",
+      "hint": "Earnings are recorded when money is released for your work. This includes money still clearing.",
+      "from": "From",
+      "to": "To",
+      "apply": "Update period",
+      "download": "Download earnings statement (CSV)",
+      "invalidPeriod": "Choose valid dates, with the start date before the end date.",
+      "period": "Selected period",
+      "empty": "Released earnings for this period will appear here.",
+      "byClient": "By client",
+      "byCategory": "By category",
+      "uncategorised": "Other work",
+      "gross": "Gross earnings",
+      "fee": "GigWura fee",
+      "net": "You earned",
+      "wallet": "Open wallet"
+    },
+    "csv": {
+      "date": "Release date",
+      "contract": "Contract",
+      "milestone": "Milestone",
+      "client": "Client",
+      "category": "Category",
+      "currency": "Currency",
+      "gross": "Gross",
+      "fee": "GigWura fee",
+      "net": "Net"
+    }
+  },
+  "demo": {
+    "notice": "Test version: payments use test money. Account and identity verification are simulated. Use sample details only."
   }
 }

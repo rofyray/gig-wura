@@ -75,3 +75,5 @@ main:not(.gw-main) {
     scroll-behavior: auto !important;
   }
 }
+
+.gw-demo-notice { padding: 0.65rem 1rem; background: #fff2c6; color: #332a16; text-align: center; font-size: 0.875rem; }

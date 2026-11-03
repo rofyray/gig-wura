@@ -36,6 +36,8 @@ export async function PublicFrame({ children }: { children: ReactNode }) {
           <a href="/how-ranking-works">{t("landing.footer.howRanking")}</a>
           <a href="/legal/terms">{t("landing.footer.terms")}</a>
           <a href="/legal/privacy">{t("landing.footer.privacy")}</a>
+          <a href="/legal/refunds">{t("legal.refunds.title")}</a>
+          <a href="/how-securepay-works">{t("legal.pilot.securepay.title")}</a>
           <a href="/help">{t("landing.footer.help")}</a>
         </nav>
         <p>

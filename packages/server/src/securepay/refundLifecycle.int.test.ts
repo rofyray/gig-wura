@@ -1,5 +1,5 @@
 import { afterAll, afterEach, expect, it } from "vitest";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import {
   createDatabase,
   contracts,
@@ -60,6 +60,10 @@ it.each(["refund-first", "release-first"])(
         requestedBy: f.clientId,
         requestId: crypto.randomUUID(),
       });
+      const [wallet] = await tx.execute<{ held: string }>(
+        sql`select in_securepay_pesewas as held from public.wallets where user_id=${f.freelancerId}::uuid`,
+      );
+      expect(Number(wallet!.held)).toBe(90000);
       let callbacks = 0;
       configureRefundLifecycle(async (sameTx, event) => {
         callbacks++;
@@ -97,6 +101,10 @@ it.each(["refund-first", "release-first"])(
         "provider-fixture",
       );
       expect(callbacks).toBe(1);
+      const [settledWallet] = await tx.execute<{ held: string }>(
+        sql`select in_securepay_pesewas as held from public.wallets where user_id=${f.freelancerId}::uuid`,
+      );
+      expect(Number(settledWallet!.held)).toBe(0);
       expect(
         (
           await tx

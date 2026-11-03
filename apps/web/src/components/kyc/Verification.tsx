@@ -375,48 +375,53 @@ export function Verification({
           <p>{t("kyc.selfie.tip1")}</p>
           <p>{t("kyc.selfie.tip2")}</p>
           <p>{t("kyc.selfie.tip3")}</p>
-          {session?.sdk === "mock" && process.env.NODE_ENV !== "production" && (
-            <Button
-              isPending={pending}
-              onPress={() =>
-                run(
-                  async () => {
-                    const marked = await markSubmitted({
-                      verificationId: session.verificationId,
-                      providerJobId: `mock_${session.verificationId}`,
-                    });
-                    if (!marked.ok) return marked;
-                    submitted.current = true;
-                    setStep("checking");
-                    const response = await fetch("/api/dev/kyc-mock-complete", {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({
+          {session?.sdk === "mock" &&
+            (process.env.NODE_ENV !== "production" ||
+              process.env.NEXT_PUBLIC_DEMO_MODE === "true") && (
+              <Button
+                isPending={pending}
+                onPress={() =>
+                  run(
+                    async () => {
+                      const marked = await markSubmitted({
                         verificationId: session.verificationId,
-                        idNumber,
-                        givenNames,
-                        lastName,
-                        consent,
-                      }),
-                    });
-                    if (!response.ok)
-                      return {
-                        ok: false as const,
-                        errorKey: "kyc.result.providerDown",
-                      };
-                    return { ok: true as const, data: {} };
-                  },
-                  () => {
-                    setId("");
-                    setStep("checking");
-                    void refresh();
-                  },
-                )
-              }
-            >
-              {t("onboarding.extra.simulateCapture")}
-            </Button>
-          )}
+                        providerJobId: `mock_${session.verificationId}`,
+                      });
+                      if (!marked.ok) return marked;
+                      submitted.current = true;
+                      setStep("checking");
+                      const response = await fetch(
+                        "/api/dev/kyc-mock-complete",
+                        {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            verificationId: session.verificationId,
+                            idNumber,
+                            givenNames,
+                            lastName,
+                            consent,
+                          }),
+                        },
+                      );
+                      if (!response.ok)
+                        return {
+                          ok: false as const,
+                          errorKey: "kyc.result.providerDown",
+                        };
+                      return { ok: true as const, data: {} };
+                    },
+                    () => {
+                      setId("");
+                      setStep("checking");
+                      void refresh();
+                    },
+                  )
+                }
+              >
+                {t("onboarding.extra.simulateCapture")}
+              </Button>
+            )}
           {session?.sdk === "smileid-web" && sdk === "idle" && (
             <p role="status">{t("common.label.loading")}</p>
           )}

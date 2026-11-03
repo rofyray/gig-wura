@@ -98,7 +98,16 @@ test("freelancer dashboard supports selected-period CSV, invalid-date recovery, 
   await from.fill("2000-01-01");
   await to.fill("2000-01-31");
   await to.focus();
-  await page.keyboard.press("Tab");
+  // Native desktop date inputs expose separate keyboard segments.
+  for (let step = 0; step < 6; step++) {
+    await page.keyboard.press("Tab");
+    if (
+      await page
+        .locator(".dashboard-period button")
+        .evaluate((node) => node === document.activeElement)
+    )
+      break;
+  }
   await expect(page.locator(".dashboard-period button")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/from=2000-01-01&to=2000-01-31/);
@@ -117,7 +126,9 @@ test("freelancer dashboard supports selected-period CSV, invalid-date recovery, 
   expect([...body.subarray(0, 3)]).toEqual([239, 187, 191]);
   expect(body.toString("utf8")).toContain("Currency");
   await page.goto("/dashboard?from=invalid&to=2000-01-01");
-  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(
+    page.getByRole("alert").filter({ hasText: "Choose valid dates" }),
+  ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Needs you", exact: true }),
   ).toBeVisible();

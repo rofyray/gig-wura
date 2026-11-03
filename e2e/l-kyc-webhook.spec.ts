@@ -99,7 +99,7 @@ test("mock-complete endpoint is absent in production builds", async ({
   test.skip(process.env.E2E_DEV_UI === "1", "Production boundary test");
   expect(
     (await request.post("/api/dev/kyc-mock-complete", { data: {} })).status(),
-  ).toBe(404);
+  ).toBe(process.env.E2E_DEMO_MODE === "1" ? 403 : 404);
 });
 test("authenticated development capture reproduces every mock outcome", async ({
   context,
@@ -107,7 +107,10 @@ test("authenticated development capture reproduces every mock outcome", async ({
   asUser,
   baseURL,
 }) => {
-  test.skip(process.env.E2E_DEV_UI !== "1", "Development mock capture only");
+  test.skip(
+    process.env.E2E_DEV_UI !== "1" && process.env.E2E_DEMO_MODE !== "1",
+    "Explicit demo capture only",
+  );
   test.setTimeout(60000);
   const actor = await asUser("akosua"),
     ids: string[] = [];
@@ -119,20 +122,18 @@ test("authenticated development capture reproduces every mock outcome", async ({
       const id = randomUUID();
       ids.push(id);
       const card = `GHA-123456780-${digit}`;
-      const { error } = await db
-        .from("kyc_verifications")
-        .insert({
-          id,
-          user_id: actor.id,
-          provider: "mock",
-          status: "initiated",
-          attempt: 1,
-          consent_at: new Date().toISOString(),
-          masked_id_number: `GHA-*******80-${digit}`,
-          id_number_hash: createHmac("sha256", pepper)
-            .update(card.replaceAll("-", ""))
-            .digest("hex"),
-        });
+      const { error } = await db.from("kyc_verifications").insert({
+        id,
+        user_id: actor.id,
+        provider: "mock",
+        status: "initiated",
+        attempt: 1,
+        consent_at: new Date().toISOString(),
+        masked_id_number: `GHA-*******80-${digit}`,
+        id_number_hash: createHmac("sha256", pepper)
+          .update(card.replaceAll("-", ""))
+          .digest("hex"),
+      });
       if (error) throw new Error("Mock capture fixture failed");
       const response = await context.request.post(
         "/api/dev/kyc-mock-complete",
