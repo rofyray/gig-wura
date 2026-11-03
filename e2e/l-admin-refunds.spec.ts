@@ -83,6 +83,26 @@ async function cleanup(ids: string[], contractId?: string) {
       if (actors.length !== ids.length)
         throw new Error("Refusing cleanup outside disposable E2E identities");
       await tx.unsafe("set local session_replication_role=replica");
+      // Lifecycle hooks can create pair + contract conversations, including system messages.
+      // Both participants must belong to this fixture before any conversation is eligible.
+      const conversations = await tx.unsafe<{ id: string }[]>(
+        "select id from conversations where user_a=any($1::uuid[]) and user_b=any($2::uuid[])",
+        [ids, ids],
+      );
+      const conversationIds = conversations.map((row) => row.id);
+      if (conversationIds.length) {
+        await tx.unsafe(
+          "delete from message_reads where conversation_id=any($1::uuid[])",
+          [conversationIds],
+        );
+        await tx.unsafe(
+          "delete from messages where conversation_id=any($1::uuid[])",
+          [conversationIds],
+        );
+        await tx.unsafe("delete from conversations where id=any($1::uuid[])", [
+          conversationIds,
+        ]);
+      }
       if (contractId) {
         const entries = await tx.unsafe<{ id: string }[]>(
           "select id from ledger_transactions where refs->>'paymentId' in(select id::text from payments where contract_id=$1) or refs->>'milestoneId' in(select id::text from milestones where contract_id=$2) or refs->>'refundId' in(select r.id::text from refunds r join milestones m on m.id=r.milestone_id where m.contract_id=$3)",
@@ -273,6 +293,9 @@ for (const status of ["needs_attention", "failed"] as const) {
               ).data?.status,
           )
           .toBe("processed");
+        await expect(
+          drawer.getByText("Refunded", { exact: true }),
+        ).toBeVisible();
         const rows = await db
           .from("refunds")
           .select("id,paystack_refund_id")
@@ -328,6 +351,7 @@ for (const status of ["needs_attention", "failed"] as const) {
       expect(audit.data).toHaveLength(1);
       expect(JSON.stringify(audit.data)).not.toContain("0123456789");
     } finally {
+      await page.goto("about:blank");
       await sql.end();
       await cleanup([client.id, freelancer.id, admin.id], contractId);
     }
