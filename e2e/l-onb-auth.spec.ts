@@ -19,7 +19,8 @@ test("email service continuation requires onboarding and consumes a protected co
     await page.goto(
       "/sign-in?next=" + encodeURIComponent("/s/local-service?tier=standard"),
     );
-    await page.getByRole("button", { name: "Use email instead" }).click();
+    if (process.env.E2E_DEMO_MODE !== "1")
+      await page.getByRole("button", { name: "Use email instead" }).click();
     await page.getByLabel("Email", { exact: true }).fill(email);
     await page.getByLabel("Password", { exact: true }).fill(password);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();

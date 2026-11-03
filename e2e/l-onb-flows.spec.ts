@@ -17,11 +17,16 @@ test("auth works at 360px with numeric phone, keyboard and no SDK", async ({
   await expect(
     page.getByRole("heading", { name: "Join GigWura" }),
   ).toBeVisible();
-  await expect(page.getByLabel("Phone number")).toHaveAttribute(
-    "inputmode",
-    "tel",
-  );
-  await page.getByRole("button", { name: "Use email instead" }).click();
+  if (process.env.E2E_DEMO_MODE === "1") {
+    await expect(page.getByLabel("Phone number")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Google/ })).toHaveCount(0);
+  } else {
+    await expect(page.getByLabel("Phone number")).toHaveAttribute(
+      "inputmode",
+      "tel",
+    );
+    await page.getByRole("button", { name: "Use email instead" }).click();
+  }
   await expect(page.getByLabel("Email", { exact: true })).toBeVisible();
   await page.getByLabel("Email", { exact: true }).fill("person@example.test");
   await page.keyboard.press("Tab");

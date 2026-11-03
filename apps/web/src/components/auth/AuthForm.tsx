@@ -28,7 +28,10 @@ export function AuthForm({
     useActions().auth;
   const t = useT(),
     router = useRouter();
-  const [method, setMethod] = useState<"phone" | "email">("phone");
+  const demoMode = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+  const [method, setMethod] = useState<"phone" | "email">(
+    demoMode ? "email" : "phone",
+  );
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -149,30 +152,34 @@ export function AuthForm({
                 : "common.action.signIn",
           )}
         </Button>
-        <Button
-          tone="outline"
-          onPress={() => setMethod(method === "phone" ? "email" : "phone")}
-        >
-          {t(
-            method === "phone"
-              ? "auth.signUp.withEmail"
-              : "auth.signUp.withPhone",
-          )}
-        </Button>
-        <Button
-          tone="outline"
-          isDisabled={pending}
-          onPress={() =>
-            run(
-              () => continueWith(signInGoogle),
-              ({ url }) => {
-                window.location.assign(url);
-              },
-            )
-          }
-        >
-          {t("auth.signUp.withGoogle")}
-        </Button>
+        {!demoMode && (
+          <>
+            <Button
+              tone="outline"
+              onPress={() => setMethod(method === "phone" ? "email" : "phone")}
+            >
+              {t(
+                method === "phone"
+                  ? "auth.signUp.withEmail"
+                  : "auth.signUp.withPhone",
+              )}
+            </Button>
+            <Button
+              tone="outline"
+              isDisabled={pending}
+              onPress={() =>
+                run(
+                  () => continueWith(signInGoogle),
+                  ({ url }) => {
+                    window.location.assign(url);
+                  },
+                )
+              }
+            >
+              {t("auth.signUp.withGoogle")}
+            </Button>
+          </>
+        )}
       </form>
       {signup && (
         <p className="gw-flow-terms">
