@@ -5,6 +5,12 @@ import { formatGHS } from "@gigwura/shared/money";
 import { createAdminTrust } from "@gigwura/server/admin/trust";
 import { withAdmin } from "../../../server/admin/context";
 import { AmountCell } from "./primitives";
+import {
+  handleTrustReport,
+  decideTrustDispute,
+} from "../../../server/admin/actions";
+import { attachmentSchema } from "@gigwura/shared/schemas/common";
+import { ReportForm } from "./report-form";
 import { DisputePreview } from "./dispute-preview";
 export async function ReportDetail({ id }: { id: string }) {
   const row = await withAdmin(["support", "moderation"], (actor) =>
@@ -54,7 +60,15 @@ export async function ReportDetail({ id }: { id: string }) {
           ))}
         </section>
       )}
-      <p>{t("admin.operations.unavailable")}</p>
+      {row.status === "open" ? (
+        <ReportForm
+          id={row.id}
+          targetType={row.targetType}
+          action={handleTrustReport}
+        />
+      ) : (
+        <p>{t("admin.trust.reportClosed")}</p>
+      )}
     </div>
   );
 }
@@ -71,7 +85,10 @@ export async function DisputeDetail({
     t = await getTranslations(),
     f = await getFormatter(),
     response = z
-      .object({ statement: z.string().optional() })
+      .object({
+        statement: z.string().optional(),
+        evidence: z.array(attachmentSchema).default([]),
+      })
       .safeParse(row.response);
   return (
     <div className="admin-detail">
@@ -81,6 +98,12 @@ export async function DisputeDetail({
       >
         {t("admin.operations.openContract")}
       </Link>
+      <dl>
+        <dt>{t("admin.trust.openedBy")}</dt>
+        <dd>{row.openedByName}</dd>
+        <dt>{t("admin.trust.against")}</dt>
+        <dd>{row.againstName}</dd>
+      </dl>
       <p>{row.milestoneTitle}</p>
       <AmountCell amount={row.amountPesewas} />
       <h3>{t("admin.operations.statement")}</h3>
@@ -91,6 +114,56 @@ export async function DisputeDetail({
           ? response.data.statement
           : t("admin.operations.noResponse")}
       </p>
+      {response.success &&
+        response.data.evidence.map((file, index) => (
+          <p key={file.path}>
+            <a
+              target="_blank"
+              rel="noreferrer"
+              href={`/admin/disputes/evidence?id=${id}&source=response&index=${index}`}
+            >
+              {file.name}
+            </a>
+          </p>
+        ))}
+      {z
+        .array(
+          z.object({
+            kind: z.string().default("extra"),
+            userId: z.string(),
+            statement: z.string(),
+            files: z.array(attachmentSchema),
+          }),
+        )
+        .parse(row.evidence)
+        .map((note, noteIndex) => (
+          <article key={noteIndex}>
+            <h3>
+              {t(
+                note.kind === "opening"
+                  ? "admin.trust.openingEvidence"
+                  : "admin.trust.additionalEvidence",
+              )}
+            </h3>
+            <p>
+              {note.userId === row.openedBy
+                ? row.openedByName
+                : row.againstName}
+            </p>
+            <p className="admin-prose">{note.statement}</p>
+            {note.files.map((file, index) => (
+              <p key={file.path}>
+                <a
+                  target="_blank"
+                  rel="noreferrer"
+                  href={`/admin/disputes/evidence?id=${id}&source=evidence&note=${noteIndex}&index=${index}`}
+                >
+                  {file.name}
+                </a>
+              </p>
+            ))}
+          </article>
+        ))}
       <h3>{t("admin.operations.deliveries")}</h3>
       {row.deliveries.map((delivery) => (
         <article key={delivery.id}>
@@ -151,7 +224,49 @@ export async function DisputeDetail({
           })}
         </p>
       ))}
-      <DisputePreview amount={row.amountPesewas} feeBps={row.platformFeeBps} />
+      {row.state === "under_review" && !row.decision ? (
+        <DisputePreview
+          id={row.id}
+          amount={row.amountPesewas}
+          feeBps={row.platformFeeBps}
+          processingFeePesewas={row.processingFeePesewas}
+          action={decideTrustDispute}
+        />
+      ) : row.state === "awaiting_response" ? (
+        <p>{t("admin.trust.awaitingResponse")}</p>
+      ) : (
+        <p>{t("admin.trust.closed")}</p>
+      )}
+      {row.decision ? <DecisionRecord decision={row.decision} /> : null}
     </div>
+  );
+}
+
+async function DecisionRecord({ decision }: { decision: unknown }) {
+  const t = await getTranslations();
+  const value = z
+    .object({
+      rationale: z.string(),
+      to_freelancer_pesewas: z.number().int().nonnegative(),
+      to_client_pesewas: z.number().int().nonnegative(),
+    })
+    .parse(decision);
+  return (
+    <section>
+      <h3>{t("admin.operations.decision")}</h3>
+      <dl>
+        <dt>{t("admin.operations.freelancerGross")}</dt>
+        <dd>
+          <AmountCell amount={value.to_freelancer_pesewas} />
+        </dd>
+        <dt>{t("admin.operations.clientRefund")}</dt>
+        <dd>
+          <AmountCell amount={value.to_client_pesewas} />
+        </dd>
+      </dl>
+      <h4>{t("admin.operations.rationale")}</h4>
+      <p className="admin-prose">{value.rationale}</p>
+      <p>{t("admin.operations.irreversible")}</p>
+    </section>
   );
 }

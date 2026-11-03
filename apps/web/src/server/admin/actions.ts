@@ -4,11 +4,11 @@ import { createConfigActions } from "@gigwura/server/admin/config";
 import { createTaxonomyActions } from "@gigwura/server/admin/taxonomy";
 import { createAdminUsers } from "@gigwura/server/admin/users";
 import { createAdminManagement } from "@gigwura/server/admin/management";
-import type { AdminScope } from "@gigwura/server/admin/context";
+import type { AdminRequirement } from "@gigwura/server/admin/context";
 import { withAdmin } from "./context";
 import { revalidatePath } from "next/cache";
 async function execute(
-  scope: AdminScope,
+  scope: AdminRequirement,
   run: (id: string) => Promise<unknown>,
 ) {
   try {
@@ -109,5 +109,20 @@ export async function moderateJob(input: unknown) {
     await import("@gigwura/server/admin/moderation");
   return execute("moderation", (id) =>
     createAdminModeration().change(id, input),
+  );
+}
+
+export async function handleTrustReport(input: unknown) {
+  const { createAdminTrust } = await import("@gigwura/server/admin/trust");
+  return execute(["support", "moderation"], (id) =>
+    createAdminTrust().handleReport(id, input),
+  );
+}
+export async function decideTrustDispute(input: unknown) {
+  const { configurePayments } = await import("../payments/configure");
+  configurePayments();
+  const { createAdminTrust } = await import("@gigwura/server/admin/trust");
+  return execute("support", (id) =>
+    createAdminTrust().decideDispute(id, input),
   );
 }
