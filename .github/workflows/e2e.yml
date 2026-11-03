@@ -30,6 +30,7 @@ jobs:
       SMS_DRIVER: console
       EMAIL_DRIVER: console
       PAYSTACK_BASE_URL: http://127.0.0.1:4010
+      PAYSTACK_SECRET_KEY: sk_test_gigwura_ci_mock
       APP_BASE_URL: http://127.0.0.1:3000
     steps:
       - uses: actions/checkout@v4
@@ -67,6 +68,18 @@ jobs:
             echo "DATABASE_URL=$DB_URL"
           } >> "$GITHUB_ENV"
       - run: pnpm build
+      - name: Start local Paystack fixture
+        shell: bash
+        run: |
+          pnpm mock:paystack > "$RUNNER_TEMP/paystack-mock.log" 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail -H "Authorization: Bearer $PAYSTACK_SECRET_KEY" http://127.0.0.1:4010/bank > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Local Paystack fixture did not start"
+          exit 1
       - name: Run small Android on each change
         if: github.event_name != 'schedule' && github.event_name != 'workflow_dispatch'
         run: pnpm e2e --project android-small

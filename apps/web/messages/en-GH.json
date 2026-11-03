@@ -2417,6 +2417,62 @@
       "replacement": "Open replacement refund",
       "saved": "Refund update saved. Current status: {status}",
       "retryLater": "This refund is being processed. Check its status before trying again."
+    },
+    "suspension": {
+      "title": "Account access",
+      "suspend": "Suspend account",
+      "restore": "Restore account access",
+      "reasonCode": "Reason",
+      "message": "Message to the person",
+      "note": "Reason for restoring access",
+      "suspendHint": "Published work will be hidden, open offers and proposals withdrawn, and queued payouts held. Active contracts will go to the review queue.",
+      "restoreHint": "Account access and eligible published work will be restored. Withdrawn proposals stay withdrawn. Finance reviews payout holds separately.",
+      "confirm": "I have reviewed this account and the effect of this change.",
+      "saved": "Account access updated.",
+      "reasons": {
+        "academic_cheating": "Academic cheating",
+        "fake_reviews_or_followers": "Fake reviews or followers",
+        "account_selling": "Account selling",
+        "adult_content": "Adult content",
+        "mlm": "Multi-level marketing",
+        "pay_to_apply": "Pay-to-apply work",
+        "illegal": "Illegal work",
+        "scam": "Scam",
+        "off_platform_payment": "Payment outside GigWura",
+        "harassment": "Harassment",
+        "fake_profile": "Fake profile",
+        "inappropriate_content": "Inappropriate content",
+        "copyright": "Copyright concern",
+        "other": "Other"
+      }
+    },
+    "contractReviews": {
+      "title": "Suspended-account contract reviews",
+      "intro": "Review each affected contract and record the next steps. The contract and its money stay unchanged when you mark this review complete.",
+      "empty": "No contracts are waiting for a suspension review.",
+      "back": "Back to disputes",
+      "account": "Account",
+      "created": "Added to review",
+      "openContract": "Review contract and payments",
+      "openAccount": "View account",
+      "note": "Review findings and next steps",
+      "confirm": "I have reviewed the contract, its payments and the effect of the suspension.",
+      "complete": "Mark reviewed",
+      "saved": "Contract review recorded."
+    },
+    "reconcileDetails": {
+      "title": "Items needing attention",
+      "reference": "Payment reference",
+      "record": "Record ID",
+      "lookup": "Find related contract",
+      "more": "Showing the first {count} items. The summary above includes every mismatch.",
+      "missing_fund": "Successful payment missing from the ledger",
+      "missing_payout_success": "Successful payout missing from the ledger",
+      "unbalanced_journal": "Ledger entry is not balanced",
+      "negative_liability": "A held balance is below zero",
+      "milestone_hold_mismatch": "Milestone and held balance differ",
+      "account_posting_mismatch": "Account and ledger postings differ",
+      "unknown": "Payment record needs review"
     }
   },
   "legal": {
